@@ -1,5 +1,5 @@
 import { Calendar, CalendarClock, CalendarX } from 'lucide-react'
-import type { ProjectStatus } from '@/types/Project'
+import type { ProjectStatus } from '@taskflow/contracts'
 import type { DueState } from '@/lib/date/getDueState'
 import { daysUntil } from '@/lib/date/getDueState'
 import { formatShortDate } from '@/lib/date/formatShortDate'

@@ -1,7 +1,7 @@
 import { Check, Clock, Flag, Trash2 } from 'lucide-react'
 import { teamMembers } from './Header'
 import { useBoardStore } from '../../stores/useBoardStore'
-import type { Priority } from '../../types/priority'
+import type { Priority } from '@taskflow/contracts'
 
 const priorityOptions: { value: Priority; label: string; color: string }[] = [
   { value: 'low', label: 'Baixo', color: '#32d74b' },

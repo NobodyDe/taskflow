@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { CircleCheck, History } from 'lucide-react'
-import type { ProjectWithTaskCounts } from '@/types/Project'
+import type { ProjectWithTaskCounts } from '@taskflow/contracts'
 import { formatRelativeTime } from '@/lib/date/formatRelativeTime'
 import { parseApiDate } from '@/lib/date/parseApiDate'
 import ProjectCardEditForm from './ProjectCardEditForm'

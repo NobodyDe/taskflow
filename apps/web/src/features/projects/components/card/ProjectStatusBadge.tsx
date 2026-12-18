@@ -1,4 +1,4 @@
-import type { ProjectStatus } from '@/types/Project'
+import type { ProjectStatus } from '@taskflow/contracts'
 import { PROJECT_STATUS } from '../../constants/projectStatus'
 
 export default function ProjectStatusBadge({ status }: { status: ProjectStatus }) {

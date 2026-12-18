@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import type { Project } from '@/types/Project'
+import type { Project } from '@taskflow/contracts'
 import { useUpdateProject } from '@/hooks/mutation/useProjectMutation'
 
 interface ProjectCardEditFormProps {

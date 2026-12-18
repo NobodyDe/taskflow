@@ -8,7 +8,6 @@ import {
   Paperclip,
   Trash2,
 } from 'lucide-react'
-import type { Priority, PriorityProps } from '../../types/priority'
 import type { CardProps } from '../../types/CardProps'
 import { typograph } from './typograph'
 import { useState } from 'react'

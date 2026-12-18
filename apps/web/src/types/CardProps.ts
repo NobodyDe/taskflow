@@ -1,4 +1,4 @@
-import type { Priority } from './priority'
+import type { Priority } from '@taskflow/contracts'
 
 export interface CardProps {
   id: string

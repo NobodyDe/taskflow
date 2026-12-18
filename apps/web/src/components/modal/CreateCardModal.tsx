@@ -1,5 +1,5 @@
 import { Calendar, Flag, Plus, Tag, User, X } from 'lucide-react'
-import type { Priority } from '../../types/priority'
+import type { Priority } from '@taskflow/contracts'
 import { useRef, useState } from 'react'
 import { teamMembers } from '../ui/Header'
 import type { CardProps } from '../../types/CardProps'

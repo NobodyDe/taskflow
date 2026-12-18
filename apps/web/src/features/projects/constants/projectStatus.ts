@@ -1,4 +1,4 @@
-import type { ProjectStatus } from '@/types/Project'
+import type { ProjectStatus } from '@taskflow/contracts'
 
 interface ProjectStatusConfig {
   label: string

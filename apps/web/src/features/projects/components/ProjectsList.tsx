@@ -1,5 +1,5 @@
 import { Plus, Search } from 'lucide-react'
-import type { ProjectWithTaskCounts } from '@/types/Project'
+import type { ProjectWithTaskCounts } from '@taskflow/contracts'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { useAuthStore } from '@/stores/useAuthStore'
 import ProjectCard from './card/ProjectCard'

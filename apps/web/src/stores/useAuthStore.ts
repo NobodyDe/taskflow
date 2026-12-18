@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { User } from '../types/User'
+import type { User } from '@taskflow/contracts'
 import { jwtDecode } from 'jwt-decode'
 
 interface AuthState {

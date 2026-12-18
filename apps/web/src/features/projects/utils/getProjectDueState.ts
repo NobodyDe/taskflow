@@ -1,4 +1,4 @@
-import type { Project } from '@/types/Project'
+import type { Project } from '@taskflow/contracts'
 import { getDueState, type DueState } from '@/lib/date/getDueState'
 import { parseApiDate } from '@/lib/date/parseApiDate'
 
