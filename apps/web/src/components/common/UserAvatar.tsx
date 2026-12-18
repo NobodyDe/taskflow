@@ -1,7 +1,7 @@
 import { LogOut } from 'lucide-react'
-import { typograph } from '../ui/typograph'
+import { typograph } from '@/components/ui/typograph'
 
-import { useAuthStore } from '../../stores/useAuthStore'
+import { useAuthStore } from '@/stores/useAuthStore'
 
 export default function UserAvatar({ isCollapsed }: { isCollapsed: boolean }) {
   const { user } = useAuthStore()

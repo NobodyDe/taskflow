@@ -1,9 +1,9 @@
 import { Calendar, MessageSquare, Paperclip, Trash2 } from 'lucide-react'
-import type { CardProps } from '../../types/CardProps'
-import { typograph } from './typograph'
+import type { CardProps } from '@/features/board/types/CardProps'
+import { typograph } from '@/components/ui/typograph'
 import { useState } from 'react'
-import { useBoardStore } from '../../stores/useBoardStore'
-import DeleteConfirmModal from '../modal/DeleteConfirmModal'
+import { useBoardStore } from '@/features/board/store/useBoardStore'
+import DeleteConfirmModal from '@/features/board/components/modals/DeleteConfirmModal'
 
 // export const priorityConfig: Record<Priority, PriorityProps> = {
 //   critical: {

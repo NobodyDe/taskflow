@@ -1,12 +1,12 @@
 import { MoreHorizontal, Pen, Plus, Trash2 } from 'lucide-react'
 
 import { useState } from 'react'
-import { useBoardStore } from '../../stores/useBoardStore'
+import { useBoardStore } from '@/features/board/store/useBoardStore'
 
-import CreateCardModal from '../modal/CreateCardModal'
-import CardModal from '../modal/CardDetailModal'
-import DeleteConfirmModal from '../modal/DeleteConfirmModal'
-import { CreateColumnModal } from '../modal/CreateColumnModal'
+import CreateCardModal from '@/features/board/components/modals/CreateCardModal'
+import CardModal from '@/features/board/components/modals/CardDetailModal'
+import DeleteConfirmModal from '@/features/board/components/modals/DeleteConfirmModal'
+import { CreateColumnModal } from '@/features/board/components/modals/CreateColumnModal'
 import { useColumns } from '@/features/board/api/get-columns'
 import ColumnContent from './ColumnContent'
 

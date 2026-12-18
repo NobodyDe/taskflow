@@ -7,7 +7,7 @@
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/vite` plugin) + `tailwind-variants`
 - **State:** Zustand v5 (client state), TanStack React Query v5 (server state)
 - **Routing:** React Router v7 (`createBrowserRouter`)
-- **HTTP:** native `fetch` via `request<T>()` in `src/api/request.ts`
+- **HTTP:** native `fetch` via `request<T>()` in `src/lib/api-client.ts`
 - **Icons:** Lucide React
 - **Formatting:** Prettier, **no semicolons**, single quotes
 - **Linting:** ESLint flat config with `typescript-eslint`
@@ -30,27 +30,32 @@ This app lives in the `apps/web` folder of the TaskFlow monorepo. Types and cons
 
 ## Project Structure
 
+Feature-based (bulletproof-react style): each domain owns its pages, components, state and API access.
+`components/` only holds what is shared across features.
+
 ```
 src/
-  api/               # request() wrapper + service classes
-    request.ts       # fetch wrapper: credentials, auth header, JSON, ApiError
-    services/        # AuthService, projectService, userService
-  components/
-    auth/            # AuthProvider, LoadingScreen
-    common/          # ButtonContinue, InputElement, PasswordInput
-    kanban/          # Board, ProjectsBoard, Sidebar, UserAvatar
-    login/           # LoginPage, RegisterPage, Brand
-    modal/           # CardDetailModal, CreateCardModal, CreateColumnModal, DeleteConfirmModal
-    skeleton/        # AvatarSkeleton
-    ui/              # Card, Column, Header, Comments, Activity, etc.
-  hooks/
-    mutation/        # useAuthMutation (useCheckEmail, useLogin)
-    queries/         # useProjects, useUser
-  stores/            # useAuthStore, useBoardStore, useSidebarStore (Zustand)
-  types/             # CardProps, PriorityProps, initialColumnProps (front-only)
-  App.tsx            # Root layout component
-  main.tsx           # Entry point (router, providers)
-  style.css          # Tailwind imports + custom theme tokens
+  features/
+    <domain>/
+      <Page>.tsx       # route pages (lazy-loaded in router.tsx)
+      api/             # one file per operation: fetcher + React Query hook (get-projects.ts)
+        keys.ts        # query keys for the domain (never write a literal key elsewhere)
+      components/      # components used only by this domain
+      store/           # domain client state (Zustand), e.g. board/store/useBoardStore.ts
+      types/ utils/ constants/
+    auth/              # LoginPage, RegisterPage, AuthProvider, login/refresh/check-email
+    projects/          # projects list, project card, get/update project
+    board/             # ProjectBoardPage (kanban), columns/cards queries, board store
+    overview/ tasks/ calendar/ timeline/ team/
+  components/          # shared only: ui/ (shadcn + LoadingSpinner, ApiErrorState), common/, icons/, sidebar/
+  lib/
+    api-client.ts      # request() fetch wrapper + ApiError (generic, no domain knowledge)
+    date/ utils.ts
+  stores/              # global client state: useAuthStore (session), useSidebarStore
+  hooks/               # shared hooks only (use-mobile from shadcn)
+  App.tsx              # Root layout component
+  main.tsx             # Entry point (router, providers)
+  style.css            # Tailwind imports + custom theme tokens
 ```
 
 ## Code Style Guidelines
@@ -100,16 +105,17 @@ src/
 
 ### API Layer
 
-- **Native `fetch`** wrapped by `request<T>(path, { method, body, params })` in `src/api/request.ts`. No HTTP library.
+- **Native `fetch`** wrapped by `request<T>(path, { method, body, params })` in `src/lib/api-client.ts`. No HTTP library.
 - `request` always sends `credentials: 'include'` (refresh token cookie is httpOnly, API is on another origin), attaches `Authorization: Bearer <token>` from the Zustand store, serializes `body` as JSON and builds query strings from `params`.
 - Non-2xx responses throw `ApiError` (`status`, `data`), so React Query `onError` fires. Never call `fetch` directly from services.
 - 401 auto-refresh is not implemented yet; when added, it belongs inside `request`.
-- **Service classes** in `src/api/services/` use `static` methods that return `request<T>(...)` (e.g. `AuthService.refreshToken()`, `projectService.getProjects()`).
+- **Fetchers** are plain functions in `src/features/<domain>/api/<operation>.ts` that return `request<T>(...)` (e.g. `getProjects()`, `refreshToken()`). No service classes.
 
 ### React Query
 
-- Queries in `src/hooks/queries/` — custom hooks wrapping `useQuery`.
-- Mutations in `src/hooks/mutation/` — custom hooks wrapping `useMutation`.
+- Each `features/<domain>/api/<operation>.ts` exports the fetcher and its hook (`useProjects`, `useUpdateProject`) wrapping `useQuery`/`useMutation`.
+- Query keys come from the domain `keys.ts` (`projectKeys.all`, `boardKeys.columns(projectId)`); use them in queries, `setQueryData` and invalidations.
+- Pass route data (e.g. `projectId` from `useParams`) as hook arguments; do not mirror it in Zustand.
 - Use `staleTime: 1000 * 60 * 10` (10 min) for data that rarely changes.
 - Prefer `onSuccess` / `onError` callbacks in mutation hooks for side effects.
 
@@ -117,7 +123,7 @@ src/
 
 - Stores in `src/stores/` using `create<Interface>()((set) => ({ ... }))`.
 - **Board store** uses a Redux-style `dispatch(action)` pattern for complex state transitions.
-- Access store outside React (e.g. in `request.ts`) via `useAuthStore.getState()` (not the hook).
+- Access store outside React (e.g. in `lib/api-client.ts`) via `useAuthStore.getState()` (not the hook).
 
 ### Error Handling
 

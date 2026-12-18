@@ -2,13 +2,13 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { jwtDecode } from 'jwt-decode'
 import { createBrowserRouter, Navigate } from 'react-router'
 import App from './App'
-import LoginPage from './components/login/LoginPage'
+import LoginPage from '@/features/auth/LoginPage'
 import LoadingSpinner from './components/ui/LoadingSpinner'
 import { useAuthStore } from './stores/useAuthStore'
 
 const OverviewPage = lazy(() => import('./features/overview/OverviewPage'))
 const ProjectsPage = lazy(() => import('./features/projects/ProjectsPage'))
-const ProjectBoardPage = lazy(() => import('./features/projects/ProjectBoardPage'))
+const ProjectBoardPage = lazy(() => import('@/features/board/ProjectBoardPage'))
 const TasksPage = lazy(() => import('./features/tasks/TasksPage'))
 const CalendarPage = lazy(() => import('./features/calendar/CalendarPage'))
 const TimelinePage = lazy(() => import('./features/timeline/TimelinePage'))

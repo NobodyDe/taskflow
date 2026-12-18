@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import Button from '../common/Button'
-import InputElement from '../common/InputElement'
-import PasswordInput from '../common/PasswordInput'
+import Button from '@/components/common/Button'
+import InputElement from '@/components/common/InputElement'
+import PasswordInput from '@/components/common/PasswordInput'
 import { useCreateAccount } from '@/features/auth/api/create-account'
-import { AuthHeading } from './AuthLayout'
+import { AuthHeading } from '@/features/auth/components/AuthLayout'
 
 const AVATAR_COLORS = ['#fafafa', '#4f8ef7', '#9b5de5', '#00c896', '#f7c948', '#e05c7a']
 

@@ -1,9 +1,9 @@
 import { Calendar, Flag, Plus, Tag, User, X } from 'lucide-react'
 import type { Priority } from '@taskflow/contracts'
 import { useRef, useState } from 'react'
-import { teamMembers } from '../ui/Header'
-import type { CardProps } from '../../types/CardProps'
-import type { initialColumnProps } from '../../types/initialColumnProps'
+import { teamMembers } from '@/features/board/components/Header'
+import type { CardProps } from '@/features/board/types/CardProps'
+import type { initialColumnProps } from '@/features/board/types/initialColumnProps'
 
 interface CreateCardModalProps {
   columnId: string

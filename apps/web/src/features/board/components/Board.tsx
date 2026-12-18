@@ -1,6 +1,6 @@
-import Column from '../ui/Column'
-import Header from '../ui/Header'
-import StatusBar from '../ui/StatusBar'
+import Column from './Column'
+import Header from './Header'
+import StatusBar from './StatusBar'
 
 export default function Board({ projectId }: { projectId: string }) {
   return (

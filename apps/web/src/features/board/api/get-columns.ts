@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { request } from '@/lib/api-client'
-import type { initialColumnProps } from '@/types/initialColumnProps'
+import type { initialColumnProps } from '@/features/board/types/initialColumnProps'
 import { boardKeys } from './keys'
 
 export function getColumns(projectId: string) {

@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2, Clock, ListTodo } from 'lucide-react'
-import { typograph } from './typograph'
+import { typograph } from '@/components/ui/typograph'
 
 export default function () {
   return (

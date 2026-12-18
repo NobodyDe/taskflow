@@ -1,7 +1,7 @@
 import { ChevronDown, Filter, Plus, Search } from 'lucide-react'
-import { typograph } from './typograph'
+import { typograph } from '@/components/ui/typograph'
 import { useState } from 'react'
-import { SidebarTrigger } from './sidebar'
+import { SidebarTrigger } from '@/components/ui/sidebar'
 
 const filterOptions: { value: string; label: string }[] = [
   { value: 'all', label: 'Todos' },

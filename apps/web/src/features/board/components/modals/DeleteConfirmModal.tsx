@@ -1,5 +1,5 @@
 import { Trash2 } from 'lucide-react'
-import { typograph } from '../ui/typograph'
+import { typograph } from '@/components/ui/typograph'
 
 export default function DeleteConfirmModal({ onClose, onConfirm, title, description }: any) {
   return (

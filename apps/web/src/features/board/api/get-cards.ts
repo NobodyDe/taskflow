@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { request } from '@/lib/api-client'
-import type { CardProps } from '@/types/CardProps'
+import type { CardProps } from '@/features/board/types/CardProps'
 import { boardKeys } from './keys'
 
 export function getCards(projectId: string, columnId: string) {

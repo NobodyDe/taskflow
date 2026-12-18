@@ -1,7 +1,7 @@
 import { create } from 'zustand'
-import type { BoardColumn } from '../types/BoardColumn'
-import { initialCards, initialColumn } from '../initialValue'
-import type { CardProps } from '../types/CardProps'
+import type { BoardColumn } from '@/features/board/types/BoardColumn'
+import { initialCards, initialColumn } from './initialValue'
+import type { CardProps } from '@/features/board/types/CardProps'
 
 type ColumnFormData = {
   id?: string

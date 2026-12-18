@@ -1,6 +1,6 @@
 import { MoreVertical, Send } from 'lucide-react'
 import { useState } from 'react'
-import { teamMembers } from '../ui/Header'
+import { teamMembers } from './Header'
 
 interface Comment {
   id: string
