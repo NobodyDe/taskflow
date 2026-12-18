@@ -15,14 +15,18 @@
 ## Build / Lint / Format Commands
 
 ```bash
-npm run dev        # Start Vite dev server
-npm run build      # Type-check + production build (tsc && vite build)
-npm run lint       # ESLint check (entire project)
-npm run format     # Prettier format (entire project)
-npm run preview    # Preview production build
+pnpm --filter web dev        # Start Vite dev server (or `pnpm dev` at the root for everything)
+pnpm --filter web build      # Type-check + production build (tsc && vite build)
+pnpm --filter web lint       # ESLint check
+pnpm --filter web format     # Prettier format
+pnpm --filter web preview    # Preview production build
 ```
 
 There are **no tests** in this project (no test runner configured).
+
+This app lives in the `apps/web` folder of the TaskFlow monorepo. Types and constants shared with the API
+(`Project`, `ProjectStatus`, `Priority`, `User`, `PROJECT_STATUSES`, `PRIORITIES`...) come from
+`@taskflow/contracts` (`packages/contracts`): import them from there, never redeclare them here.
 
 ## Project Structure
 
@@ -43,7 +47,7 @@ src/
     mutation/        # useAuthMutation (useCheckEmail, useLogin)
     queries/         # useProjects, useUser
   stores/            # useAuthStore, useBoardStore, useSidebarStore (Zustand)
-  types/             # CardProps, Project, priority, User, initialColumnProps
+  types/             # CardProps, PriorityProps, initialColumnProps (front-only)
   App.tsx            # Root layout component
   main.tsx           # Entry point (router, providers)
   style.css          # Tailwind imports + custom theme tokens

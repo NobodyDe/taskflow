@@ -1,4 +1,6 @@
-version: '3.8'
+# Nome fixo para reaproveitar os containers e volumes (dados) criados
+# quando o compose vivia no repositório taskflow-backend.
+name: taskflow-backend
 
 services:
   postgres:
