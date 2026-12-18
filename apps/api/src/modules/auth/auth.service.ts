@@ -84,7 +84,6 @@ export class AuthService {
 
     await this.rateLimit.reset('login', userIpKey);
 
-    /* eslint-disable @typescript-eslint/no-unused-vars */
     const { password_hash, created_at, updated_at, id, ...userDetais } =
       foundedUser;
 

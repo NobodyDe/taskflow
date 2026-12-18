@@ -19,7 +19,7 @@ export class ProjectsService {
     private readonly cache: CacheService,
   ) {}
 
-  create(createProjectDto: CreateProjectDto) {
+  create(_createProjectDto: CreateProjectDto) {
     return 'This action adds a new project';
   }
 

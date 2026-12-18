@@ -7,7 +7,7 @@ import { ColumnsRepository } from './columns.repository';
 export class ColumnsService {
   constructor(private readonly columnsRepository: ColumnsRepository) {}
 
-  create(createColumnDto: CreateColumnDto) {
+  create(_createColumnDto: CreateColumnDto) {
     return 'This action adds a new column';
   }
 
@@ -19,7 +19,7 @@ export class ColumnsService {
     return `This action returns a #${id} column`;
   }
 
-  update(id: number, updateColumnDto: UpdateColumnDto) {
+  update(id: number, _updateColumnDto: UpdateColumnDto) {
     return `This action updates a #${id} column`;
   }
 

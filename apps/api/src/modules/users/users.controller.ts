@@ -36,12 +36,12 @@ export class UsersController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+  update(@Param('id') _id: string, @Body() _updateUserDto: UpdateUserDto) {
     return this.usersService.update();
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  remove(@Param('id') _id: string) {
     return this.usersService.remove();
   }
 }

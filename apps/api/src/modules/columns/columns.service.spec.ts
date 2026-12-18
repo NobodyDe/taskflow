@@ -8,10 +8,7 @@ describe('ColumnsService', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        ColumnsService,
-        { provide: ColumnsRepository, useValue: {} },
-      ],
+      providers: [ColumnsService, { provide: ColumnsRepository, useValue: {} }],
     }).compile();
 
     service = module.get<ColumnsService>(ColumnsService);

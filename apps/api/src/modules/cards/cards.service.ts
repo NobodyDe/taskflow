@@ -7,7 +7,7 @@ import { CardsRepository } from './cards.repository';
 export class CardsService {
   constructor(private readonly cardsRepository: CardsRepository) {}
 
-  create(createCardDto: CreateCardDto) {
+  create(_createCardDto: CreateCardDto) {
     return 'This action adds a new card';
   }
 
@@ -19,7 +19,7 @@ export class CardsService {
     return `This action returns a #${id} card`;
   }
 
-  update(id: number, updateCardDto: UpdateCardDto) {
+  update(id: number, _updateCardDto: UpdateCardDto) {
     return `This action updates a #${id} card`;
   }
 
