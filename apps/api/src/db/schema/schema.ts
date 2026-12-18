@@ -1,0 +1,41 @@
+import {
+  pgTable,
+  char,
+  timestamp,
+  varchar,
+  uuid,
+  check,
+} from 'drizzle-orm/pg-core';
+import { relations, sql } from 'drizzle-orm';
+import { projects_members } from './project_members';
+import { cards } from './card';
+
+export const user = pgTable(
+  'users',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    first_name: varchar({ length: 80 }).notNull(),
+    last_name: varchar({ length: 80 }).notNull(),
+
+    position: varchar({ length: 80 }).notNull(),
+    color_hex: char({ length: 7 }).notNull(),
+    email: varchar({ length: 255 }).notNull().unique(),
+    password_hash: varchar({ length: 255 }).notNull(),
+    created_at: timestamp('created_at', { mode: 'string', withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updated_at: timestamp('updated_at', { mode: 'string', withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date().toISOString()),
+  },
+  (t) => [
+    check('users_color_hex_check', sql`${t.color_hex} ~ '^#[0-9A-Fa-f]{6}$'`),
+  ],
+);
+
+export const userRelations = relations(user, ({ many }) => ({
+  projects_members: many(projects_members),
+  created_cards: many(cards, { relationName: 'card_creator' }),
+  assigned_cards: many(cards, { relationName: 'card_assignee' }),
+}));
