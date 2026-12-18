@@ -38,7 +38,7 @@ export function CreateColumnModal({
       color: selectedColor,
     }
 
-    onConfirm(data)
+    onConfirm?.(data)
     onClose()
   }
 

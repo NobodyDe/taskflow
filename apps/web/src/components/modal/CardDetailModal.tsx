@@ -26,7 +26,7 @@ export default function CardDetailModal() {
 
   if (!card) return null
 
-  function startEdit(field: EditableField) {
+  const startEdit = (field: EditableField) => {
     setDraft({
       title: card.title ?? '',
       description: card.description ?? '',
@@ -42,7 +42,7 @@ export default function CardDetailModal() {
     setDraft((prev) => ({ ...prev, [field]: value }))
   }
 
-  function saveField(field: EditableField) {
+  const saveField = (field: EditableField) => {
     const currentValue = (card[field] ?? '') as string
     const nextValue = (draft[field] ?? '').trim()
 

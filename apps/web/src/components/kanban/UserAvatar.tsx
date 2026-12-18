@@ -3,7 +3,7 @@ import { typograph } from '../ui/typograph'
 
 import { useAuthStore } from '../../stores/useAuthStore'
 
-export default function UserAvatar({ isCollapsed }) {
+export default function UserAvatar({ isCollapsed }: { isCollapsed: boolean }) {
   const { user } = useAuthStore()
 
   return (

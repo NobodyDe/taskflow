@@ -2,7 +2,7 @@ import useCards from '../../hooks/queries/useCards'
 import Card from './Card'
 
 export default function ColumnContent({ columnId }: { columnId: string }) {
-  const { data: cards = [], isLoading } = useCards(columnId)
+  const { data: cards = [] } = useCards(columnId)
   console.log(cards)
   return (
     <div>

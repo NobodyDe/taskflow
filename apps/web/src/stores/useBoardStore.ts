@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { initialColumnProps } from '../types/initialColumnProps'
+import type { BoardColumn } from '../types/BoardColumn'
 import { initialCards, initialColumn } from '../initialValue'
 import type { CardProps } from '../types/CardProps'
 
@@ -13,7 +13,7 @@ export type BoardAction =
   | {
       type: 'column/create'
       payload: {
-        column: initialColumnProps
+        column: BoardColumn
       }
     }
   | {
@@ -44,7 +44,7 @@ export type BoardAction =
     }
 
 interface BoardState {
-  columns: initialColumnProps[]
+  columns: BoardColumn[]
   cards: Record<string, CardProps>
   selectedCardId: string | null
   selectedProject: string | null

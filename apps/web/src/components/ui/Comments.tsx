@@ -12,7 +12,7 @@ interface Comment {
 }
 
 export default function Comments() {
-  const [comments, setComments] = useState<Comment[]>([
+  const [comments] = useState<Comment[]>([
     {
       id: 'comm1',
       author: 'RK',

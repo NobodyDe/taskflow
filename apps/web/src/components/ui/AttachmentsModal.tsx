@@ -12,7 +12,7 @@ interface Attachment {
 }
 
 export default function AttachmentsModal() {
-  const [attachments, setAttachments] = useState<Attachment[]>([
+  const [attachments] = useState<Attachment[]>([
     {
       id: 'att1',
       name: 'query-analysis.pdf',

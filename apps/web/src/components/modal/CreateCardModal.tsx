@@ -3,6 +3,14 @@ import type { Priority } from '@taskflow/contracts'
 import { useRef, useState } from 'react'
 import { teamMembers } from '../ui/Header'
 import type { CardProps } from '../../types/CardProps'
+import type { initialColumnProps } from '../../types/initialColumnProps'
+
+interface CreateCardModalProps {
+  columnId: string
+  columns: initialColumnProps[]
+  onClose: () => void
+  onConfirm: (card: CardProps) => void
+}
 
 const priorityOptions: { value: Priority; label: string; color: string }[] = [
   { value: 'low', label: 'Baixo', color: '#32d74b' },
@@ -11,7 +19,12 @@ const priorityOptions: { value: Priority; label: string; color: string }[] = [
   { value: 'critical', label: 'Crítico', color: '#ff3b30' },
 ]
 
-export default function CreateCardModal({ columnId, onClose, onConfirm, columns }) {
+export default function CreateCardModal({
+  columnId,
+  onClose,
+  onConfirm,
+  columns,
+}: CreateCardModalProps) {
   const [selectedColumn, setSelectedColumn] = useState<string>(columnId)
   const [priority, setPriority] = useState<string>('low')
   const [tags, setTags] = useState<string[]>([])
@@ -153,19 +166,20 @@ export default function CreateCardModal({ columnId, onClose, onConfirm, columns 
                     className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors"
                     style={{
                       // Estilos condicionais no BOTÃO (fundo suave + borda colorida quando selecionado)
-                      backgroundColor: selectedColumn === col.id ? `${col.color}15` : 'transparent',
-                      border: `1px solid ${selectedColumn === col.id ? `${col.color}40` : '#222'}`,
-                      color: selectedColumn === col.id ? col.color : '#666',
+                      backgroundColor:
+                        selectedColumn === col.id ? `${col.color_hex}15` : 'transparent',
+                      border: `1px solid ${selectedColumn === col.id ? `${col.color_hex}40` : '#222'}`,
+                      color: selectedColumn === col.id ? col.color_hex : '#666',
                     }}
                   >
                     <span
                       className="w-1.5 h-1.5 rounded-full shrink-0"
                       style={{
                         // Cor SÓLIDA no span — sempre mostra a cor da coluna
-                        backgroundColor: col.color,
+                        backgroundColor: col.color_hex,
                       }}
                     />
-                    <span className="truncate">{col.title}</span>
+                    <span className="truncate">{col.name}</span>
                   </button>
                 ))}
               </div>

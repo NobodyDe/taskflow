@@ -1,13 +1,4 @@
-import {
-  AlertCircle,
-  AlertTriangle,
-  ArrowDown,
-  ArrowUp,
-  Calendar,
-  MessageSquare,
-  Paperclip,
-  Trash2,
-} from 'lucide-react'
+import { Calendar, MessageSquare, Paperclip, Trash2 } from 'lucide-react'
 import type { CardProps } from '../../types/CardProps'
 import { typograph } from './typograph'
 import { useState } from 'react'
@@ -61,13 +52,10 @@ export default function Card({
   id,
   title,
   description,
-  priority,
   tags,
   assignee,
   assigneeColor,
   dueDate,
-  columnId,
-  createdAt,
   attachments,
   comments,
 }: CardProps) {

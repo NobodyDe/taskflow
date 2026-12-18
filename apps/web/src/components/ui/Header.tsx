@@ -59,7 +59,7 @@ export default function Header() {
             onClick={() => setOpenFilter((prev) => !prev)}
           >
             <Filter size={12} />
-            {selectedFilter.label}
+            {selectedFilter?.label}
             <ChevronDown size={11} />
             {filterOpen && (
               <div

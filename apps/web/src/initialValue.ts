@@ -1,5 +1,5 @@
 import type { CardProps } from './types/CardProps'
-import type { initialColumnProps } from './types/initialColumnProps'
+import type { BoardColumn } from './types/BoardColumn'
 
 export const initialCards: Record<string, CardProps> = {
   c1: {
@@ -205,7 +205,7 @@ export const initialCards: Record<string, CardProps> = {
   },
 }
 
-export const initialColumn: initialColumnProps[] = [
+export const initialColumn: BoardColumn[] = [
   {
     id: 'backlog',
     title: 'Backlog',

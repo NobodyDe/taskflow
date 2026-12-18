@@ -8,7 +8,7 @@ interface Checklist {
 }
 
 export default function CheckListModal() {
-  const [checklist, setChecklist] = useState<Checklist[]>([
+  const [checklist] = useState<Checklist[]>([
     { id: 'check1', text: 'Analisar queries mais lentas no New Relic', completed: true },
     { id: 'check2', text: 'Adicionar índices compostos nas tabelas principais', completed: true },
     { id: 'check3', text: 'Otimizar JOINs desnecessários', completed: true },

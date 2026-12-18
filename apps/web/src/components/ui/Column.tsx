@@ -1,5 +1,4 @@
-import { MoreHorizontal, Pen, Plus, Trash2, X } from 'lucide-react'
-import Card from './Card'
+import { MoreHorizontal, Pen, Plus, Trash2 } from 'lucide-react'
 
 import { useState } from 'react'
 import { useBoardStore } from '../../stores/useBoardStore'
@@ -13,9 +12,15 @@ import ColumnContent from './ColumnContent'
 
 // modal create Column
 
-function ColumnHeader({ id, title, color }) {
+interface ColumnHeaderProps {
+  id: string
+  title: string
+  color: string
+}
+
+function ColumnHeader({ id, title, color }: ColumnHeaderProps) {
   const [isEdit, setEditOpen] = useState(false)
-  const [columnModal, setColumnModal] = useState(null)
+  const [columnModal, setColumnModal] = useState(false)
   const [isDeleteModal, setIsDeleteModal] = useState(false)
 
   const dispatch = useBoardStore((s) => s.dispatch)
@@ -119,7 +124,7 @@ function ColumnHeader({ id, title, color }) {
 export default function Column() {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
   const [cardModalColumnId, setCardModalColumnId] = useState<string | null>(null)
-  const { cards, dispatch } = useBoardStore()
+  const { dispatch } = useBoardStore()
   const { data: columns, isLoading, isError } = useColumns()
 
   if (isLoading) return <div>Carregando...</div> // ou um skeleton
