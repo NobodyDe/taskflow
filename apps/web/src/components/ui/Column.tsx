@@ -7,7 +7,7 @@ import CreateCardModal from '../modal/CreateCardModal'
 import CardModal from '../modal/CardDetailModal'
 import DeleteConfirmModal from '../modal/DeleteConfirmModal'
 import { CreateColumnModal } from '../modal/CreateColumnModal'
-import { useColumns } from '../../hooks/queries/useColumns'
+import { useColumns } from '@/features/board/api/get-columns'
 import ColumnContent from './ColumnContent'
 
 // modal create Column
@@ -121,11 +121,11 @@ function ColumnHeader({ id, title, color }: ColumnHeaderProps) {
   )
 }
 
-export default function Column() {
+export default function Column({ projectId }: { projectId: string }) {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
   const [cardModalColumnId, setCardModalColumnId] = useState<string | null>(null)
   const { dispatch } = useBoardStore()
-  const { data: columns, isLoading, isError } = useColumns()
+  const { data: columns, isLoading, isError } = useColumns(projectId)
 
   if (isLoading) return <div>Carregando...</div> // ou um skeleton
   if (isError) return <div>Erro ao carregar colunas</div>
@@ -148,7 +148,7 @@ export default function Column() {
           />
           {/* card */}
           <div className="flex flex-col gap-3">
-            <ColumnContent columnId={id} />
+            <ColumnContent projectId={projectId} columnId={id} />
           </div>
           <button
             onClick={() => setCardModalColumnId(id)}

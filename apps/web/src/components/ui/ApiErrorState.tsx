@@ -1,5 +1,5 @@
 import { RotateCcw } from 'lucide-react'
-import { ApiError } from '@/api/request'
+import { ApiError } from '@/lib/api-client'
 import IsErrorBot from '@/components/icons/IsErrorBot'
 
 interface ApiErrorStateProps {
@@ -52,9 +52,7 @@ export default function ApiErrorState({ error, onRetry }: ApiErrorStateProps) {
       </div>
 
       <h1 className="mb-2 text-2xl font-bold tracking-tight text-foreground">{status}</h1>
-      <p className="mb-6 max-w-md text-sm leading-relaxed text-muted-foreground">
-        Erro: {message}
-      </p>
+      <p className="mb-6 max-w-md text-sm leading-relaxed text-muted-foreground">Erro: {message}</p>
 
       {onRetry && (
         <button

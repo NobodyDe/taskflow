@@ -10,7 +10,7 @@ import {
   SidebarMenuItem,
   SidebarMenuSkeleton,
 } from '@/components/ui/sidebar'
-import { useProjects } from '@/hooks/queries/useProjects'
+import { useProjects } from '@/features/projects/api/get-projects'
 
 interface ProjectsDropdownProps {
   notificationsCount?: number

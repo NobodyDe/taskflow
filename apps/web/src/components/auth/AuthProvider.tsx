@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import LoadingScreen from './LoadingScreen'
-import { AuthService } from '../../api/services/authService'
+import { refreshToken } from '@/features/auth/api/refresh-token'
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsloading] = useState<boolean>(true)
@@ -8,7 +8,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     async function checkLogin() {
       try {
-        await AuthService.refreshToken()
+        await refreshToken()
       } catch {
         console.log('usuario não logado')
       } finally {

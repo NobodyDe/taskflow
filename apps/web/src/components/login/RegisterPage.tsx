@@ -6,7 +6,7 @@ import { z } from 'zod'
 import Button from '../common/Button'
 import InputElement from '../common/InputElement'
 import PasswordInput from '../common/PasswordInput'
-import { useCreateAccount } from '../../hooks/mutation/useAuthMutation'
+import { useCreateAccount } from '@/features/auth/api/create-account'
 import { AuthHeading } from './AuthLayout'
 
 const AVATAR_COLORS = ['#fafafa', '#4f8ef7', '#9b5de5', '#00c896', '#f7c948', '#e05c7a']
