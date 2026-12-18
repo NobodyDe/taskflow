@@ -1,0 +1,33 @@
+{
+  "name": "@taskflow/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Tipos e constantes compartilhados entre apps/web e apps/api",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "test": "node --test \"test/**/*.test.mjs\""
+  },
+  "devDependencies": {
+    "tsdown": "^0.23.10",
+    "typescript": "~5.9.3"
+  }
+}
