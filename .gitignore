@@ -1,2 +1,28 @@
+# Dependências
 node_modules/
+
+# Build
+dist/
+dist-ssr/
+*.tsbuildinfo
+coverage/
+.turbo/
+
+# Variáveis de ambiente (cada app tem seu .env.example)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Editor / SO
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Execução de planos (scratch local)
 .superpowers/
