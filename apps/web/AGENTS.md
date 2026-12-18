@@ -38,8 +38,7 @@ src/
   features/
     <domain>/
       <Page>.tsx       # route pages (lazy-loaded in router.tsx)
-      api/             # one file per operation: fetcher + React Query hook (get-projects.ts)
-        keys.ts        # query keys for the domain (never write a literal key elsewhere)
+      api.ts           # the domain's API in one file: query keys, fetchers and React Query hooks
       components/      # components used only by this domain
       store/           # domain client state (Zustand), e.g. board/store/useBoardStore.ts
       types/ utils/ constants/
@@ -109,12 +108,14 @@ src/
 - `request` always sends `credentials: 'include'` (refresh token cookie is httpOnly, API is on another origin), attaches `Authorization: Bearer <token>` from the Zustand store, serializes `body` as JSON and builds query strings from `params`.
 - Non-2xx responses throw `ApiError` (`status`, `data`), so React Query `onError` fires. Never call `fetch` directly from services.
 - 401 auto-refresh is not implemented yet; when added, it belongs inside `request`.
-- **Fetchers** are plain functions in `src/features/<domain>/api/<operation>.ts` that return `request<T>(...)` (e.g. `getProjects()`, `refreshToken()`). No service classes.
+- **Fetchers** are plain functions in `src/features/<domain>/api.ts` that return `request<T>(...)` (e.g. `getProjects()`, `refreshToken()`). No service classes.
+- Pass the fetcher by reference (`queryFn: getProjects`); never repeat the URL inline in the hook. Use an arrow only to bind arguments (`queryFn: () => getColumns(projectId)`).
+- One `api.ts` per domain keeps things light; split into an `api/` folder only when the file passes ~200 lines or 6–7 operations.
 
 ### React Query
 
-- Each `features/<domain>/api/<operation>.ts` exports the fetcher and its hook (`useProjects`, `useUpdateProject`) wrapping `useQuery`/`useMutation`.
-- Query keys come from the domain `keys.ts` (`projectKeys.all`, `boardKeys.columns(projectId)`); use them in queries, `setQueryData` and invalidations.
+- Each `features/<domain>/api.ts` exports the fetchers and their hooks (`useProjects`, `useUpdateProject`) wrapping `useQuery`/`useMutation`.
+- Query keys come from the key factory at the top of the same `api.ts` (`projectKeys.all`, `boardKeys.columns(projectId)`); use them in queries, `setQueryData` and invalidations.
 - Pass route data (e.g. `projectId` from `useParams`) as hook arguments; do not mirror it in Zustand.
 - Use `staleTime: 1000 * 60 * 10` (10 min) for data that rarely changes.
 - Prefer `onSuccess` / `onError` callbacks in mutation hooks for side effects.

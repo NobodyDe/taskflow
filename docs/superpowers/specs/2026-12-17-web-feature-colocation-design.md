@@ -21,6 +21,10 @@ do React Query. `components/` fica só com o que é compartilhado.
 - Ligar o `dispatch` do quadro à API (continua mock local).
 - Regras de lint de fronteira entre features (eslint-plugin-import) — fica como próximo passo.
 
+> **Atualização (decisão do usuário):** um único `features/<x>/api.ts` por domínio (keys +
+> fetchers + hooks), em vez de uma pasta `api/` com um arquivo por operação. Separar só quando o
+> arquivo passar de ~200 linhas ou 6–7 operações. Hooks recebem o fetcher por referência.
+
 ## Estrutura final
 
 ```

@@ -1,4 +1,4 @@
-import { useCards } from '@/features/board/api/get-cards'
+import { useCards } from '@/features/board/api'
 import Card from './Card'
 
 export default function ColumnContent({

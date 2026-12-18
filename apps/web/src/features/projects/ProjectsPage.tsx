@@ -1,7 +1,7 @@
 import ProjectsList from './components/ProjectsList'
 import ApiErrorState from '@/components/ui/ApiErrorState'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
-import { useProjects } from '@/features/projects/api/get-projects'
+import { useProjects } from '@/features/projects/api'
 import EmptyProjects from './components/EmptyProjects'
 
 export default function ProjectsPage() {

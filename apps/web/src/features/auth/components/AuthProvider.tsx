@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import LoadingScreen from './LoadingScreen'
-import { refreshToken } from '@/features/auth/api/refresh-token'
+import { refreshToken } from '@/features/auth/api'
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsloading] = useState<boolean>(true)

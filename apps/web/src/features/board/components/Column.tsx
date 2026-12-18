@@ -7,7 +7,7 @@ import CreateCardModal from '@/features/board/components/modals/CreateCardModal'
 import CardModal from '@/features/board/components/modals/CardDetailModal'
 import DeleteConfirmModal from '@/features/board/components/modals/DeleteConfirmModal'
 import { CreateColumnModal } from '@/features/board/components/modals/CreateColumnModal'
-import { useColumns } from '@/features/board/api/get-columns'
+import { useColumns } from '@/features/board/api'
 import ColumnContent from './ColumnContent'
 
 // modal create Column

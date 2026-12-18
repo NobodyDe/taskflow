@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { Project } from '@taskflow/contracts'
-import { useUpdateProject } from '@/features/projects/api/update-project'
+import { useUpdateProject } from '@/features/projects/api'
 
 interface ProjectCardEditFormProps {
   project: Pick<Project, 'id' | 'name' | 'description'>
