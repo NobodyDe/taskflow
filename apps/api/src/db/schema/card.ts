@@ -12,13 +12,9 @@ import {
 } from 'drizzle-orm/pg-core';
 import { user } from './schema';
 import { columns } from './columns';
+import { PRIORITIES } from '@taskflow/contracts';
 
-export const priorityEnum = pgEnum('priority', [
-  'critical',
-  'high',
-  'medium',
-  'low',
-]);
+export const priorityEnum = pgEnum('priority', PRIORITIES);
 
 export const cards = pgTable(
   'cards',

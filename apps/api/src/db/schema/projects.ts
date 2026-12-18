@@ -10,16 +10,11 @@ import {
 } from 'drizzle-orm/pg-core';
 import { user } from './schema';
 import { relations, sql } from 'drizzle-orm';
+import { PROJECT_STATUSES } from '@taskflow/contracts';
 import { projects_members } from './project_members';
 import { columns } from './columns';
 
-export const projectStatusEnum = pgEnum('project_status', [
-  'planning',
-  'in_progress',
-  'at_risk',
-  'on_hold',
-  'completed',
-]);
+export const projectStatusEnum = pgEnum('project_status', PROJECT_STATUSES);
 
 export const projects = pgTable(
   'projects',

@@ -6,9 +6,7 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
-import { projectStatusEnum } from '@/db/schema';
-
-type ProjectStatus = (typeof projectStatusEnum.enumValues)[number];
+import { PROJECT_STATUSES, type ProjectStatus } from '@taskflow/contracts';
 
 export class UpdateProjectDto {
   @IsNotEmpty()
@@ -27,7 +25,7 @@ export class UpdateProjectDto {
   @MaxLength(7)
   color_hex?: string;
   @IsOptional()
-  @IsIn(projectStatusEnum.enumValues)
+  @IsIn(PROJECT_STATUSES)
   status?: ProjectStatus;
   @IsOptional()
   @IsISO8601({ strict: true })
