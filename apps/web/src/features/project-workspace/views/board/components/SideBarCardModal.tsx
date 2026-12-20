@@ -1,13 +1,13 @@
-import { Check, Clock, Flag, Trash2 } from 'lucide-react'
+﻿import { Check, Clock, Flag, Trash2 } from 'lucide-react'
 import { teamMembers } from '@/constants/teamMembers'
-import { useBoardStore } from '@/features/board/store/useBoardStore'
+import { useBoardStore } from '@/features/project-workspace/views/board/store/useBoardStore'
 import type { Priority } from '@taskflow/contracts'
 
 const priorityOptions: { value: Priority; label: string; color: string }[] = [
   { value: 'low', label: 'Baixo', color: '#32d74b' },
-  { value: 'medium', label: 'Médio', color: '#ffd60a' },
+  { value: 'medium', label: 'MÃ©dio', color: '#ffd60a' },
   { value: 'high', label: 'Alto', color: '#ff9500' },
-  { value: 'critical', label: 'Crítico', color: '#ff3b30' },
+  { value: 'critical', label: 'CrÃ­tico', color: '#ff3b30' },
 ]
 
 export default function SidebarCardModal() {
@@ -70,7 +70,7 @@ export default function SidebarCardModal() {
         {/* Assignee */}
         <div>
           <label className="block text-xs text-[#666] mb-2 font-medium uppercase tracking-wider">
-            Responsável
+            ResponsÃ¡vel
           </label>
           <div className="space-y-2">
             {teamMembers.map((member) => (

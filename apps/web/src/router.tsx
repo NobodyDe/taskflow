@@ -66,10 +66,90 @@ export const router = createBrowserRouter([
       {
         path: 'projects/:projectId',
         lazy: () =>
-          import('@/features/board/ProjectBoardPage').then((module) => ({
+          import('@/features/project-workspace/ProjectWorkspaceLayout').then((module) => ({
             Component: module.default,
           })),
         handle: { label: 'Projects', path: '/projects' },
+        children: [
+          {
+            index: true,
+            element: <Navigate to="overview" replace />,
+          },
+          {
+            path: 'overview',
+            lazy: () =>
+              import('@/features/project-workspace/views/overview/ProjectOverviewView').then(
+                (module) => ({
+                  Component: module.default,
+                })
+              ),
+          },
+          {
+            path: 'board',
+            lazy: () =>
+              import('@/features/project-workspace/views/board/ProjectBoardView').then(
+                (module) => ({
+                  Component: module.default,
+                })
+              ),
+          },
+          {
+            path: 'list',
+            lazy: () =>
+              import('@/features/project-workspace/views/list/ProjectListView').then((module) => ({
+                Component: module.default,
+              })),
+          },
+          {
+            path: 'table',
+            lazy: () =>
+              import('@/features/project-workspace/views/table/ProjectTableView').then(
+                (module) => ({
+                  Component: module.default,
+                })
+              ),
+          },
+          {
+            path: 'calendar',
+            lazy: () =>
+              import('@/features/project-workspace/views/calendar/ProjectCalendarView').then(
+                (module) => ({
+                  Component: module.default,
+                })
+              ),
+          },
+          {
+            path: 'timeline',
+            lazy: () =>
+              import('@/features/project-workspace/views/timeline/ProjectTimelineView').then(
+                (module) => ({
+                  Component: module.default,
+                })
+              ),
+          },
+          {
+            path: 'files',
+            lazy: () =>
+              import('@/features/project-workspace/views/files/ProjectFilesView').then(
+                (module) => ({
+                  Component: module.default,
+                })
+              ),
+          },
+          {
+            path: 'activity',
+            lazy: () =>
+              import('@/features/project-workspace/views/activity/ProjectActivityView').then(
+                (module) => ({
+                  Component: module.default,
+                })
+              ),
+          },
+          {
+            path: '*',
+            element: <Navigate to="overview" replace />,
+          },
+        ],
       },
       {
         path: 'tasks',

@@ -1,13 +1,13 @@
-import { Calendar, MessageSquare, Paperclip, Trash2 } from 'lucide-react'
-import type { CardProps } from '@/features/board/types/CardProps'
+﻿import { Calendar, MessageSquare, Paperclip, Trash2 } from 'lucide-react'
+import type { CardProps } from '@/features/project-workspace/views/board/types/CardProps'
 import { typograph } from '@/components/ui/typograph'
 import { useState } from 'react'
-import { useBoardStore } from '@/features/board/store/useBoardStore'
-import DeleteConfirmModal from '@/features/board/components/modals/DeleteConfirmModal'
+import { useBoardStore } from '@/features/project-workspace/views/board/store/useBoardStore'
+import DeleteConfirmModal from '@/features/project-workspace/views/board/components/modals/DeleteConfirmModal'
 
 // export const priorityConfig: Record<Priority, PriorityProps> = {
 //   critical: {
-//     label: 'Crítico',
+//     label: 'CrÃ­tico',
 //     color: '#ff3b30',
 //     bg: 'rgba(255,59,48,0.1)',
 //     border: 'rgba(255,59,48,0.25)',
@@ -21,7 +21,7 @@ import DeleteConfirmModal from '@/features/board/components/modals/DeleteConfirm
 //     icon: AlertTriangle,
 //   },
 //   medium: {
-//     label: 'Médio',
+//     label: 'MÃ©dio',
 //     color: '#ffd60a',
 //     bg: 'rgba(255,214,10,0.08)',
 //     border: 'rgba(255,214,10,0.2)',
@@ -112,7 +112,7 @@ export default function Card({
           }
           onClose={() => setOpenDeleteModal(false)}
           title="Tem certeza que deseja remover esse card"
-          description="Todas as informações serão apagadas"
+          description="Todas as informaÃ§Ãµes serÃ£o apagadas"
         />
       )}
 

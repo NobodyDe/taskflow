@@ -1,13 +1,13 @@
-import { MoreHorizontal, Pen, Plus, Trash2 } from 'lucide-react'
+﻿import { MoreHorizontal, Pen, Plus, Trash2 } from 'lucide-react'
 
 import { useState } from 'react'
-import { useBoardStore } from '@/features/board/store/useBoardStore'
+import { useBoardStore } from '@/features/project-workspace/views/board/store/useBoardStore'
 
-import CreateCardModal from '@/features/board/components/modals/CreateCardModal'
-import CardModal from '@/features/board/components/modals/CardDetailModal'
-import DeleteConfirmModal from '@/features/board/components/modals/DeleteConfirmModal'
-import { CreateColumnModal } from '@/features/board/components/modals/CreateColumnModal'
-import { useColumns } from '@/features/board/api'
+import CreateCardModal from '@/features/project-workspace/views/board/components/modals/CreateCardModal'
+import CardModal from '@/features/project-workspace/views/board/components/modals/CardDetailModal'
+import DeleteConfirmModal from '@/features/project-workspace/views/board/components/modals/DeleteConfirmModal'
+import { CreateColumnModal } from '@/features/project-workspace/views/board/components/modals/CreateColumnModal'
+import { useColumns } from '@/features/project-workspace/views/board/api'
 import ColumnContent from './ColumnContent'
 
 // modal create Column
@@ -114,7 +114,7 @@ function ColumnHeader({ id, title, color }: ColumnHeaderProps) {
             })
           }
           title="Tem certeza que deseja remover esta coluna?"
-          description="todos os cards dela serão apagados"
+          description="todos os cards dela serÃ£o apagados"
         />
       )}
     </div>
