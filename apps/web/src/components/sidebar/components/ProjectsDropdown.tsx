@@ -95,7 +95,8 @@ export default function ProjectsDropdown({
               {!isLoading &&
                 projects?.map((project) => {
                   const projectPath = `/projects/${project.id}`
-                  const isSelected = pathname === projectPath
+                  const isSelected =
+                    pathname === projectPath || pathname.startsWith(`${projectPath}/`)
 
                   return (
                     <SidebarMenuItem key={project.id}>
