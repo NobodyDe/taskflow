@@ -7,12 +7,12 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
-interface ProjectCardMenuProps {
+interface ProjectActionsMenuProps {
   projectName: string
   onRename: () => void
 }
 
-export default function ProjectCardMenu({ projectName, onRename }: ProjectCardMenuProps) {
+export default function ProjectActionsMenu({ projectName, onRename }: ProjectActionsMenuProps) {
   const isRenaming = useRef(false)
 
   return (

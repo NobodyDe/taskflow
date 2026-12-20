@@ -1,14 +1,8 @@
 import { GanttChart } from 'lucide-react'
-import { SidebarTrigger } from '@/components/ui/sidebar'
 
 export default function TimelinePage() {
   return (
-    <section className="flex flex-1 flex-col bg-background">
-      <header className="flex items-center gap-3 border-b border-border px-6 py-4">
-        <SidebarTrigger className="text-muted-foreground hover:bg-sidebar-accent hover:text-foreground" />
-        <h1 className="text-base font-semibold tracking-tight text-foreground">Timeline</h1>
-      </header>
-
+    <section className="flex min-h-0 flex-1 flex-col bg-background">
       <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
         <div className="mb-4 flex size-14 items-center justify-center rounded-2xl border border-input bg-card text-primary shadow-lg">
           <GanttChart className="size-6" strokeWidth={1.8} />

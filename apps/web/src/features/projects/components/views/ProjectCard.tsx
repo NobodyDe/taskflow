@@ -4,11 +4,12 @@ import { CircleCheck, History } from 'lucide-react'
 import type { ProjectWithTaskCounts } from '@taskflow/contracts'
 import { formatRelativeTime } from '@/lib/date/formatRelativeTime'
 import { parseApiDate } from '@/lib/date/parseApiDate'
-import ProjectCardEditForm from './ProjectCardEditForm'
-import ProjectCardMenu from './ProjectCardMenu'
-import ProjectDueDate from './ProjectDueDate'
-import ProjectProgress from './ProjectProgress'
-import ProjectStatusBadge from './ProjectStatusBadge'
+import ProjectActionsMenu from '../shared/ProjectActionsMenu'
+import ProjectColorBadge from '../shared/ProjectColorBadge'
+import ProjectDueDate from '../shared/ProjectDueDate'
+import ProjectEditForm from '../shared/ProjectEditForm'
+import ProjectProgress from '../shared/ProjectProgress'
+import ProjectStatusBadge from '../shared/ProjectStatusBadge'
 
 export default function ProjectCard({ project }: { project: ProjectWithTaskCounts }) {
   const [isEditing, setIsEditing] = useState(false)
@@ -17,13 +18,7 @@ export default function ProjectCard({ project }: { project: ProjectWithTaskCount
   return (
     <article className="group relative flex flex-col rounded-xl border border-border bg-card p-5 transition-colors hover:border-line has-[a:focus-visible]:border-ring">
       <header className="flex items-center gap-3">
-        <span
-          aria-hidden
-          className="flex size-9 shrink-0 items-center justify-center rounded-lg"
-          style={{ backgroundColor: `${project.color_hex}1f` }}
-        >
-          <span className="size-3 rounded-sm" style={{ backgroundColor: project.color_hex }} />
-        </span>
+        <ProjectColorBadge color={project.color_hex} />
         <h3 className="min-w-0 flex-1 truncate text-[15px] font-semibold text-foreground">
           {isEditing ? (
             project.name
@@ -42,11 +37,11 @@ export default function ProjectCard({ project }: { project: ProjectWithTaskCount
       <div className="mt-3 mb-5">
         {isEditing ? (
           <div className="relative z-10">
-            <ProjectCardEditForm project={project} onClose={() => setIsEditing(false)} />
+            <ProjectEditForm project={project} onClose={() => setIsEditing(false)} />
           </div>
         ) : (
           <p className="line-clamp-2 min-h-[2lh] text-[13px] leading-relaxed text-muted-foreground">
-            {project.description}
+            {project.description || 'Sem descrição ainda.'}
           </p>
         )}
       </div>
@@ -68,7 +63,7 @@ export default function ProjectCard({ project }: { project: ProjectWithTaskCount
           <time dateTime={updatedAt.toISOString()}>{formatRelativeTime(updatedAt)}</time>
         </span>
         <span className="ml-auto">
-          <ProjectCardMenu projectName={project.name} onRename={() => setIsEditing(true)} />
+          <ProjectActionsMenu projectName={project.name} onRename={() => setIsEditing(true)} />
         </span>
       </footer>
     </article>

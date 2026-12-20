@@ -1,17 +1,26 @@
+import { cn } from 'cn'
 import { getProjectProgress } from '../../utils/getProjectProgress'
 
 interface ProjectProgressProps {
   tasksDone: number
   tasksTotal: number
   color: string
+  className?: string
+  showEmptyPercent?: boolean
 }
 
-export default function ProjectProgress({ tasksDone, tasksTotal, color }: ProjectProgressProps) {
+export default function ProjectProgress({
+  tasksDone,
+  tasksTotal,
+  color,
+  className,
+  showEmptyPercent = false,
+}: ProjectProgressProps) {
   const percent = getProjectProgress(tasksDone, tasksTotal)
-  const hasTasks = tasksTotal > 0
+  const shouldShowPercent = tasksTotal > 0 || showEmptyPercent
 
   return (
-    <div className="flex items-center gap-3">
+    <div className={cn('flex items-center gap-3', className)}>
       <div
         role="progressbar"
         aria-label="Progresso do projeto"
@@ -25,7 +34,7 @@ export default function ProjectProgress({ tasksDone, tasksTotal, color }: Projec
           style={{ width: `${percent}%`, backgroundColor: color }}
         />
       </div>
-      {hasTasks && (
+      {shouldShowPercent && (
         <span className="w-9 text-right text-xs font-semibold text-foreground tabular-nums">
           {percent}%
         </span>

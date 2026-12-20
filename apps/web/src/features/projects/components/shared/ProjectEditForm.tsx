@@ -2,12 +2,17 @@ import { useState, type FormEvent } from 'react'
 import type { Project } from '@taskflow/contracts'
 import { useUpdateProject } from '@/features/projects/api'
 
-interface ProjectCardEditFormProps {
+interface ProjectEditFormProps {
   project: Pick<Project, 'id' | 'name' | 'description'>
   onClose: () => void
+  compact?: boolean
 }
 
-export default function ProjectCardEditForm({ project, onClose }: ProjectCardEditFormProps) {
+export default function ProjectEditForm({
+  project,
+  onClose,
+  compact = false,
+}: ProjectEditFormProps) {
   const [name, setName] = useState(project.name)
   const [description, setDescription] = useState(project.description)
   const [error, setError] = useState<string | null>(null)
@@ -16,7 +21,7 @@ export default function ProjectCardEditForm({ project, onClose }: ProjectCardEdi
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const cleanedName = name.trim()
-    const cleanedDescription = description.trim()
+    const cleanedDescription = compact ? project.description : description.trim()
 
     if (!cleanedName) {
       setError('Dê um nome ao projeto.')
@@ -39,6 +44,44 @@ export default function ProjectCardEditForm({ project, onClose }: ProjectCardEdi
 
   const fieldClass =
     'w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-subtle focus:border-ring focus:outline-none'
+
+  if (compact) {
+    return (
+      <form
+        onSubmit={handleSubmit}
+        onKeyDown={(event) => event.key === 'Escape' && onClose()}
+        className="relative z-10 flex flex-wrap items-center gap-2"
+      >
+        <input
+          aria-label="Nome do projeto"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          maxLength={120}
+          autoFocus
+          className="h-8 min-w-44 flex-1 rounded-md border border-input bg-background px-2.5 text-sm font-semibold text-foreground focus:border-ring focus:outline-none"
+        />
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          disabled={updateProject.isPending}
+          className="rounded-md bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground transition-colors hover:bg-white disabled:opacity-60"
+        >
+          {updateProject.isPending ? 'Salvando…' : 'Salvar'}
+        </button>
+        {error && (
+          <p role="alert" className="w-full text-xs text-danger">
+            {error}
+          </p>
+        )}
+      </form>
+    )
+  }
 
   return (
     <form

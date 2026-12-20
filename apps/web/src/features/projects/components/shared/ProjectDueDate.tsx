@@ -9,6 +9,8 @@ import { getProjectDueState } from '../../utils/getProjectDueState'
 interface ProjectDueDateProps {
   dueAt: string
   status: ProjectStatus
+  showIcon?: boolean
+  showHint?: boolean
 }
 
 const DUE_STYLE: Record<DueState, { icon: typeof Calendar; color?: string }> = {
@@ -23,15 +25,24 @@ function getDueHint(state: DueState, days: number) {
   return null
 }
 
-export default function ProjectDueDate({ dueAt, status }: ProjectDueDateProps) {
+export default function ProjectDueDate({
+  dueAt,
+  status,
+  showIcon = true,
+  showHint = true,
+}: ProjectDueDateProps) {
   const date = parseApiDate(dueAt)
   const state = getProjectDueState({ status, due_at: dueAt })
-  const hint = getDueHint(state, daysUntil(date))
+  const hint = showHint ? getDueHint(state, daysUntil(date)) : null
   const { icon: Icon, color } = DUE_STYLE[state]
 
   return (
-    <span className="inline-flex items-center gap-1.5" style={{ color }} title="Data de entrega">
-      <Icon className="size-3.5" aria-hidden />
+    <span
+      className="inline-flex items-center gap-1.5 tabular-nums"
+      style={{ color }}
+      title="Data de entrega"
+    >
+      {showIcon && <Icon className="size-3.5" aria-hidden />}
       <time dateTime={date.toISOString()}>
         {formatShortDate(date)}
         {hint && ` · ${hint}`}
