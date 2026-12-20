@@ -1,13 +1,11 @@
 import Column from './Column'
-import Header from './Header'
 import StatusBar from './StatusBar'
 
 export default function Board({ projectId }: { projectId: string }) {
   return (
-    <section className="bg-background flex-1 flex flex-col h-screen overflow-hidden">
-      <Header />
+    <section className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
       <StatusBar />
-      <div className="flex gap-5 p-6 flex-1 overflow-x-auto overflow-y-auto">
+      <div className="flex flex-1 gap-5 overflow-x-auto overflow-y-auto p-6">
         <Column projectId={projectId} />
       </div>
     </section>

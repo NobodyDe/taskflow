@@ -1,7 +1,7 @@
 import { Calendar, Flag, Plus, Tag, User, X } from 'lucide-react'
 import type { Priority } from '@taskflow/contracts'
 import { useRef, useState } from 'react'
-import { teamMembers } from '@/features/board/components/Header'
+import { teamMembers } from '@/constants/teamMembers'
 import type { CardProps } from '@/features/board/types/CardProps'
 import type { initialColumnProps } from '@/features/board/types/initialColumnProps'
 

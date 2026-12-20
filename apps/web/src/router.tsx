@@ -1,18 +1,10 @@
-import { lazy, Suspense, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { jwtDecode } from 'jwt-decode'
 import { createBrowserRouter, Navigate } from 'react-router'
 import App from './App'
 import LoginPage from '@/features/auth/LoginPage'
-import LoadingSpinner from './components/ui/LoadingSpinner'
+import LoadingScreen from '@/features/auth/components/LoadingScreen'
 import { useAuthStore } from './stores/useAuthStore'
-
-const OverviewPage = lazy(() => import('./features/overview/OverviewPage'))
-const ProjectsPage = lazy(() => import('./features/projects/ProjectsPage'))
-const ProjectBoardPage = lazy(() => import('@/features/board/ProjectBoardPage'))
-const TasksPage = lazy(() => import('./features/tasks/TasksPage'))
-const CalendarPage = lazy(() => import('./features/calendar/CalendarPage'))
-const TimelinePage = lazy(() => import('./features/timeline/TimelinePage'))
-const TeamPage = lazy(() => import('./features/team/TeamPage'))
 
 interface ProtectedRouteProps {
   children: ReactNode
@@ -41,13 +33,10 @@ function ProtectedRoute({ children }: ProtectedRouteProps) {
   return children
 }
 
-function withSuspense(element: ReactNode) {
-  return <Suspense fallback={<LoadingSpinner />}>{element}</Suspense>
-}
-
 export const router = createBrowserRouter([
   {
     path: '/',
+    HydrateFallback: LoadingScreen,
     element: (
       <ProtectedRoute>
         <App />
@@ -60,31 +49,59 @@ export const router = createBrowserRouter([
       },
       {
         path: 'overview',
-        element: withSuspense(<OverviewPage />),
+        lazy: () =>
+          import('@/features/overview/OverviewPage').then((module) => ({
+            Component: module.default,
+          })),
+        handle: { label: 'Overview', path: '/overview' },
       },
       {
         path: 'projects',
-        element: withSuspense(<ProjectsPage />),
+        lazy: () =>
+          import('@/features/projects/ProjectsPage').then((module) => ({
+            Component: module.default,
+          })),
+        handle: { label: 'Projects', path: '/projects' },
       },
       {
         path: 'projects/:projectId',
-        element: withSuspense(<ProjectBoardPage />),
+        lazy: () =>
+          import('@/features/board/ProjectBoardPage').then((module) => ({
+            Component: module.default,
+          })),
+        handle: { label: 'Projects', path: '/projects' },
       },
       {
         path: 'tasks',
-        element: withSuspense(<TasksPage />),
+        lazy: () =>
+          import('@/features/tasks/TasksPage').then((module) => ({
+            Component: module.default,
+          })),
+        handle: { label: 'Tasks', path: '/tasks' },
       },
       {
         path: 'calendar',
-        element: withSuspense(<CalendarPage />),
+        lazy: () =>
+          import('@/features/calendar/CalendarPage').then((module) => ({
+            Component: module.default,
+          })),
+        handle: { label: 'Calendar', path: '/calendar' },
       },
       {
         path: 'timeline',
-        element: withSuspense(<TimelinePage />),
+        lazy: () =>
+          import('@/features/timeline/TimelinePage').then((module) => ({
+            Component: module.default,
+          })),
+        handle: { label: 'Timeline', path: '/timeline' },
       },
       {
         path: 'team',
-        element: withSuspense(<TeamPage />),
+        lazy: () =>
+          import('@/features/team/TeamPage').then((module) => ({
+            Component: module.default,
+          })),
+        handle: { label: 'Team', path: '/team' },
       },
     ],
   },

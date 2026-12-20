@@ -1,5 +1,5 @@
 import { Check, Clock, Flag, Trash2 } from 'lucide-react'
-import { teamMembers } from './Header'
+import { teamMembers } from '@/constants/teamMembers'
 import { useBoardStore } from '@/features/board/store/useBoardStore'
 import type { Priority } from '@taskflow/contracts'
 
