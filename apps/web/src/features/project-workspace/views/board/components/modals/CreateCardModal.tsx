@@ -1,9 +1,9 @@
-import { Calendar, Flag, Plus, Tag, User, X } from 'lucide-react'
+﻿import { Calendar, Flag, Plus, Tag, User, X } from 'lucide-react'
 import type { Priority } from '@taskflow/contracts'
 import { useRef, useState } from 'react'
 import { teamMembers } from '@/constants/teamMembers'
-import type { CardProps } from '@/features/board/types/CardProps'
-import type { initialColumnProps } from '@/features/board/types/initialColumnProps'
+import type { CardProps } from '@/features/project-workspace/views/board/types/CardProps'
+import type { initialColumnProps } from '@/features/project-workspace/views/board/types/initialColumnProps'
 
 interface CreateCardModalProps {
   columnId: string
@@ -14,9 +14,9 @@ interface CreateCardModalProps {
 
 const priorityOptions: { value: Priority; label: string; color: string }[] = [
   { value: 'low', label: 'Baixo', color: '#32d74b' },
-  { value: 'medium', label: 'Médio', color: '#ffd60a' },
+  { value: 'medium', label: 'MÃ©dio', color: '#ffd60a' },
   { value: 'high', label: 'Alto', color: '#ff9500' },
-  { value: 'critical', label: 'Crítico', color: '#ff3b30' },
+  { value: 'critical', label: 'CrÃ­tico', color: '#ff3b30' },
 ]
 
 export default function CreateCardModal({
@@ -112,7 +112,7 @@ export default function CreateCardModal({
 
           {/* description  */}
           <div>
-            <label className="block text-xs text-[#666] mb-1.5 font-medium">Descrição</label>
+            <label className="block text-xs text-[#666] mb-1.5 font-medium">DescriÃ§Ã£o</label>
             <textarea
               placeholder="Descreva a tarefa..."
               name="description"
@@ -165,7 +165,7 @@ export default function CreateCardModal({
                     type="button"
                     className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors"
                     style={{
-                      // Estilos condicionais no BOTÃO (fundo suave + borda colorida quando selecionado)
+                      // Estilos condicionais no BOTÃƒO (fundo suave + borda colorida quando selecionado)
                       backgroundColor:
                         selectedColumn === col.id ? `${col.color_hex}15` : 'transparent',
                       border: `1px solid ${selectedColumn === col.id ? `${col.color_hex}40` : '#222'}`,
@@ -175,7 +175,7 @@ export default function CreateCardModal({
                     <span
                       className="w-1.5 h-1.5 rounded-full shrink-0"
                       style={{
-                        // Cor SÓLIDA no span — sempre mostra a cor da coluna
+                        // Cor SÃ“LIDA no span â€” sempre mostra a cor da coluna
                         backgroundColor: col.color_hex,
                       }}
                     />
@@ -191,7 +191,7 @@ export default function CreateCardModal({
           <div>
             <label className="flex items-center gap-1.5 text-xs text-[#666] mb-1.5 font-medium">
               <User size={11} />
-              Responsável
+              ResponsÃ¡vel
             </label>
             <div className="flex gap-2 flex-wrap">
               {teamMembers.map((member) => (

@@ -1,5 +1,5 @@
-import type { CardProps } from '@/features/board/types/CardProps'
-import type { BoardColumn } from '@/features/board/types/BoardColumn'
+﻿import type { CardProps } from '@/features/project-workspace/views/board/types/CardProps'
+import type { BoardColumn } from '@/features/project-workspace/views/board/types/BoardColumn'
 
 export const initialCards: Record<string, CardProps> = {
   c1: {
@@ -19,8 +19,8 @@ export const initialCards: Record<string, CardProps> = {
   },
   c2: {
     id: 'c2',
-    title: 'Pesquisa de UX com usuários reais',
-    description: 'Conduzir entrevistas e testes de usabilidade para validar hipóteses do produto.',
+    title: 'Pesquisa de UX com usuÃ¡rios reais',
+    description: 'Conduzir entrevistas e testes de usabilidade para validar hipÃ³teses do produto.',
     priority: 'medium',
     tags: ['ux', 'pesquisa'],
     assignee: 'JS',
@@ -35,7 +35,7 @@ export const initialCards: Record<string, CardProps> = {
     id: 'c3',
     title: 'Configurar pipeline de CI/CD',
     description:
-      'Criar pipeline automatizado com testes, lint e deploy para os ambientes de staging e produção.',
+      'Criar pipeline automatizado com testes, lint e deploy para os ambientes de staging e produÃ§Ã£o.',
     priority: 'low',
     tags: ['devops', 'infraestrutura'],
     assignee: 'RK',
@@ -47,9 +47,9 @@ export const initialCards: Record<string, CardProps> = {
   },
   c4: {
     id: 'c4',
-    title: 'Redesign da página de autenticação',
+    title: 'Redesign da pÃ¡gina de autenticaÃ§Ã£o',
     description:
-      'Atualizar fluxos de login, cadastro e recuperação de senha com o novo design system.',
+      'Atualizar fluxos de login, cadastro e recuperaÃ§Ã£o de senha com o novo design system.',
     priority: 'high',
     tags: ['ui', 'auth'],
     assignee: 'LM',
@@ -63,7 +63,7 @@ export const initialCards: Record<string, CardProps> = {
   c5: {
     id: 'c5',
     title: 'Implementar dark mode global',
-    description: 'Adicionar suporte completo ao dark mode em todos os componentes da aplicação.',
+    description: 'Adicionar suporte completo ao dark mode em todos os componentes da aplicaÃ§Ã£o.',
     priority: 'medium',
     tags: ['ui', 'tema'],
     assignee: 'AM',
@@ -78,7 +78,7 @@ export const initialCards: Record<string, CardProps> = {
     id: 'c6',
     title: 'Otimizar queries do banco de dados',
     description:
-      'Analisar e otimizar as queries mais lentas identificadas no relatório de performance.',
+      'Analisar e otimizar as queries mais lentas identificadas no relatÃ³rio de performance.',
     priority: 'critical',
     tags: ['backend', 'performance'],
     assignee: 'RK',
@@ -91,9 +91,9 @@ export const initialCards: Record<string, CardProps> = {
   },
   c7: {
     id: 'c7',
-    title: 'API de notificações em tempo real',
+    title: 'API de notificaÃ§Ãµes em tempo real',
     description:
-      'Desenvolver endpoint WebSocket para notificações push com suporte a múltiplos canais.',
+      'Desenvolver endpoint WebSocket para notificaÃ§Ãµes push com suporte a mÃºltiplos canais.',
     priority: 'high',
     tags: ['backend', 'api'],
     assignee: 'JS',
@@ -107,7 +107,7 @@ export const initialCards: Record<string, CardProps> = {
   c8: {
     id: 'c8',
     title: 'Dashboard de analytics',
-    description: 'Criar visualizações de dados com gráficos interativos para métricas de negócio.',
+    description: 'Criar visualizaÃ§Ãµes de dados com grÃ¡ficos interativos para mÃ©tricas de negÃ³cio.',
     priority: 'medium',
     tags: ['frontend', 'dados'],
     assignee: 'LM',
@@ -120,7 +120,7 @@ export const initialCards: Record<string, CardProps> = {
   },
   c9: {
     id: 'c9',
-    title: 'Migração para TypeScript 5.x',
+    title: 'MigraÃ§Ã£o para TypeScript 5.x',
     description:
       'Atualizar toda a codebase para TypeScript 5.x aproveitando novos recursos da linguagem.',
     priority: 'low',
@@ -136,7 +136,7 @@ export const initialCards: Record<string, CardProps> = {
     id: 'c10',
     title: 'Testes E2E com Playwright',
     description:
-      'Escrever testes end-to-end cobrindo os principais fluxos do usuário na aplicação.',
+      'Escrever testes end-to-end cobrindo os principais fluxos do usuÃ¡rio na aplicaÃ§Ã£o.',
     priority: 'high',
     tags: ['qa', 'testes'],
     assignee: 'RK',
@@ -149,9 +149,9 @@ export const initialCards: Record<string, CardProps> = {
   },
   c11: {
     id: 'c11',
-    title: 'Documentação da API REST',
+    title: 'DocumentaÃ§Ã£o da API REST',
     description:
-      'Escrever documentação completa com exemplos de uso para todos os endpoints públicos.',
+      'Escrever documentaÃ§Ã£o completa com exemplos de uso para todos os endpoints pÃºblicos.',
     priority: 'medium',
     tags: ['docs', 'api'],
     assignee: 'JS',
@@ -166,7 +166,7 @@ export const initialCards: Record<string, CardProps> = {
     id: 'c12',
     title: 'Setup do monorepo com Turborepo',
     description:
-      'Configurar monorepo com Turborepo para gerenciar múltiplos packages de forma eficiente.',
+      'Configurar monorepo com Turborepo para gerenciar mÃºltiplos packages de forma eficiente.',
     priority: 'high',
     tags: ['devops', 'arquitetura'],
     assignee: 'LM',
@@ -179,7 +179,7 @@ export const initialCards: Record<string, CardProps> = {
   c13: {
     id: 'c13',
     title: 'Design tokens e sistema de cores',
-    description: 'Definir design tokens para cores, tipografia e espaçamentos do design system.',
+    description: 'Definir design tokens para cores, tipografia e espaÃ§amentos do design system.',
     priority: 'medium',
     tags: ['design', 'ui'],
     assignee: 'AM',
@@ -191,9 +191,9 @@ export const initialCards: Record<string, CardProps> = {
   },
   c14: {
     id: 'c14',
-    title: 'Integração com Stripe Payments',
+    title: 'IntegraÃ§Ã£o com Stripe Payments',
     description:
-      'Integrar gateway de pagamento Stripe com suporte a assinaturas e pagamentos únicos.',
+      'Integrar gateway de pagamento Stripe com suporte a assinaturas e pagamentos Ãºnicos.',
     priority: 'critical',
     tags: ['backend', 'pagamentos'],
     assignee: 'RK',

@@ -1,12 +1,12 @@
-import { ActivityIcon, Edit3, MessageSquare, MoreVertical, X } from 'lucide-react'
+﻿import { ActivityIcon, Edit3, MessageSquare, MoreVertical, X } from 'lucide-react'
 import { useState } from 'react'
-import { useBoardStore } from '@/features/board/store/useBoardStore'
-import type { CardProps } from '@/features/board/types/CardProps'
-import Activity from '@/features/board/components/Activity'
-import AttachmentsModal from '@/features/board/components/AttachmentsModal'
-import CheckListModal from '@/features/board/components/CheckListModal'
-import Comments from '@/features/board/components/Comments'
-import SidebarCardModal from '@/features/board/components/SideBarCardModal'
+import { useBoardStore } from '@/features/project-workspace/views/board/store/useBoardStore'
+import type { CardProps } from '@/features/project-workspace/views/board/types/CardProps'
+import Activity from '@/features/project-workspace/views/board/components/Activity'
+import AttachmentsModal from '@/features/project-workspace/views/board/components/AttachmentsModal'
+import CheckListModal from '@/features/project-workspace/views/board/components/CheckListModal'
+import Comments from '@/features/project-workspace/views/board/components/Comments'
+import SidebarCardModal from '@/features/project-workspace/views/board/components/SideBarCardModal'
 
 type EditableField = 'title' | 'description'
 
@@ -95,7 +95,7 @@ export default function CardDetailModal() {
                   em {card.columnId}
                   <span className="font-medium"></span>
                 </span>
-                <span className="text-[#333]">•</span>
+                <span className="text-[#333]">â€¢</span>
                 <span className="text-xs text-[#666]">Criado em {card.createdAt}</span>
               </div>
             </div>
@@ -116,7 +116,7 @@ export default function CardDetailModal() {
             {/* descrition */}
             <div className="mb-8">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-medium text-white">Descrição</h3>
+                <h3 className="text-sm font-medium text-white">DescriÃ§Ã£o</h3>
                 <button
                   onClick={() => startEdit('description')}
                   className="text-xs text-[#666] hover:text-white transition-colors flex items-center gap-1 cursor-pointer"
@@ -151,7 +151,7 @@ export default function CardDetailModal() {
               ) : (
                 <div>
                   <p className="text-sm text-[#aaa] leading-relaxed whitespace-pre-wrap">
-                    {card.description || <span className="text-[#444] italic">Sem descrição</span>}
+                    {card.description || <span className="text-[#444] italic">Sem descriÃ§Ã£o</span>}
                   </p>
                 </div>
               )}
@@ -170,7 +170,7 @@ export default function CardDetailModal() {
                   }`}
                 >
                   <MessageSquare size={14} />
-                  Comentários
+                  ComentÃ¡rios
                   <span className="px-1.5 py-0.5 rounded bg-[#1a1a1a] text-xs">{3}</span>
                 </button>
                 <button

@@ -1,4 +1,4 @@
-import { useCards } from '@/features/board/api'
+﻿import { useCards } from '@/features/project-workspace/views/board/api'
 import Card from './Card'
 
 export default function ColumnContent({
