@@ -1,9 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { Project, ProjectWithTaskCounts, UpdateProjectInput } from '@taskflow/contracts'
+import {
+  PROJECT_STATUSES,
+  type Project,
+  type ProjectStatus,
+  type ProjectWithTaskCounts,
+  type UpdateProjectInput,
+} from '@taskflow/contracts'
 import { request } from '@/lib/api-client'
 
 export const projectKeys = {
   all: ['projects'] as const,
+}
+
+export function isValidProjectStatus(status: string): status is ProjectStatus {
+  return (PROJECT_STATUSES as readonly string[]).includes(status)
 }
 
 export function getProjects() {
@@ -19,16 +29,44 @@ export function useProjects() {
 }
 
 export function updateProject(payload: UpdateProjectInput) {
+  if (payload.status !== undefined && !isValidProjectStatus(payload.status)) {
+    return Promise.reject(new Error(`Status de projeto inválido: ${String(payload.status)}`))
+  }
+
   return request<Project>('/projects', { method: 'PATCH', body: payload })
 }
 
 export function useUpdateProject() {
   const queryClient = useQueryClient()
+
   return useMutation({
     mutationFn: updateProject,
+    onMutate: async (payload) => {
+      await queryClient.cancelQueries({ queryKey: projectKeys.all })
+
+      const previousProjects = queryClient.getQueryData<ProjectWithTaskCounts[]>(projectKeys.all)
+
+      const { projectId, ...changes } = payload
+      queryClient.setQueryData<ProjectWithTaskCounts[]>(projectKeys.all, (old) =>
+        old?.map((project) =>
+          project.id === projectId
+            ? { ...project, ...changes, updated_at: new Date().toISOString() }
+            : project
+        )
+      )
+
+      return { previousProjects }
+    },
+    onError: (_error, _payload, context) => {
+      if (context?.previousProjects) {
+        queryClient.setQueryData(projectKeys.all, context.previousProjects)
+      }
+    },
     onSuccess: (updatedProject) => {
-      queryClient.setQueryData(projectKeys.all, (old: ProjectWithTaskCounts[] | undefined) =>
-        old?.map((p) => (p.id === updatedProject.id ? { ...p, ...updatedProject } : p))
+      queryClient.setQueryData<ProjectWithTaskCounts[]>(projectKeys.all, (old) =>
+        old?.map((project) =>
+          project.id === updatedProject.id ? { ...project, ...updatedProject } : project
+        )
       )
     },
   })
