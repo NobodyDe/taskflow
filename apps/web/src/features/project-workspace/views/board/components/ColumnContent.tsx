@@ -1,4 +1,10 @@
-﻿import { useCards } from '@/features/project-workspace/views/board/api'
+﻿import { useMemo } from 'react'
+import { useCards } from '@/features/project-workspace/views/board/api'
+import {
+  selectProjectTaskFilters,
+  useTasksViewFilterStore,
+} from '../../store/useTasksViewFilterStore'
+import { applyTaskFilters } from '../../utils/applyTaskFilters'
 import Card from './Card'
 
 export default function ColumnContent({
@@ -9,10 +15,13 @@ export default function ColumnContent({
   columnId: string
 }) {
   const { data: cards = [] } = useCards(projectId, columnId)
-  console.log(cards)
+  const filters = useTasksViewFilterStore(selectProjectTaskFilters(projectId))
+
+  const visibleCards = useMemo(() => applyTaskFilters(cards, filters), [cards, filters])
+
   return (
     <div>
-      {cards.map((card) => (
+      {visibleCards.map((card) => (
         <Card key={card.id} {...card} />
       ))}
     </div>

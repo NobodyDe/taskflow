@@ -92,6 +92,7 @@ export const router = createBrowserRouter([
                   Component: module.default,
                 })
               ),
+            handle: { showTasksToolbar: true },
           },
           {
             path: 'list',
@@ -99,6 +100,7 @@ export const router = createBrowserRouter([
               import('@/features/project-workspace/views/list/ProjectListView').then((module) => ({
                 Component: module.default,
               })),
+            handle: { showTasksToolbar: true },
           },
           {
             path: 'table',
@@ -108,6 +110,7 @@ export const router = createBrowserRouter([
                   Component: module.default,
                 })
               ),
+            handle: { showTasksToolbar: true },
           },
           {
             path: 'calendar',
@@ -117,6 +120,7 @@ export const router = createBrowserRouter([
                   Component: module.default,
                 })
               ),
+            handle: { showTasksToolbar: true },
           },
           {
             path: 'timeline',
@@ -126,6 +130,7 @@ export const router = createBrowserRouter([
                   Component: module.default,
                 })
               ),
+            handle: { showTasksToolbar: true },
           },
           {
             path: 'files',
