@@ -31,6 +31,12 @@ export class ProjectsController {
     return this.projectsService.findAllByUser(user.userId);
   }
 
+  @Get(':projectId/members')
+  @UseGuards(JwtAuthGuard, ProjectMemberGuard)
+  findMembers(@Param('projectId') projectId: string) {
+    return this.projectsService.findMembers(projectId);
+  }
+
   @Patch()
   @UseGuards(JwtAuthGuard, ProjectMemberGuard)
   update(@Body() updateProjectDto: UpdateProjectDto) {

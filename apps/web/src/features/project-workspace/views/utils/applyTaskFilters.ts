@@ -1,10 +1,10 @@
-import { PRIORITIES, type Priority } from '@taskflow/contracts'
-import type { CardProps } from '../board/types/CardProps'
+import { PRIORITIES, TASK_STATUSES, type TaskSummary } from '@taskflow/contracts'
+import { parseApiDate } from '../../../../lib/date/parseApiDate.ts'
 import type { TaskSortKey } from '../constants/taskFilters'
 
 export interface TasksViewFilterState {
   search: string
-  priorities: Priority[]
+  priorities: TaskSummary['priority'][]
   sort: TaskSortKey
 }
 
@@ -14,57 +14,50 @@ export const DEFAULT_TASKS_FILTER_STATE: Readonly<TasksViewFilterState> = Object
   sort: 'manual',
 })
 
-function parseDateMs(value?: string): number | null {
-  if (!value) return null
-  const ms = Date.parse(value)
-  return Number.isNaN(ms) ? null : ms
+function priorityRank(priority: TaskSummary['priority']) {
+  return priority === null ? PRIORITIES.length : PRIORITIES.indexOf(priority)
+}
+
+function compareTasks(a: TaskSummary, b: TaskSummary, sort: TaskSortKey) {
+  switch (sort) {
+    case 'priority':
+      return priorityRank(a.priority) - priorityRank(b.priority)
+    case 'due_date':
+      if (!a.due_date || !b.due_date) return Number(!a.due_date) - Number(!b.due_date)
+      return a.due_date.localeCompare(b.due_date)
+    case 'title':
+      return a.title.localeCompare(b.title, 'pt-BR', { sensitivity: 'base' })
+    case 'created_at':
+      return parseApiDate(b.created_at).getTime() - parseApiDate(a.created_at).getTime()
+    case 'manual':
+      return a.position - b.position
+  }
 }
 
 export function applyTaskFilters(
-  tasks: CardProps[],
+  tasks: readonly TaskSummary[],
   { search, priorities, sort }: TasksViewFilterState
-): CardProps[] {
-  const normalizedQuery = search.trim().toLowerCase()
-
-  const filtered = tasks.filter((task) => {
-    if (priorities.length > 0 && !priorities.includes(task.priority)) {
-      return false
-    }
-
-    if (!normalizedQuery) return true
-
-    const matchesTitle = task.title?.toLowerCase().includes(normalizedQuery)
-    const matchesDescription = task.description?.toLowerCase().includes(normalizedQuery)
-    const matchesTag = task.tags?.some((tag) => tag.toLowerCase().includes(normalizedQuery))
-
-    return Boolean(matchesTitle || matchesDescription || matchesTag)
+) {
+  const query = search.trim().toLowerCase()
+  const visible = tasks.filter((task) => {
+    if (priorities.length && !priorities.includes(task.priority)) return false
+    return (
+      !query ||
+      task.title.toLowerCase().includes(query) ||
+      task.description?.toLowerCase().includes(query) ||
+      task.tags.some((tag) => tag.name.toLowerCase().includes(query))
+    )
   })
 
-  if (sort === 'manual') {
-    return filtered
-  }
+  return visible.sort(
+    (a, b) => compareTasks(a, b, sort) || a.position - b.position || a.id.localeCompare(b.id)
+  )
+}
 
-  return [...filtered].sort((a, b) => {
-    switch (sort) {
-      case 'priority':
-        return PRIORITIES.indexOf(a.priority) - PRIORITIES.indexOf(b.priority)
-      case 'due_date': {
-        const aDue = parseDateMs(a.dueDate)
-        const bDue = parseDateMs(b.dueDate)
-        if (aDue === null && bDue === null) return 0
-        if (aDue === null) return 1
-        if (bDue === null) return -1
-        return aDue - bDue
-      }
-      case 'title':
-        return (a.title ?? '').localeCompare(b.title ?? '', 'pt-BR', { sensitivity: 'base' })
-      case 'created_at': {
-        const aCreated = parseDateMs(a.createdAt) ?? 0
-        const bCreated = parseDateMs(b.createdAt) ?? 0
-        return bCreated - aCreated
-      }
-      default:
-        return 0
-    }
-  })
+export function groupBoardTasks(tasks: readonly TaskSummary[], filters: TasksViewFilterState) {
+  const visible = applyTaskFilters(tasks, filters)
+  return TASK_STATUSES.map((status) => ({
+    status,
+    tasks: visible.filter((task) => task.status === status),
+  })).filter((column) => column.tasks.length > 0)
 }

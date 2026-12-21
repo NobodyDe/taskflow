@@ -15,6 +15,13 @@
       "when": 1796259801693,
       "tag": "0001_project_status_due_at",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797821204219,
+      "tag": "0002_tasks",
+      "breakpoints": true
     }
   ]
 }

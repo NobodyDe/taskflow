@@ -12,7 +12,8 @@ import { user } from './schema';
 import { relations, sql } from 'drizzle-orm';
 import { PROJECT_STATUSES } from '@taskflow/contracts';
 import { projects_members } from './project_members';
-import { columns } from './columns';
+import { tasks } from './tasks';
+import { tags } from './tags';
 
 export const projectStatusEnum = pgEnum('project_status', PROJECT_STATUSES);
 
@@ -28,7 +29,7 @@ export const projects = pgTable(
     due_at: timestamp('due_at', { mode: 'string', withTimezone: true })
       .notNull()
       .default(sql`now() + interval '30 days'`),
-    // Apagar o dono apaga os projetos dele (e, em cascata, colunas e cards).
+    // Apagar o dono apaga os projetos dele e suas tarefas.
     owner_id: uuid('owner_id')
       .references(() => user.id, { onDelete: 'cascade' })
       .notNull(),
@@ -55,5 +56,6 @@ export const projectsRelations = relations(projects, ({ many, one }) => ({
     references: [user.id],
   }),
   projects_members: many(projects_members),
-  columns: many(columns),
+  tasks: many(tasks),
+  tags: many(tags),
 }));

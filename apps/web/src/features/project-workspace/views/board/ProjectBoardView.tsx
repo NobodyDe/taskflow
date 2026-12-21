@@ -3,5 +3,5 @@ import Board from './components/Board'
 
 export default function ProjectBoardView() {
   const { project } = useProjectWorkspaceContext()
-  return <Board projectId={project.id} />
+  return <Board key={project.id} projectId={project.id} />
 }

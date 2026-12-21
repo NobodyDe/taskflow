@@ -10,11 +10,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { TASK_PRIORITY_CONFIG } from '../constants/taskFilters'
-import {
-  selectProjectTaskFilters,
-  useTasksViewFilterStore,
-} from '../store/useTasksViewFilterStore'
+import { NO_PRIORITY, TASK_PRIORITY_CONFIG } from '@/features/tasks/constants/taskPriority'
+import { selectProjectTaskFilters, useTasksViewFilterStore } from '../store/useTasksViewFilterStore'
 
 interface TasksFilterMenuProps {
   projectId: string
@@ -35,7 +32,9 @@ export default function TasksFilterMenu({ projectId }: TasksFilterMenuProps) {
           aria-label="Filtrar tarefas"
           className={cn(
             'inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[state=open]:bg-hover',
-            activeCount > 0 ? 'bg-accent text-foreground' : 'text-muted-foreground hover:text-foreground'
+            activeCount > 0
+              ? 'bg-accent text-foreground'
+              : 'text-muted-foreground hover:text-foreground'
           )}
         >
           <ListFilter className="size-3.5 shrink-0" aria-hidden />
@@ -51,13 +50,13 @@ export default function TasksFilterMenu({ projectId }: TasksFilterMenuProps) {
       <DropdownMenuContent align="start" className="w-48">
         <DropdownMenuLabel>Prioridade</DropdownMenuLabel>
 
-        {PRIORITIES.map((priority) => {
-          const config = TASK_PRIORITY_CONFIG[priority]
+        {[...PRIORITIES, null].map((priority) => {
+          const config = priority ? TASK_PRIORITY_CONFIG[priority] : NO_PRIORITY
           const checked = priorities.includes(priority)
 
           return (
             <DropdownMenuCheckboxItem
-              key={priority}
+              key={priority ?? 'none'}
               checked={checked}
               onSelect={(event) => event.preventDefault()}
               onCheckedChange={() => togglePriority(projectId, priority)}

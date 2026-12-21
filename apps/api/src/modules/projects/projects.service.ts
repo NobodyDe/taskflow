@@ -31,6 +31,10 @@ export class ProjectsService {
     );
   }
 
+  findMembers(projectId: string) {
+    return this.projectsRepository.findMembers(projectId);
+  }
+
   async update(projectId: string, dto: UpdateProjectDto) {
     const { projectId: _id, ...updateData } = dto;
 
@@ -53,7 +57,7 @@ export class ProjectsService {
 
   /**
    * O projeto aparece na lista de cada membro, então todas essas listas ficaram velhas.
-   * Público porque mudanças em cards/colunas alteram a contagem de tarefas da lista.
+   * Público porque mudanças em tarefas alteram a contagem de tarefas da lista.
    */
   async invalidateMembersCache(projectId: string) {
     const memberIds = await this.projectsRepository.findMemberIds(projectId);

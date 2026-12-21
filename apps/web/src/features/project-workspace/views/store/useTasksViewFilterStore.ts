@@ -6,7 +6,7 @@ import { DEFAULT_TASKS_FILTER_STATE, type TasksViewFilterState } from '../utils/
 interface TasksViewFilterStore {
   byProject: Record<string, TasksViewFilterState>
   setSearch: (projectId: string, search: string) => void
-  togglePriority: (projectId: string, priority: Priority) => void
+  togglePriority: (projectId: string, priority: Priority | null) => void
   setSort: (projectId: string, sort: TaskSortKey) => void
   clearFilters: (projectId: string) => void
   resetProject: (projectId: string) => void

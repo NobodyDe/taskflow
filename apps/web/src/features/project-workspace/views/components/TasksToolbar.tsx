@@ -5,7 +5,7 @@ import TasksSortMenu from './TasksSortMenu'
 
 interface TasksToolbarProps {
   projectId: string
-  onNewTask?: () => void
+  onNewTask: () => void
 }
 
 export default function TasksToolbar({ projectId, onNewTask }: TasksToolbarProps) {
@@ -24,6 +24,7 @@ export default function TasksToolbar({ projectId, onNewTask }: TasksToolbarProps
       <button
         type="button"
         onClick={onNewTask}
+        aria-haspopup="dialog"
         className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-white"
       >
         <Plus className="size-3.5" aria-hidden />

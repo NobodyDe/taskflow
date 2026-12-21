@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import {
+  createTaskInput,
+  newTaskDraft,
+  nextTaskDraft,
+} from '../src/features/tasks/components/create/taskDraft.ts'
+
+test('o formulário começa no status escolhido, sem prioridade, prazo ou responsável', () => {
+  const draft = newTaskDraft('projeto', 'review')
+  assert.deepEqual(draft, {
+    projectId: 'projeto',
+    title: '',
+    description: null,
+    status: 'review',
+    priority: null,
+    assigned_to: null,
+    due_date: null,
+  })
+})
+
+test('o POST envia só os campos editáveis e preserva a data de calendário', () => {
+  const draft = {
+    ...newTaskDraft('projeto', 'done'),
+    title: '  Publicar versão  ',
+    description: '  ',
+    due_date: '2028-02-29',
+  }
+  assert.deepEqual(createTaskInput(draft), {
+    title: 'Publicar versão',
+    description: null,
+    status: 'done',
+    priority: null,
+    assigned_to: null,
+    due_date: '2028-02-29',
+  })
+})
+
+test('Criar mais preserva projeto, status, responsável e prioridade e limpa os demais campos', () => {
+  const draft = {
+    ...newTaskDraft('destino', 'in_progress'),
+    title: 'Preparar versão',
+    description: 'Conferir alterações',
+    due_date: '2027-03-01',
+    priority: 'critical',
+    assigned_to: 'membro',
+  }
+  assert.deepEqual(nextTaskDraft(draft), {
+    ...newTaskDraft('destino', 'in_progress'),
+    priority: 'critical',
+    assigned_to: 'membro',
+  })
+})

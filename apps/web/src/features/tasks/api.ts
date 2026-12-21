@@ -1,0 +1,109 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type {
+  CreateTaskInput,
+  ProjectMember,
+  Task,
+  TaskDetails,
+  TaskSummary,
+  UpdateTaskInput,
+} from '@taskflow/contracts'
+import { projectKeys } from '@/features/projects/api'
+import { request } from '@/lib/api-client'
+
+export const taskKeys = {
+  list: (projectId: string) => ['tasks', projectId] as const,
+  details: (projectId: string) => ['task-details', projectId] as const,
+  detail: (projectId: string, taskId: string) => [...taskKeys.details(projectId), taskId] as const,
+  members: (projectId: string) => ['project-members', projectId] as const,
+}
+
+function tasksPath(projectId: string) {
+  return `/projects/${projectId}/tasks`
+}
+
+export function getTasks(projectId: string) {
+  return request<TaskSummary[]>(tasksPath(projectId))
+}
+
+export function useTasks(projectId: string) {
+  return useQuery({
+    queryKey: taskKeys.list(projectId),
+    queryFn: () => getTasks(projectId),
+  })
+}
+
+export function getTask(projectId: string, taskId: string) {
+  return request<TaskDetails>(`${tasksPath(projectId)}/${taskId}`)
+}
+
+export function useTask(projectId: string, taskId: string) {
+  return useQuery({
+    queryKey: taskKeys.detail(projectId, taskId),
+    queryFn: () => getTask(projectId, taskId),
+  })
+}
+
+export function getProjectMembers(projectId: string) {
+  return request<ProjectMember[]>(`/projects/${projectId}/members`)
+}
+
+export function useProjectMembers(projectId: string) {
+  return useQuery({
+    queryKey: taskKeys.members(projectId),
+    queryFn: () => getProjectMembers(projectId),
+    staleTime: 1000 * 60 * 10,
+  })
+}
+
+export function createTask(projectId: string, input: CreateTaskInput) {
+  return request<Task>(tasksPath(projectId), { method: 'POST', body: input })
+}
+
+export function updateTask(projectId: string, taskId: string, changes: UpdateTaskInput) {
+  return request<Task>(`${tasksPath(projectId)}/${taskId}`, {
+    method: 'PATCH',
+    body: changes,
+  })
+}
+
+export function deleteTask(projectId: string, taskId: string, confirmSubtasks: boolean) {
+  return request(`${tasksPath(projectId)}/${taskId}`, {
+    method: 'DELETE',
+    params: confirmSubtasks ? { confirmSubtasks: 'true' } : undefined,
+  })
+}
+
+function useRefreshTasks(projectId: string) {
+  const client = useQueryClient()
+  return async (progressChanged: boolean) => {
+    await Promise.all([
+      client.invalidateQueries({ queryKey: taskKeys.list(projectId) }),
+      client.invalidateQueries({ queryKey: taskKeys.details(projectId), refetchType: 'none' }),
+      progressChanged && client.invalidateQueries({ queryKey: projectKeys.all }),
+    ])
+  }
+}
+
+export function useCreateTask(projectId: string) {
+  const refresh = useRefreshTasks(projectId)
+  return useMutation({
+    mutationFn: (input: CreateTaskInput) => createTask(projectId, input),
+    onSuccess: () => refresh(true),
+  })
+}
+
+export function useUpdateTask(task: Task) {
+  const refresh = useRefreshTasks(task.project_id)
+  return useMutation({
+    mutationFn: (changes: UpdateTaskInput) => updateTask(task.project_id, task.id, changes),
+    onSuccess: (updated) => refresh((task.status === 'done') !== (updated.status === 'done')),
+  })
+}
+
+export function useDeleteTask(projectId: string, taskId: string) {
+  const refresh = useRefreshTasks(projectId)
+  return useMutation({
+    mutationFn: (confirmSubtasks: boolean) => deleteTask(projectId, taskId, confirmSubtasks),
+    onSuccess: () => refresh(true),
+  })
+}
