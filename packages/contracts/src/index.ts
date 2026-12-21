@@ -1,3 +1,7 @@
 export * from './project'
 export * from './priority'
 export * from './user'
+export * from './taskStatus'
+export * from './task'
+export * from './tag'
+export * from './attachment'
