@@ -1,181 +1,107 @@
-﻿import { Calendar, MessageSquare, Paperclip, Trash2 } from 'lucide-react'
-import type { CardProps } from '@/features/project-workspace/views/board/types/CardProps'
-import { typograph } from '@/components/ui/typograph'
-import { useState } from 'react'
-import { useBoardStore } from '@/features/project-workspace/views/board/store/useBoardStore'
-import DeleteConfirmModal from '@/features/project-workspace/views/board/components/modals/DeleteConfirmModal'
+import {
+  CalendarDays,
+  CornerDownRight,
+  MessageSquare,
+  Paperclip,
+  Trash2,
+  UserRound,
+} from 'lucide-react'
+import type { TaskSummary } from '@taskflow/contracts'
+import TaskTags from '@/features/tasks/components/TaskTags'
+import { parseApiDate } from '@/lib/date/parseApiDate'
+import { NO_PRIORITY, TASK_PRIORITY_CONFIG } from '@/features/tasks/constants/taskPriority'
 
-// export const priorityConfig: Record<Priority, PriorityProps> = {
-//   critical: {
-//     label: 'CrÃ­tico',
-//     color: '#ff3b30',
-//     bg: 'rgba(255,59,48,0.1)',
-//     border: 'rgba(255,59,48,0.25)',
-//     icon: AlertCircle,
-//   },
-//   high: {
-//     label: 'Alto',
-//     color: '#ff9500',
-//     bg: 'rgba(255,149,0,0.1)',
-//     border: 'rgba(255,149,0,0.25)',
-//     icon: AlertTriangle,
-//   },
-//   medium: {
-//     label: 'MÃ©dio',
-//     color: '#ffd60a',
-//     bg: 'rgba(255,214,10,0.08)',
-//     border: 'rgba(255,214,10,0.2)',
-//     icon: ArrowUp,
-//   },
-//   low: {
-//     label: 'Baixo',
-//     color: '#32d74b',
-//     bg: 'rgba(50,215,75,0.08)',
-//     border: 'rgba(50,215,75,0.2)',
-//     icon: ArrowDown,
-//   },
-// }
+const shortDate = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' })
 
-function isOverdue(dueDate?: string): boolean {
-  if (!dueDate) return false
-  const due = new Date(dueDate)
-  return due < new Date()
+interface CardProps {
+  task: TaskSummary
+  onOpen: () => void
+  onDelete: () => void
 }
 
-function formatDate(dateStr: string): string {
-  if (!dateStr) return ''
-  const date = new Date(dateStr)
-  return date.toLocaleDateString('pt-br', { day: '2-digit', month: 'short' })
-}
-
-export default function Card({
-  id,
-  title,
-  description,
-  tags,
-  assignee,
-  assigneeColor,
-  dueDate,
-  attachments,
-  comments,
-}: CardProps) {
-  // const config = priorityConfig[priority]
-  // const Icon = config.icon
-  const [openDeleteModal, setOpenDeleteModal] = useState<boolean>(false)
-  const { setSelectedCardId, dispatch } = useBoardStore()
+export default function Card({ task, onOpen, onDelete }: CardProps) {
+  const { title, description, tags, priority, assignee, due_date, attachments_count, comments } =
+    task
+  const config = priority ? TASK_PRIORITY_CONFIG[priority] : NO_PRIORITY
+  const due = due_date ? new Date(`${due_date}T00:00:00`) : null
+  const overdue = due && task.status !== 'done' && due.getTime() < new Date().setHours(0, 0, 0, 0)
+  const fullName = assignee ? `${assignee.first_name} ${assignee.last_name}` : 'Sem responsável'
 
   return (
-    <div
-      onClick={() => {
-        setSelectedCardId(id)
-      }}
-      className="flex flex-col gap-2 group relative bg-[#161616] border border-[#222] rounded-xl px-6 py-3.5 hover:border-[#333] transition-all duration-150 hover:bg-hover select-none"
-    >
-      <div
-        className="absolute left-0 top-3 bottom-3 w-0.5 rounded-full"
-        // style={{ backgroundColor: config.color }}
-      />
-      {/* header */}
-      <div className="flex items-start justify-between gap-2">
-        <span
-          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium shrink-0"
-          style={
-            {
-              // color: config.color,
-              // backgroundColor: config.bg,
-              // border: `1px solid ${config.border}`,
-            }
-          }
-        >
-          {/* <Icon size={10} /> */}
-          {/* {config.label} */}
-        </span>
-        <button
-          onClick={(e) => {
-            e.stopPropagation()
-            setOpenDeleteModal(true)
-          }}
-          className="opacity-0 group-hover:opacity-100 text-[#444] hover:text-[#ff3b30] transition-all p-0.5 rounded cursor-pointer"
-        >
-          <Trash2 size={14} />
-        </button>
-      </div>
-      {openDeleteModal && (
-        <DeleteConfirmModal
-          onConfirm={() =>
-            dispatch({
-              type: 'card/delete',
-              payload: {
-                id: id,
-              },
-            })
-          }
-          onClose={() => setOpenDeleteModal(false)}
-          title="Tem certeza que deseja remover esse card"
-          description="Todas as informaÃ§Ãµes serÃ£o apagadas"
-        />
-      )}
-
-      {/* title */}
-      <h3 className={typograph({ size: 'detail' })}>{title}</h3>
-
-      {/* description */}
-      {description && <p className={typograph({ size: 'xs', color: 'detail' })}>{description}</p>}
-
-      {/* tags */}
-      {tags.length > 0 && (
-        <div className="flex flex-wrap gap-1 mb-3">
-          {tags.map((tag) => (
-            <span
-              key={tag}
-              className="px-1.5 py-0.5 rounded text-[10px] text-[#666] bg-hover border border-[#2a2a2a]"
-            >
-              #{tag}
-            </span>
-          ))}
-        </div>
-      )}
-
-      {/* footer */}
-
-      <div className="flex items-center justify-between">
-        {/* assignner */}
-        <div
-          className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold text-foreground shrink-0"
-          style={{ backgroundColor: assigneeColor }}
-          title={assignee}
-        >
-          {assignee}
-        </div>
-
-        <div className="flex gap-3">
-          {/* dueDate  */}
-          {dueDate && (
-            <span
-              className={`flex items-center gap-1 text-[10px] ${isOverdue(dueDate) ? 'text-[#ff3b30]' : 'text-[#555]'}`}
-            >
-              <Calendar size={10} />
-              {formatDate(dueDate)}
+    <article className="group relative rounded-xl border border-white/[0.075] bg-[#19191b] transition-colors hover:border-white/15 hover:bg-[#1e1e21]">
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`Abrir tarefa ${title}`}
+        className="flex w-full flex-col gap-3 rounded-xl p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <span className="flex w-full items-center gap-1.5 pr-6 text-[11px] text-zinc-400">
+          <span className="size-1.5 rounded-full" style={{ backgroundColor: config.color }} />
+          {config.label}
+          {task.parent_task_id && (
+            <span className="ml-1 inline-flex items-center gap-1">
+              <CornerDownRight size={12} aria-hidden />
+              Subtarefa
             </span>
           )}
-
-          {/* Comments */}
+        </span>
+        <span className="flex w-full flex-col gap-1.5">
+          <span className="text-sm leading-snug font-medium tracking-tight wrap-anywhere">
+            {title}
+          </span>
+          {description && (
+            <span className="line-clamp-2 text-xs leading-relaxed wrap-anywhere text-muted-foreground">
+              {description}
+            </span>
+          )}
+        </span>
+        <TaskTags tags={tags} />
+        <span className="flex w-full items-center gap-3 text-[11px] text-zinc-400">
+          {due && due_date ? (
+            <time
+              dateTime={due_date}
+              className={`inline-flex items-center gap-1 ${overdue ? 'text-red-400' : ''}`}
+              title={overdue ? 'Prazo vencido' : 'Prazo'}
+            >
+              <CalendarDays size={13} aria-hidden /> {shortDate.format(due)}
+            </time>
+          ) : (
+            <span>Criada em {shortDate.format(parseApiDate(task.created_at))}</span>
+          )}
+          {attachments_count > 0 && (
+            <span className="inline-flex items-center gap-1" title="Anexos">
+              <Paperclip size={12} />
+              {attachments_count}
+            </span>
+          )}
           {comments > 0 && (
-            <span className="flex items-center gap-1 text-[10px] text-[#555]">
-              <MessageSquare size={10} />
+            <span className="inline-flex items-center gap-1" title="Comentários">
+              <MessageSquare size={12} />
               {comments}
             </span>
           )}
-
-          {/* Attachments */}
-          {attachments > 0 && (
-            <span className="flex items-center gap-1 text-[10px] text-[#555]">
-              <Paperclip size={10} />
-              {attachments}
-            </span>
-          )}
-        </div>
-      </div>
-    </div>
+          <span
+            className="ml-auto flex size-6 shrink-0 items-center justify-center rounded-full border border-white/10 text-[10px] font-semibold"
+            style={{ backgroundColor: assignee?.color_hex }}
+            title={fullName}
+          >
+            {assignee ? (
+              <span className="text-white">{assignee.initials}</span>
+            ) : (
+              <UserRound size={13} aria-hidden />
+            )}
+          </span>
+        </span>
+      </button>
+      <button
+        type="button"
+        aria-label={`Excluir tarefa ${title}`}
+        title="Excluir tarefa"
+        onClick={onDelete}
+        className="absolute top-2 right-2 rounded-lg p-2 text-muted-foreground transition hover:bg-white/5 hover:text-red-400 focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+      >
+        <Trash2 size={14} aria-hidden />
+      </button>
+    </article>
   )
 }
