@@ -33,6 +33,10 @@ pnpm dev                                    # contracts (watch) + api :3000 + we
 | `pnpm dev` | Sobe tudo em modo desenvolvimento |
 | `pnpm build` / `pnpm lint` / `pnpm test` | Roda a tarefa em todos os pacotes (contracts é compilado antes) |
 | `pnpm --filter api <script>` | Roda um script só da API (ex.: `pnpm --filter api db:generate`) |
+| `pnpm db:seed` | Cria dados de demonstração. Se algum dos dois usuários de exemplo já existir, preserva a base sem inserir novos registros |
+| `pnpm --filter api test:db` | Testa o schema de tarefas em um PostgreSQL migrado e desfaz os dados do teste com rollback |
+| `pnpm --filter api test:e2e --runInBand` | Testa a API de tarefas com PostgreSQL migrado e Redis. Cria dados temporários com IDs próprios e os remove ao final |
+| `pnpm --filter web test` | Testa as colunas, a ordem manual e os filtros do Board com o executor nativo do Node.js |
 | `pnpm --filter web <script>` | Roda um script só do front |
 | `pnpm --filter api add <pkg>` | Adiciona dependência **só** na API |
 
@@ -42,5 +46,70 @@ pnpm dev                                    # contracts (watch) + api :3000 + we
   (a API não enxerga `react`, o front não enxerga `@nestjs/*`).
 - Tipo ou constante que trafega entre front e API vai para `packages/contracts`, nunca é
   redeclarado em um app.
-- `PROJECT_STATUSES` e `PRIORITIES` alimentam os enums do Postgres: mudar a lista exige
+- `PROJECT_STATUSES`, `TASK_STATUSES` e `PRIORITIES` alimentam os enums do Postgres: mudar a lista exige
   `pnpm --filter api db:generate` e uma migration.
+
+## Tarefas
+
+A migration `0002_tasks` converte os cards em tarefas, preserva os IDs e substitui as
+colunas pelo status de cada tarefa. Colunas antigas sem correspondência viram
+`todo`. Para tarefas já concluídas, a última alteração estima a data de conclusão.
+O PostgreSQL mantém `completed_at` pelo trigger `tasks_completion` ao entrar ou sair de
+`done`. Use `pnpm db:migrate` para instalar também esse trigger.
+
+O prazo (`due_date`) é uma data de calendário. Subtarefas contam individualmente
+no progresso. Tags, dependências e tarefas principais usam chaves compostas para
+impedir vínculos entre projetos.
+
+### API de tarefas
+
+Todas as rotas exigem um token de acesso e vínculo com o projeto da URL.
+
+| Método | Rota | Resultado |
+|---|---|---|
+| GET | `/projects/:projectId/members` | Membros disponíveis para atribuição, com iniciais e cor |
+| GET | `/projects/:projectId/tasks` | Lista ordenada por status e posição, com responsável, tags e quantidade de anexos |
+| POST | `/projects/:projectId/tasks` | Cria a tarefa no fim do status escolhido e retorna o registro com HTTP 201 |
+| GET | `/projects/:projectId/tasks/:id` | Detalhes com subtarefas, bloqueadores e metadados públicos dos anexos |
+| PATCH | `/projects/:projectId/tasks/:id` | Atualiza os campos enviados e retorna o registro |
+| DELETE | `/projects/:projectId/tasks/:id` | Exclui a tarefa e retorna HTTP 204 |
+
+O POST exige `title` com até 80 caracteres. O status inicial é `todo`, sem prioridade.
+POST e PATCH aceitam `title`, `description`, `status`, `priority`, `assigned_to`
+e `due_date` (AAAA-MM-DD). Envie `null` para limpar descrição, prioridade, responsável
+ou prazo. O token identifica o autor. O banco preenche a data de conclusão.
+
+O servidor devolve HTTP 409 com `blockers` se uma dependência aberta impedir a entrada
+em `done`. Se a exclusão atingir subtarefas, o servidor devolve 409 com o código
+`SUBTASKS_CONFIRMATION_REQUIRED`. Após confirmação explícita, repita o DELETE
+com `?confirmSubtasks=true`. A exclusão também remove as subtarefas.
+
+Criar, excluir, concluir ou reabrir uma tarefa invalida o cache de projetos de cada
+membro após o commit da transação.
+
+### Board
+
+O quadro busca a lista de tarefas uma vez por projeto e agrupa os resultados
+visíveis na ordem de `TASK_STATUSES`. Não há mais rotas `/columns` ou `/cards`.
+Grupos sem tarefas ficam ocultos, inclusive durante a busca ou a filtragem.
+
+A ordem manual é compartilhada por projeto e status. O campo `position` define
+a sequência e o ID desempata posições iguais. A troca de status coloca a tarefa
+no fim do grupo de destino. Os demais critérios de ordenação afetam apenas a
+visualização e preservam a posição salva. A reordenação por arraste fica para
+uma etapa posterior.
+
+### Nova tarefa
+
+Use **Nova tarefa** na barra das visualizações para começar em **To Do**, ou
+o **+** de uma coluna para começar naquele status. O projeto atual vem selecionado.
+Trocar o projeto limpa o responsável e carrega os membros do destino. Depois de
+criar em outro projeto, a confirmação oferece um link para o respectivo quadro.
+
+O menu de três pontos permite definir um prazo sem horário. **Criar mais** mantém
+projeto, status, prioridade e responsável, limpando título, descrição e prazo
+após o sucesso. Se o envio falhar, o formulário mantém os dados para nova tentativa.
+
+Fora dos campos de texto, use **S** para status, **P** para prioridade, **A** para
+responsável e **Shift+P** para projeto. Nos seletores, use a busca, setas e Enter
+ou o número indicado. **Ctrl+Enter** ou **⌘+Enter** envia o formulário.
