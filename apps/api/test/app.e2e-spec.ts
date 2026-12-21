@@ -1,25 +1,340 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import 'dotenv/config';
+import { randomUUID } from 'node:crypto';
+import { Test } from '@nestjs/testing';
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import type { Task } from '@taskflow/contracts';
+import { inArray } from 'drizzle-orm';
 import request from 'supertest';
 import { App } from 'supertest/types';
-import { AppModule } from './../src/app.module';
+import { AppModule } from '@/app.module';
+import { DrizzleService, type AppDatabase } from '@/db/drizzle.provider';
+import {
+  projects,
+  projects_members,
+  tasks,
+  taskDependencies,
+  user,
+} from '@/db/schema';
+import { RedisService } from '@/redis/redis.service';
 
-describe('AppController (e2e)', () => {
+describe('Tarefas do projeto (HTTP, PostgreSQL e Redis)', () => {
   let app: INestApplication<App>;
+  let db: AppDatabase;
+  let server: App;
+  const [owner, member, outsider] = [randomUUID(), randomUUID(), randomUUID()];
+  const projectId = randomUUID();
+  const otherId = randomUUID();
+  const url = `/projects/${projectId}/tasks`;
+  const cacheKeys = [owner, member].map((id) => `projects:user:${id}`);
+  let auth: { Authorization: string };
 
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
+  beforeAll(async () => {
+    const moduleFixture = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    );
     await app.init();
+    server = app.getHttpServer();
+    db = app.get(DrizzleService).db;
+    auth = {
+      Authorization: `Bearer ${app.get(JwtService).sign({ sub: member })}`,
+    };
+    await db.insert(user).values(
+      [owner, member, outsider].map((id) => ({
+        id,
+        first_name: 'Teste',
+        last_name: 'API',
+        email: `${id}@example.test`,
+        position: 'Dev',
+        color_hex: '#123456',
+        password_hash: 'test',
+      })),
+    );
+    await db.insert(projects).values([
+      {
+        id: projectId,
+        owner_id: owner,
+        name: 'A',
+        description: '',
+        color_hex: '#123456',
+      },
+      {
+        id: otherId,
+        owner_id: outsider,
+        name: 'B',
+        description: '',
+        color_hex: '#123456',
+      },
+    ]);
+    await db.insert(projects_members).values([
+      { projects_id: projectId, users_id: owner },
+      { projects_id: projectId, users_id: member },
+      { projects_id: otherId, users_id: outsider },
+    ]);
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  beforeEach(async () => {
+    await db
+      .delete(tasks)
+      .where(inArray(tasks.project_id, [projectId, otherId]));
+  });
+
+  afterAll(async () => {
+    try {
+      await db
+        .delete(projects)
+        .where(inArray(projects.id, [projectId, otherId]));
+      await db.delete(user).where(inArray(user.id, [owner, member, outsider]));
+      await app.get(RedisService).client.del(...cacheKeys);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('exige autenticação e usa o projeto da rota em todas as operações', async () => {
+    const foreign = `/projects/${otherId}/tasks`;
+    await request(server).get(url).expect(401);
+    await request(server)
+      .get(`${foreign}?projectId=${projectId}`)
+      .set(auth)
+      .expect(403);
+    await request(server)
+      .post(foreign)
+      .set(auth)
+      .send({ projectId, title: 'X' })
+      .expect(403);
+    await request(server).get('/projects/invalido/tasks').set(auth).expect(400);
+    await request(server).get(`${url}/invalido`).set(auth).expect(400);
+    const [other] = await db
+      .insert(tasks)
+      .values({
+        project_id: otherId,
+        created_by: outsider,
+        title: 'Outro projeto',
+      })
+      .returning();
+    const path = `${url}/${other.id}`;
+    await request(server).get(path).set(auth).expect(404);
+    await request(server)
+      .patch(path)
+      .set(auth)
+      .send({ title: 'X' })
+      .expect(404);
+    await request(server).delete(path).set(auth).expect(404);
+    await request(server).get(url).set(auth).expect(200, []);
+  });
+
+  it('lista só os membros do projeto, sem credenciais, e valida o responsável', async () => {
+    const res = await request(server)
+      .get(`/projects/${projectId}/members`)
+      .set(auth)
+      .expect(200);
+    const members = [owner, member].map((id) => ({
+      id,
+      first_name: 'Teste',
+      last_name: 'API',
+      initials: 'TA',
+      position: 'Dev',
+      color_hex: '#123456',
+    }));
+    expect(res.body).toHaveLength(2);
+    expect(res.body).toEqual(expect.arrayContaining(members));
+    await request(server)
+      .post(url)
+      .set(auth)
+      .send({ title: 'X', assigned_to: outsider })
+      .expect(400);
+  });
+
+  it('persiste, conclui, reabre e exclui, invalidando o progresso dos membros', async () => {
+    const redis = app.get(RedisService).client;
+    async function checkProgress(total: number, done: number) {
+      for (const sub of [owner, member]) {
+        const response = await request(server)
+          .get('/projects')
+          .set('Authorization', `Bearer ${app.get(JwtService).sign({ sub })}`)
+          .expect(200);
+        expect(response.body).toMatchObject([
+          { id: projectId, tasks_total: total, tasks_done: done },
+        ]);
+      }
+      expect(await redis.exists(...cacheKeys)).toBe(2);
+    }
+    await checkProgress(0, 0);
+    const created = await request(server)
+      .post(url)
+      .set(auth)
+      .send({
+        title: '  Implementar  ',
+        assigned_to: owner,
+        due_date: '2028-02-29',
+      })
+      .expect(201);
+    const task = created.body as Task;
+    expect(task).toMatchObject({
+      project_id: projectId,
+      title: 'Implementar',
+      created_by: member,
+      status: 'todo',
+      priority: null,
+      due_date: '2028-02-29',
+      completed_at: null,
+    });
+    expect(await redis.exists(...cacheKeys)).toBe(0);
+    const path = `${url}/${task.id}`;
+    const list = await request(server).get(url).set(auth).expect(200);
+    expect(list.body).toMatchObject([
+      { id: task.id, assignee: { id: owner }, tags: [], attachments_count: 0 },
+    ]);
+    await checkProgress(1, 0);
+    const done = await request(server)
+      .patch(path)
+      .set(auth)
+      .send({
+        status: 'done',
+        priority: 'critical',
+        description: 'Entrega',
+      })
+      .expect(200);
+    expect((done.body as Task).completed_at).toBeTruthy();
+    expect(await redis.exists(...cacheKeys)).toBe(0);
+    await checkProgress(1, 1);
+    await request(server)
+      .patch(path)
+      .set(auth)
+      .send({ title: 'Revisar' })
+      .expect(200);
+    expect(await redis.exists(...cacheKeys)).toBe(2);
+    const reopened = await request(server)
+      .patch(path)
+      .set(auth)
+      .send({
+        status: 'review',
+        priority: null,
+        assigned_to: null,
+        due_date: null,
+      })
+      .expect(200);
+    expect(reopened.body).toMatchObject({
+      title: 'Revisar',
+      description: 'Entrega',
+      status: 'review',
+      completed_at: null,
+      priority: null,
+      assigned_to: null,
+      due_date: null,
+    });
+    expect(await redis.exists(...cacheKeys)).toBe(0);
+    await checkProgress(1, 0);
+    await request(server).delete(path).set(auth).expect(204);
+    await request(server).get(path).set(auth).expect(404);
+    expect(await redis.exists(...cacheKeys)).toBe(0);
+    await checkProgress(0, 0);
+  });
+
+  it('preserva a posição em edições e rejeita campos inválidos', async () => {
+    const results = await Promise.all(
+      ['A', 'B'].map((title) =>
+        request(server).post(url).set(auth).send({ title }).expect(201),
+      ),
+    );
+    const rows = results.map((res) => res.body as Task);
+    expect(rows.map((row) => row.position).sort()).toEqual([0, 1]);
+    const path = `${url}/${rows[0].id}`;
+    for (const changes of [
+      {},
+      { title: ' ' },
+      { title: null },
+      { status: null },
+      { status: 'backlog' },
+      { priority: 'urgent' },
+      { due_date: '2026-02-29' },
+      { due_date: '2026-05-10T10:00:00Z' },
+      { assigned_to: outsider },
+      { created_by: owner },
+      { completed_at: null },
+      { project_id: otherId },
+    ]) {
+      await request(server).patch(path).set(auth).send(changes).expect(400);
+    }
+    const edit = await request(server)
+      .patch(path)
+      .set(auth)
+      .send({ title: 'Novo' })
+      .expect(200);
+    expect((edit.body as Task).position).toBe(rows[0].position);
+    await request(server)
+      .patch(path)
+      .set(auth)
+      .send({ status: 'review' })
+      .expect(200);
+    const moved = await request(server)
+      .patch(path)
+      .set(auth)
+      .send({ status: 'todo' })
+      .expect(200);
+    expect((moved.body as Task).position).toBe(rows[1].position + 1);
+    const list = await request(server).get(url).set(auth).expect(200);
+    expect(list.body).toMatchObject([{ id: rows[1].id }, { id: rows[0].id }]);
+  });
+
+  it('respeita bloqueios existentes e pede confirmação antes de excluir subtarefas', async () => {
+    const base = { project_id: projectId, created_by: owner };
+    const [parent] = await db
+      .insert(tasks)
+      .values({ ...base, title: 'Principal' })
+      .returning();
+    const [child] = await db
+      .insert(tasks)
+      .values({ ...base, title: 'Filha', parent_task_id: parent.id })
+      .returning();
+    await db.insert(taskDependencies).values({
+      project_id: projectId,
+      task_id: parent.id,
+      blocked_by_task_id: child.id,
+    });
+    const path = `${url}/${parent.id}`;
+    const details = await request(server).get(path).set(auth).expect(200);
+    expect(details.body).toMatchObject({
+      subtasks: [{ id: child.id }],
+      blocked_by: [{ id: child.id }],
+    });
+    await request(server)
+      .patch(path)
+      .set(auth)
+      .send({ status: 'done' })
+      .expect(409);
+    await request(server)
+      .patch(`${url}/${child.id}`)
+      .set(auth)
+      .send({ status: 'done' })
+      .expect(200);
+    await request(server)
+      .patch(path)
+      .set(auth)
+      .send({ status: 'done' })
+      .expect(200);
+    await request(server)
+      .patch(`${url}/${child.id}`)
+      .set(auth)
+      .send({ status: 'todo' })
+      .expect(200);
+    const result = await request(server).get(path).set(auth).expect(200);
+    expect((result.body as Task).status).toBe('done');
+    await request(server).delete(path).set(auth).expect(409);
+    await request(server)
+      .delete(`${path}?confirmSubtasks=true`)
+      .set(auth)
+      .expect(204);
+    await request(server).get(`${url}/${child.id}`).set(auth).expect(404);
   });
 });

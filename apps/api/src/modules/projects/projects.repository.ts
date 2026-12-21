@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { and, eq, getTableColumns, sql } from 'drizzle-orm';
+import { and, asc, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
 import { DrizzleService } from '@/db/drizzle.provider';
-import { cards, columns, projects, projects_members } from '@/db/schema';
+import { projects, projects_members, tasks, user } from '@/db/schema';
+import { memberColumns, toProjectMember } from './project-member';
 
 export type ProjectRecord = typeof projects.$inferSelect;
 export type ProjectChanges = Partial<
@@ -20,18 +21,17 @@ export type ProjectWithTaskCounts = ProjectRecord & {
 export class ProjectsRepository {
   constructor(private readonly drizzle: DrizzleService) {}
 
-  /** Uma única query: os LEFT JOINs mantêm projetos sem colunas/cards (contagem 0). */
+  /** O LEFT JOIN mantém projetos vazios e conta cada subtarefa uma única vez. */
   async findAllByUser(userId: string): Promise<ProjectWithTaskCounts[]> {
     return this.drizzle.db
       .select({
         ...getTableColumns(projects),
-        tasks_total: sql<number>`count(${cards.id})::int`,
-        tasks_done: sql<number>`count(${cards.id}) filter (where ${columns.is_done})::int`,
+        tasks_total: sql<number>`count(${tasks.id})::int`,
+        tasks_done: sql<number>`count(${tasks.id}) filter (where ${tasks.status} = 'done')::int`,
       })
       .from(projects_members)
       .innerJoin(projects, eq(projects.id, projects_members.projects_id))
-      .leftJoin(columns, eq(columns.projects_id, projects.id))
-      .leftJoin(cards, eq(cards.column_id, columns.id))
+      .leftJoin(tasks, eq(tasks.project_id, projects.id))
       .where(eq(projects_members.users_id, userId))
       .groupBy(projects.id);
   }
@@ -46,6 +46,19 @@ export class ProjectsRepository {
       .where(eq(projects.id, projectId))
       .returning();
     return updated;
+  }
+
+  async findMembers(projectId: string) {
+    const members = this.drizzle.db
+      .select({ id: projects_members.users_id })
+      .from(projects_members)
+      .where(eq(projects_members.projects_id, projectId));
+    const rows = await this.drizzle.db.query.user.findMany({
+      columns: memberColumns,
+      where: inArray(user.id, members),
+      orderBy: [asc(user.first_name), asc(user.last_name), asc(user.id)],
+    });
+    return rows.map(toProjectMember);
   }
 
   /** Coberto pelo índice único (projects_id, users_id): não toca a tabela. */

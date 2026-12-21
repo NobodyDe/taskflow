@@ -8,7 +8,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { relations, sql } from 'drizzle-orm';
 import { projects_members } from './project_members';
-import { cards } from './card';
+import { tasks } from './tasks';
 
 export const user = pgTable(
   'users',
@@ -36,6 +36,6 @@ export const user = pgTable(
 
 export const userRelations = relations(user, ({ many }) => ({
   projects_members: many(projects_members),
-  created_cards: many(cards, { relationName: 'card_creator' }),
-  assigned_cards: many(cards, { relationName: 'card_assignee' }),
+  created_tasks: many(tasks, { relationName: 'task_creator' }),
+  assigned_tasks: many(tasks, { relationName: 'task_assignee' }),
 }));
