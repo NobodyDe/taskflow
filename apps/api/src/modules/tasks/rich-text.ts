@@ -1,0 +1,60 @@
+import {
+  isSafeHref,
+  RICH_TEXT_MARKS,
+  RICH_TEXT_NODES,
+  type RichTextDoc,
+  type RichTextNode,
+} from '@taskflow/contracts';
+import { ValidateBy } from 'class-validator';
+
+type Unknown = Record<string, unknown>;
+
+const NODES: ReadonlySet<unknown> = new Set(RICH_TEXT_NODES);
+const MARKS: ReadonlySet<unknown> = new Set(RICH_TEXT_MARKS);
+
+function isObject(value: unknown): value is Unknown {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isListOf(value: unknown, isValid: (item: unknown) => boolean) {
+  return value === undefined || (Array.isArray(value) && value.every(isValid));
+}
+
+function isMark(mark: unknown) {
+  if (!isObject(mark) || !MARKS.has(mark.type)) return false;
+  if (mark.type !== 'link') return true;
+  const href = isObject(mark.attrs) && mark.attrs.href;
+  return typeof href === 'string' && isSafeHref(href);
+}
+
+function isNode(node: unknown): boolean {
+  if (!isObject(node) || !NODES.has(node.type)) return false;
+  if (node.type === 'text' && !(typeof node.text === 'string' && node.text))
+    return false;
+  return isListOf(node.marks, isMark) && isListOf(node.content, isNode);
+}
+
+export function isRichTextDoc(value: unknown): value is RichTextDoc {
+  return isObject(value) && value.type === 'doc' && isNode(value);
+}
+
+export function IsRichTextDoc() {
+  return ValidateBy({
+    name: 'isRichTextDoc',
+    validator: {
+      validate: isRichTextDoc,
+      defaultMessage: () => 'A descrição tem um formato inválido',
+    },
+  });
+}
+
+function nodeText(node: RichTextNode): string {
+  if (node.type === 'text') return node.text ?? '';
+  if (node.type === 'hardBreak') return '\n';
+  const text = (node.content ?? []).map(nodeText).join('');
+  return !text || text.endsWith('\n') ? text : `${text}\n`;
+}
+
+export function richTextToText(doc: RichTextDoc): string | null {
+  return nodeText(doc).trim() || null;
+}

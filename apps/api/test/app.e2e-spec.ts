@@ -3,7 +3,13 @@ import { randomUUID } from 'node:crypto';
 import { Test } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import type { Tag, Task, TaskSummary } from '@taskflow/contracts';
+import type {
+  RichTextDoc,
+  Tag,
+  Task,
+  TaskDetails,
+  TaskSummary,
+} from '@taskflow/contracts';
 import { inArray } from 'drizzle-orm';
 import request from 'supertest';
 import { App } from 'supertest/types';
@@ -393,6 +399,53 @@ describe('Tarefas do projeto (HTTP, PostgreSQL e Redis)', () => {
     expect((moved.body as Task).position).toBe(rows[1].position + 1);
     const list = await request(server).get(url).set(auth).expect(200);
     expect(list.body).toMatchObject([{ id: rows[1].id }, { id: rows[0].id }]);
+  });
+
+  it('salva o corpo formatado e gera o texto da descrição', async () => {
+    const body = (text: string) => ({
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+    });
+    const created = await request(server)
+      .post(url)
+      .set(auth)
+      .send({ title: 'Com corpo', description_json: body('Olá') })
+      .expect(201);
+    const saved = { description: 'Olá', description_json: body('Olá') };
+    expect(created.body).toMatchObject(saved);
+    const { id } = created.body as Task;
+    const path = `${url}/${id}`;
+    await db.insert(tasks).values({
+      project_id: projectId,
+      created_by: owner,
+      parent_task_id: id,
+      title: 'Filha',
+      description_json: body('Filha') as RichTextDoc,
+    });
+
+    const list = await request(server).get(url).set(auth).expect(200);
+    const listed = (list.body as TaskSummary[]).find((task) => task.id === id);
+    expect(listed).toMatchObject({ description: 'Olá' });
+    expect(listed).not.toHaveProperty('description_json');
+    const details = await request(server).get(path).set(auth).expect(200);
+    expect(details.body).toMatchObject(saved);
+    expect((details.body as TaskDetails).subtasks[0]).not.toHaveProperty(
+      'description_json',
+    );
+
+    const patch = (changes: object) =>
+      request(server).patch(path).set(auth).send(changes);
+    await patch({ description_json: { type: 'doc', content: [{}] } }).expect(
+      400,
+    );
+    await patch({ description_json: body('x'.repeat(101 * 1024)) }).expect(413);
+    const renamed = await patch({ title: 'Novo' }).expect(200);
+    expect(renamed.body).toMatchObject(saved);
+    const cleared = await patch({ description_json: null }).expect(200);
+    expect(cleared.body).toMatchObject({
+      description: null,
+      description_json: null,
+    });
   });
 
   it('respeita bloqueios existentes e pede confirmação antes de excluir subtarefas', async () => {
