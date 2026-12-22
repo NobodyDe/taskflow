@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import type {
-  Task,
   TaskDetails,
   CreateTaskInput,
   UpdateTaskInput,
   TaskStatus,
   TaskSummary,
+  TaskWithBody,
 } from '@taskflow/contracts';
 import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
 import { type AppDatabase, DrizzleService } from '@/db/drizzle.provider';
@@ -26,6 +26,8 @@ import {
 const taskInProject = (projectId: string, id: string) =>
   and(eq(tasks.project_id, projectId), eq(tasks.id, id));
 
+const withoutBody = { description_json: false } as const;
+
 const taskRelations = {
   assignee: { columns: memberColumns },
   tags: { columns: {}, with: { tag: true } },
@@ -37,6 +39,7 @@ export class TasksRepository {
 
   async findAll(projectId: string): Promise<TaskSummary[]> {
     const rows = await this.drizzle.db.query.tasks.findMany({
+      columns: withoutBody,
       where: eq(tasks.project_id, projectId),
       orderBy: [asc(tasks.status), asc(tasks.position), asc(tasks.id)],
       with: taskRelations,
@@ -62,8 +65,14 @@ export class TasksRepository {
       where: taskInProject(projectId, id),
       with: {
         ...taskRelations,
-        subtasks: { orderBy: [asc(tasks.position), asc(tasks.id)] },
-        blocked_by: { columns: {}, with: { blocker: true } },
+        subtasks: {
+          columns: withoutBody,
+          orderBy: [asc(tasks.position), asc(tasks.id)],
+        },
+        blocked_by: {
+          columns: {},
+          with: { blocker: { columns: withoutBody } },
+        },
         attachments: { columns: { storage_key: false } },
       },
     });
@@ -193,7 +202,7 @@ export class TasksRepository {
     projectId: string,
     userId: string,
     data: CreateTaskInput,
-  ): Promise<Task> {
+  ): Promise<TaskWithBody> {
     const position = await this.nextPosition(
       tx,
       projectId,
@@ -217,7 +226,7 @@ export class TasksRepository {
     id: string,
     previous: TaskStatus,
     changes: UpdateTaskInput,
-  ): Promise<Task> {
+  ): Promise<TaskWithBody> {
     const position =
       changes.status && changes.status !== previous
         ? await this.nextPosition(tx, projectId, changes.status)

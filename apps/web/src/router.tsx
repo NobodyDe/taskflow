@@ -64,6 +64,14 @@ export const router = createBrowserRouter([
         handle: { label: 'Projects', path: '/projects' },
       },
       {
+        path: 'projects/:projectId/tasks/:taskId',
+        lazy: () =>
+          import('@/features/tasks/TaskDetailPage').then((module) => ({
+            Component: module.default,
+          })),
+        handle: { label: 'Projects', path: '/projects' },
+      },
+      {
         path: 'projects/:projectId',
         lazy: () =>
           import('@/features/project-workspace/ProjectWorkspaceLayout').then((module) => ({

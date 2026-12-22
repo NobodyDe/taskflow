@@ -11,6 +11,7 @@ import {
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { teamMembers } from '@/constants/teamMembers'
 import { useProjects } from '@/features/projects/api'
+import { useTask } from '@/features/tasks/api'
 
 export interface RouteBreadcrumbHandle {
   label: string
@@ -28,8 +29,13 @@ function isRouteBreadcrumbHandle(handle: unknown): handle is RouteBreadcrumbHand
 
 export default function Header() {
   const matches = useMatches()
-  const { projectId } = useParams<{ projectId?: string }>()
+  const { projectId, taskId } = useParams<{ projectId?: string; taskId?: string }>()
   const { data: projects, isLoading: isLoadingProjects } = useProjects()
+  const { data: selectedTask, isLoading: isLoadingTask } = useTask(
+    projectId ?? '',
+    taskId ?? '',
+    Boolean(projectId && taskId)
+  )
 
   const activeRouteHandle = [...matches]
     .reverse()
@@ -74,8 +80,30 @@ export default function Header() {
               <>
                 <BreadcrumbSeparator>/</BreadcrumbSeparator>
                 <BreadcrumbItem className="min-w-0">
-                  <BreadcrumbPage className="max-w-48 truncate font-medium sm:max-w-64">
-                    {selectedProject?.name ?? (isLoadingProjects ? 'Carregando...' : 'Projeto')}
+                  {taskId ? (
+                    <BreadcrumbLink asChild>
+                      <Link
+                        to={`/projects/${projectId}/board`}
+                        className="max-w-40 truncate sm:max-w-56"
+                      >
+                        {selectedProject?.name ?? (isLoadingProjects ? 'Carregando...' : 'Projeto')}
+                      </Link>
+                    </BreadcrumbLink>
+                  ) : (
+                    <BreadcrumbPage className="max-w-48 truncate font-medium sm:max-w-64">
+                      {selectedProject?.name ?? (isLoadingProjects ? 'Carregando...' : 'Projeto')}
+                    </BreadcrumbPage>
+                  )}
+                </BreadcrumbItem>
+              </>
+            )}
+
+            {projectId && taskId && (
+              <>
+                <BreadcrumbSeparator>/</BreadcrumbSeparator>
+                <BreadcrumbItem className="min-w-0">
+                  <BreadcrumbPage className="max-w-48 truncate font-medium sm:max-w-72">
+                    {selectedTask?.title ?? (isLoadingTask ? 'Carregando...' : 'Tarefa')}
                   </BreadcrumbPage>
                 </BreadcrumbItem>
               </>

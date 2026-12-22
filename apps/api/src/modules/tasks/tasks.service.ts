@@ -4,11 +4,18 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { RichTextDoc } from '@taskflow/contracts';
 import type { AppDatabase } from '@/db/drizzle.provider';
 import { ProjectsService } from '@/modules/projects/projects.service';
 import type { CreateTaskDto } from './dto/create-task.dto';
 import type { UpdateTaskDto } from './dto/update-task.dto';
+import { richTextToText } from './rich-text';
 import { TasksRepository } from './tasks.repository';
+
+function bodyFields(doc?: RichTextDoc | null) {
+  if (doc === undefined) return {};
+  return { description_json: doc, description: doc && richTextToText(doc) };
+}
 
 @Injectable()
 export class TasksService {
@@ -53,7 +60,10 @@ export class TasksService {
     const task = await this.tasks.write(projectId, async (tx) => {
       await this.validateAssignee(tx, projectId, dto.assigned_to);
       const { tag_ids, ...fields } = dto;
-      const created = await this.tasks.create(tx, projectId, userId, fields);
+      const created = await this.tasks.create(tx, projectId, userId, {
+        ...fields,
+        ...bodyFields(fields.description_json),
+      });
       if (tag_ids?.length)
         await this.saveTags(tx, projectId, created.id, tag_ids);
       return created;
@@ -82,13 +92,10 @@ export class TasksService {
           }
         }
         const { tag_ids, ...fields } = dto;
-        const task = await this.tasks.update(
-          tx,
-          projectId,
-          id,
-          previous,
-          fields,
-        );
+        const task = await this.tasks.update(tx, projectId, id, previous, {
+          ...fields,
+          ...bodyFields(fields.description_json),
+        });
         await this.saveTags(tx, projectId, id, tag_ids);
         return {
           task,

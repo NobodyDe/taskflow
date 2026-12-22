@@ -1,10 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   CreateTaskInput,
   ProjectMember,
+  RichTextDoc,
   Task,
   TaskDetails,
   TaskSummary,
+  TaskWithBody,
   UpdateTaskInput,
 } from '@taskflow/contracts'
 import { projectKeys } from '@/features/projects/api'
@@ -36,10 +38,11 @@ export function getTask(projectId: string, taskId: string) {
   return request<TaskDetails>(`${tasksPath(projectId)}/${taskId}`)
 }
 
-export function useTask(projectId: string, taskId: string) {
+export function useTask(projectId: string, taskId: string, enabled = true) {
   return useQuery({
     queryKey: taskKeys.detail(projectId, taskId),
     queryFn: () => getTask(projectId, taskId),
+    enabled: enabled && Boolean(projectId && taskId),
   })
 }
 
@@ -60,7 +63,7 @@ export function createTask(projectId: string, input: CreateTaskInput) {
 }
 
 export function updateTask(projectId: string, taskId: string, changes: UpdateTaskInput) {
-  return request<Task>(`${tasksPath(projectId)}/${taskId}`, {
+  return request<TaskWithBody>(`${tasksPath(projectId)}/${taskId}`, {
     method: 'PATCH',
     body: changes,
   })
@@ -75,10 +78,13 @@ export function deleteTask(projectId: string, taskId: string, confirmSubtasks: b
 
 function useRefreshTasks(projectId: string) {
   const client = useQueryClient()
-  return async (progressChanged: boolean) => {
+  return async (progressChanged: boolean, refetchDetails = false) => {
     await Promise.all([
       client.invalidateQueries({ queryKey: taskKeys.list(projectId) }),
-      client.invalidateQueries({ queryKey: taskKeys.details(projectId), refetchType: 'none' }),
+      client.invalidateQueries({
+        queryKey: taskKeys.details(projectId),
+        refetchType: refetchDetails ? 'active' : 'none',
+      }),
       progressChanged && client.invalidateQueries({ queryKey: projectKeys.all }),
     ])
   }
@@ -96,14 +102,41 @@ export function useUpdateTask(task: Task) {
   const refresh = useRefreshTasks(task.project_id)
   return useMutation({
     mutationFn: (changes: UpdateTaskInput) => updateTask(task.project_id, task.id, changes),
-    onSuccess: (updated) => refresh((task.status === 'done') !== (updated.status === 'done')),
+    onSuccess: (updated) => refresh((task.status === 'done') !== (updated.status === 'done'), true),
+  })
+}
+
+const saveBodyKey = (taskId: string) => ['save-task-body', taskId] as const
+
+export function useIsSavingTaskBody(taskId: string) {
+  return useIsMutating({ mutationKey: saveBodyKey(taskId) }) > 0
+}
+
+export function useSaveTaskBody({ id, project_id }: Task) {
+  const client = useQueryClient()
+  const refresh = useRefreshTasks(project_id)
+  const queryKey = taskKeys.detail(project_id, id)
+  return useMutation({
+    mutationKey: saveBodyKey(id),
+    mutationFn: (description_json: RichTextDoc | null) =>
+      updateTask(project_id, id, { description_json }),
+    onSuccess: async (updated) => {
+      // Atualiza o cache antes de recarregar: ao reabrir a tarefa, o editor já parte do texto salvo.
+      await client.cancelQueries({ queryKey })
+      client.setQueryData<TaskDetails>(queryKey, (old) => old && { ...old, ...updated })
+      void refresh(false, true)
+    },
   })
 }
 
 export function useDeleteTask(projectId: string, taskId: string) {
+  const client = useQueryClient()
   const refresh = useRefreshTasks(projectId)
   return useMutation({
     mutationFn: (confirmSubtasks: boolean) => deleteTask(projectId, taskId, confirmSubtasks),
-    onSuccess: () => refresh(true),
+    onSuccess: () => {
+      client.removeQueries({ queryKey: taskKeys.detail(projectId, taskId) })
+      return refresh(true)
+    },
   })
 }

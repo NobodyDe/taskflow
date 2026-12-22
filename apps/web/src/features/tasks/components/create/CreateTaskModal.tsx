@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { lazy, Suspense, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Maximize2, Minimize2, Paperclip, X } from 'lucide-react'
 import { Dialog, Switch } from 'radix-ui'
 import type { Project, TaskStatus } from '@taskflow/contracts'
@@ -6,6 +6,9 @@ import { ApiError } from '@/lib/api-client'
 import { useCreateTask } from '../../api'
 import TaskProperties from './TaskProperties'
 import { createTaskInput, newTaskDraft, nextTaskDraft, type NewTaskDraft } from './taskDraft'
+
+// O editor é pesado e só é necessário com o modal aberto.
+const TaskBodyEditor = lazy(() => import('../body/TaskBodyEditor'))
 
 interface CreateTaskModalProps {
   project: Project
@@ -19,6 +22,8 @@ function creationError(error: unknown) {
   if (error instanceof ApiError) {
     if (error.status === 403 || error.status === 404)
       return 'Sem acesso ao projeto. Escolha outro projeto.'
+    if (error.status === 413)
+      return 'A descrição ficou grande demais. Reduza o texto para criar a tarefa.'
     if (error.status === 400) {
       const message = (error.data as { message?: unknown } | null)?.message
       return typeof message === 'string' ? message : 'Confira o título, o prazo e o responsável.'
@@ -37,6 +42,7 @@ export default function CreateTaskModal({
   const [draft, setDraft] = useState(() => newTaskDraft(project.id, initialStatus))
   const [expanded, setExpanded] = useState(false)
   const [createMore, setCreateMore] = useState(false)
+  const [editorKey, setEditorKey] = useState(0)
   const [menu, setMenu] = useState<string | null>(null)
   const title = useRef<HTMLInputElement>(null)
   const submitting = useRef(false)
@@ -62,6 +68,7 @@ export default function CreateTaskModal({
       onSuccess() {
         if (!createMore) return onCreated(target)
         setDraft(nextTaskDraft(draft))
+        setEditorKey((key) => key + 1)
         requestAnimationFrame(() => title.current?.focus())
       },
     })
@@ -82,7 +89,7 @@ export default function CreateTaskModal({
     }
     if (
       event.target instanceof HTMLInputElement ||
-      event.target instanceof HTMLTextAreaElement ||
+      (event.target as HTMLElement).isContentEditable ||
       event.ctrlKey ||
       event.metaKey ||
       event.altKey
@@ -111,6 +118,9 @@ export default function CreateTaskModal({
             if (document.activeElement instanceof HTMLElement)
               opener.current = document.activeElement
             title.current?.focus()
+          }}
+          onInteractOutside={(event) => {
+            if ((event.target as HTMLElement).closest('[data-slash-menu]')) event.preventDefault()
           }}
           onCloseAutoFocus={(event) => {
             event.preventDefault()
@@ -153,14 +163,17 @@ export default function CreateTaskModal({
                   <X size={19} aria-hidden />
                 </Dialog.Close>
               </div>
-              <textarea
-                aria-label="Descrição"
-                placeholder="Adicionar descrição…"
-                rows={3}
-                value={draft.description ?? ''}
-                onChange={(event) => change({ description: event.target.value })}
-                className="mx-1.5 mt-4 min-h-[88px] flex-1 resize-none text-[17px] leading-6 placeholder:text-[#606164] focus:outline-none"
-              />
+              <div className="mx-1.5 mt-4 min-h-[88px] flex-1">
+                <Suspense>
+                  <TaskBodyEditor
+                    key={editorKey}
+                    value={draft.description_json}
+                    editable={!create.isPending}
+                    onChange={(description_json) => change({ description_json })}
+                    className={expanded ? 'min-h-[50dvh]' : 'min-h-[88px]'}
+                  />
+                </Suspense>
+              </div>
               <TaskProperties
                 draft={draft}
                 projects={projects}

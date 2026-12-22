@@ -1,3 +1,4 @@
+import Cookies from 'js-cookie'
 import { useAuthStore } from '@/stores/useAuthStore'
 
 const BASE_URL = import.meta.env.VITE_API_URL
@@ -43,17 +44,29 @@ async function parseBody(response: Response) {
   }
 }
 
-export async function request<T = void>(
-  path: string,
-  { method = 'GET', body, params }: RequestOptions = {}
-): Promise<T> {
+function send(path: string, { method = 'GET', body, params }: RequestOptions) {
   const hasBody = body !== undefined
-  const response = await fetch(buildUrl(path, params), {
+  return fetch(buildUrl(path, params), {
     method,
     credentials: 'include',
     headers: buildHeaders(hasBody),
     body: hasBody ? JSON.stringify(body) : undefined,
   })
+}
+
+async function renewSession() {
+  const { ok } = await send('/auth/refresh', { method: 'POST' })
+  const token = ok && Cookies.get('access_token')
+  if (token) useAuthStore.getState().setAccessToken(token)
+  return Boolean(token)
+}
+
+export async function request<T = void>(path: string, options: RequestOptions = {}): Promise<T> {
+  let response = await send(path, options)
+  // O token de acesso dura 15 minutos: renova a sessão e repete o pedido uma vez.
+  if (response.status === 401 && !path.startsWith('/auth/') && (await renewSession())) {
+    response = await send(path, options)
+  }
 
   const data = await parseBody(response)
   if (!response.ok) throw new ApiError(response.status, data)

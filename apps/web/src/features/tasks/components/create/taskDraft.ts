@@ -9,7 +9,7 @@ export function newTaskDraft(projectId: string, status: TaskStatus): NewTaskDraf
     projectId,
     status,
     title: '',
-    description: null,
+    description_json: null,
     priority: null,
     assigned_to: null,
     due_date: null,
@@ -29,7 +29,7 @@ export function nextTaskDraft(draft: NewTaskDraft): NewTaskDraft {
 export function createTaskInput(draft: NewTaskDraft): CreateTaskInput {
   return {
     title: draft.title.trim(),
-    description: draft.description?.trim() || null,
+    description_json: draft.description_json,
     status: draft.status,
     priority: draft.priority,
     assigned_to: draft.assigned_to,

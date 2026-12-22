@@ -1,4 +1,8 @@
-import { PRIORITIES, TASK_STATUSES } from '@taskflow/contracts';
+import {
+  PRIORITIES,
+  TASK_STATUSES,
+  type RichTextDoc,
+} from '@taskflow/contracts';
 import { relations, sql } from 'drizzle-orm';
 import {
   check,
@@ -6,6 +10,7 @@ import {
   foreignKey,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   text,
@@ -32,7 +37,9 @@ export const tasks = pgTable(
       .references(() => projects.id, { onDelete: 'cascade' }),
     parent_task_id: uuid('parent_task_id'),
     title: varchar({ length: 80 }).notNull(),
+    // Texto puro gerado de description_json, usado na busca e no card.
     description: text(),
+    description_json: jsonb('description_json').$type<RichTextDoc>(),
     status: taskStatusEnum().notNull().default('todo'),
     priority: priorityEnum(),
     created_by: uuid('created_by')

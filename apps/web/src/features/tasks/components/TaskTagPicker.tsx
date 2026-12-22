@@ -14,6 +14,8 @@ interface TaskTagPickerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   shortcut?: string
+  variant?: 'pill' | 'sidebar'
+  disabled?: boolean
 }
 
 export default function TaskTagPicker({
@@ -24,6 +26,8 @@ export default function TaskTagPicker({
   open,
   onOpenChange,
   shortcut,
+  variant = 'pill',
+  disabled = false,
 }: TaskTagPickerProps) {
   const catalog = useTags(projectId, open)
   const create = useCreateTag(projectId)
@@ -128,33 +132,62 @@ export default function TaskTagPicker({
     )
   }
 
-  return (
+  const picker = (
+    <TaskPicker<string>
+      open={open}
+      onOpenChange={closeOrOpen}
+      name="Tags"
+      shortcut={shortcut}
+      placeholder="Adicionar tags…"
+      value={value}
+      onSelect={toggle}
+      disabled={disabled}
+      triggerClassName={
+        variant === 'sidebar'
+          ? selected.length
+            ? 'inline-flex size-6 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-white/10 hover:text-zinc-100 data-[state=open]:bg-white/10 data-[state=open]:text-zinc-100 disabled:opacity-50'
+            : 'inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-zinc-400 transition-colors hover:bg-white/5 hover:text-zinc-200 data-[state=open]:bg-white/5 data-[state=open]:text-zinc-200 disabled:opacity-50'
+          : undefined
+      }
+      options={tags.map((tag) => ({
+        value: tag.id,
+        label: tag.name,
+        group: 'Tags do projeto',
+        icon: (
+          <span
+            aria-hidden
+            className="ml-6 size-2.5 shrink-0 rounded-full"
+            style={{ backgroundColor: tag.color_hex }}
+          />
+        ),
+      }))}
+      feedback={catalogFeedback()}
+      footer={catalog.isSuccess ? renderFooter : undefined}
+    >
+      {variant === 'sidebar' ? (
+        selected.length ? (
+          <Plus aria-hidden className="size-3.5" />
+        ) : (
+          <>
+            <Plus aria-hidden className="size-3.5" /> Adicionar tag
+          </>
+        )
+      ) : (
+        <>
+          <TagIcon aria-hidden className="size-3.5 -rotate-45" /> Tags
+        </>
+      )}
+    </TaskPicker>
+  )
+
+  return variant === 'sidebar' ? (
     <>
-      <TaskPicker<string>
-        open={open}
-        onOpenChange={closeOrOpen}
-        name="Tags"
-        shortcut={shortcut}
-        placeholder="Adicionar tags…"
-        value={value}
-        onSelect={toggle}
-        options={tags.map((tag) => ({
-          value: tag.id,
-          label: tag.name,
-          group: 'Tags do projeto',
-          icon: (
-            <span
-              aria-hidden
-              className="ml-6 size-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: tag.color_hex }}
-            />
-          ),
-        }))}
-        feedback={catalogFeedback()}
-        footer={catalog.isSuccess ? renderFooter : undefined}
-      >
-        <TagIcon aria-hidden className="size-3.5 -rotate-45" /> Tags
-      </TaskPicker>
+      <TaskTags tags={selected} inline />
+      {picker}
+    </>
+  ) : (
+    <>
+      {picker}
       <TaskTags tags={selected} inline />
     </>
   )

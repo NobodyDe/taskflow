@@ -17,8 +17,10 @@ import {
   TASK_STATUSES,
   type Priority,
   type CreateTaskInput,
+  type RichTextDoc,
   type TaskStatus,
 } from '@taskflow/contracts';
+import { IsRichTextDoc } from '../rich-text';
 
 export class CreateTaskDto implements CreateTaskInput {
   @Transform(({ value }: { value: unknown }) =>
@@ -30,8 +32,8 @@ export class CreateTaskDto implements CreateTaskInput {
   title: string;
 
   @IsOptional()
-  @IsString()
-  description?: string | null;
+  @IsRichTextDoc()
+  description_json?: RichTextDoc | null;
 
   @ValidateIf((_, value) => value !== undefined)
   @IsIn(TASK_STATUSES)
