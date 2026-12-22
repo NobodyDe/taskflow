@@ -6,10 +6,11 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #0f0f10;
+  --background: #0a0a0a;
   --foreground: #fafafa;
   --card: #0f0f0f;
   --card-foreground: #fafafa;
+  --task-card: #0f0f10;
   --popover: #141416;
   --popover-foreground: #fafafa;
   --primary: #ededed;
@@ -44,6 +45,7 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-task-card: var(--task-card);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);

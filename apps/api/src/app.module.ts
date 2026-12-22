@@ -6,6 +6,7 @@ import { ConfigModule } from '@nestjs/config';
 import { ProjectsModule } from './modules/projects/projects.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { TasksModule } from './modules/tasks/tasks.module';
+import { TagsModule } from './modules/tags/tags.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { TasksModule } from './modules/tasks/tasks.module';
     ProjectsModule,
     AuthModule,
     TasksModule,
+    TagsModule,
   ],
 })
 export class AppModule {}

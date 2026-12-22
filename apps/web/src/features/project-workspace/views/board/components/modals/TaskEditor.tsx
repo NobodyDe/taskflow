@@ -10,7 +10,7 @@ import {
 } from '@taskflow/contracts'
 import { useProjectMembers, useUpdateTask } from '@/features/tasks/api'
 import TaskStatusIcon from '@/features/tasks/components/TaskStatusIcon'
-import TaskTags from '@/features/tasks/components/TaskTags'
+import TaskTagPicker from '@/features/tasks/components/TaskTagPicker'
 import { TASK_STATUS_CONFIG } from '@/features/tasks/constants/taskStatus'
 import { ApiError } from '@/lib/api-client'
 import { parseApiDate } from '@/lib/date/parseApiDate'
@@ -38,11 +38,23 @@ const fieldClass =
 export default function TaskEditor({ task, onClose, onDelete }: TaskEditorProps) {
   const members = useProjectMembers(task.project_id)
   const update = useUpdateTask(task)
+  const [tagsOpen, setTagsOpen] = useState(false)
   const [changes, setChanges] = useState<UpdateTaskInput>({})
-  const draft = { ...task, ...changes }
+  const original = { ...task, tag_ids: task.tags.map((tag) => tag.id) }
+  const draft = { ...original, ...changes }
   const dirty = Object.keys(changes).some(
-    (key) => draft[key as keyof UpdateTaskInput] !== task[key as keyof UpdateTaskInput]
+    (key) => draft[key as keyof UpdateTaskInput] !== original[key as keyof UpdateTaskInput]
   )
+
+  function changeTags(ids: string[]) {
+    const next = { ...changes }
+    if (ids.length === task.tags.length && task.tags.every((tag) => ids.includes(tag.id))) {
+      delete next.tag_ids
+    } else {
+      next.tag_ids = ids
+    }
+    setChanges(next)
+  }
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -79,7 +91,16 @@ export default function TaskEditor({ task, onClose, onDelete }: TaskEditorProps)
               className={`${fieldClass} resize-y leading-relaxed`}
             />
           </label>
-          <TaskTags tags={task.tags} />
+          <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-400">
+            <TaskTagPicker
+              projectId={task.project_id}
+              open={tagsOpen}
+              onOpenChange={setTagsOpen}
+              initialTags={task.tags}
+              value={draft.tag_ids}
+              onChange={changeTags}
+            />
+          </div>
           {[
             { label: 'Subtarefas', items: task.subtasks },
             { label: 'Bloqueada por', items: task.blocked_by },

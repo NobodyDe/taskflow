@@ -1,5 +1,7 @@
 import { Transform } from 'class-transformer';
 import {
+  ArrayUnique,
+  IsArray,
   IsIn,
   IsISO8601,
   IsNotEmpty,
@@ -42,6 +44,12 @@ export class CreateTaskDto implements CreateTaskInput {
   @IsOptional()
   @IsUUID()
   assigned_to?: string | null;
+
+  @ValidateIf((_, value) => value !== undefined)
+  @IsArray()
+  @ArrayUnique()
+  @IsUUID('all', { each: true })
+  tag_ids?: string[];
 
   @IsOptional()
   @Matches(/^(?!0000)\d{4}-\d{2}-\d{2}$/, {

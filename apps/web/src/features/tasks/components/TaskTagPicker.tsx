@@ -1,0 +1,161 @@
+import { useState } from 'react'
+import { Plus, Tag as TagIcon } from 'lucide-react'
+import type { Tag } from '@taskflow/contracts'
+import { useCreateTag, useTags } from '@/features/tags/api'
+import { ApiError } from '@/lib/api-client'
+import TaskPicker from './create/TaskPicker'
+import TaskTags from './TaskTags'
+
+interface TaskTagPickerProps {
+  projectId: string
+  initialTags?: Tag[]
+  value: string[]
+  onChange: (ids: string[]) => void
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  shortcut?: string
+}
+
+export default function TaskTagPicker({
+  projectId,
+  initialTags = [],
+  value,
+  onChange,
+  open,
+  onOpenChange,
+  shortcut,
+}: TaskTagPickerProps) {
+  const catalog = useTags(projectId, open)
+  const create = useCreateTag(projectId)
+  const [color, setColor] = useState('#a98deb')
+  const tags = catalog.data ?? initialTags
+  const selected = tags.filter((tag) => value.includes(tag.id))
+
+  function toggle(id: string) {
+    if (create.isPending) return
+    onChange(value.includes(id) ? value.filter((item) => item !== id) : [...value, id])
+  }
+
+  function closeOrOpen(next: boolean) {
+    if (create.isPending) return
+    create.reset()
+    onOpenChange(next)
+  }
+
+  function add(name: string, close: () => void) {
+    create.mutate(
+      { name, color_hex: color },
+      {
+        onSuccess(tag) {
+          onChange([...value, tag.id])
+          close()
+        },
+      }
+    )
+  }
+
+  function catalogFeedback() {
+    if (catalog.isPending)
+      return (
+        <p role="status" className="p-3 text-sm text-zinc-400">
+          Carregando tags…
+        </p>
+      )
+    if (catalog.isError)
+      return (
+        <div role="alert" className="p-3 text-sm text-zinc-400">
+          Erro ao carregar tags.{' '}
+          <button type="button" className="underline" onClick={() => catalog.refetch()}>
+            Tentar novamente
+          </button>
+        </div>
+      )
+    return null
+  }
+
+  function renderFooter(name: string, close: () => void) {
+    const exists = tags.some((tag) => tag.name.toLowerCase() === name.toLowerCase())
+    const failed = create.isError && create.variables.name === name
+    if (exists && !failed) return null
+    if (!name)
+      return (
+        <p className="border-t border-white/5 px-4 py-3 text-xs text-zinc-400">
+          Digite um nome para criar uma tag.
+        </p>
+      )
+    return (
+      <div className="shrink-0 border-t border-white/5 p-2 text-sm">
+        {!exists && (
+          <div className="flex items-center gap-2">
+            <label
+              title="Cor da tag"
+              className="relative ml-2 size-5 shrink-0 rounded-full ring-1 ring-white/20 focus-within:ring-2"
+              style={{ backgroundColor: color }}
+            >
+              <input
+                type="color"
+                aria-label="Cor da tag"
+                value={color}
+                disabled={create.isPending}
+                onChange={(event) => setColor(event.target.value)}
+                className="absolute inset-0 size-full cursor-pointer opacity-0"
+              />
+            </label>
+            <button
+              type="button"
+              disabled={create.isPending || name.length > 80}
+              onClick={() => add(name, close)}
+              className="flex h-8 min-w-0 flex-1 items-center gap-1 rounded-lg px-2 hover:bg-[#313234] disabled:opacity-60"
+            >
+              <Plus className="size-4 shrink-0" aria-hidden />
+              <span className="truncate">{create.isPending ? 'Criando…' : `Criar “${name}”`}</span>
+            </button>
+          </div>
+        )}
+        {name.length > 80 && (
+          <p role="alert" className="p-2 text-xs text-red-300">
+            Use até 80 caracteres.
+          </p>
+        )}
+        {failed && (
+          <p role="alert" className="p-2 text-xs text-red-300">
+            {create.error instanceof ApiError && create.error.status === 409
+              ? 'Essa tag já existe. Selecione-a na lista.'
+              : 'Erro ao criar a tag. Tente novamente.'}
+          </p>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <TaskPicker<string>
+        open={open}
+        onOpenChange={closeOrOpen}
+        name="Tags"
+        shortcut={shortcut}
+        placeholder="Adicionar tags…"
+        value={value}
+        onSelect={toggle}
+        options={tags.map((tag) => ({
+          value: tag.id,
+          label: tag.name,
+          group: 'Tags do projeto',
+          icon: (
+            <span
+              aria-hidden
+              className="ml-6 size-2.5 shrink-0 rounded-full"
+              style={{ backgroundColor: tag.color_hex }}
+            />
+          ),
+        }))}
+        feedback={catalogFeedback()}
+        footer={catalog.isSuccess ? renderFooter : undefined}
+      >
+        <TagIcon aria-hidden className="size-3.5 -rotate-45" /> Tags
+      </TaskPicker>
+      <TaskTags tags={selected} inline />
+    </>
+  )
+}

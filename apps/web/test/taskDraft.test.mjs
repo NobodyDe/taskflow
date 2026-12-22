@@ -16,6 +16,7 @@ test('o formulário começa no status escolhido, sem prioridade, prazo ou respon
     priority: null,
     assigned_to: null,
     due_date: null,
+    tag_ids: [],
   })
 })
 
@@ -24,6 +25,7 @@ test('o POST envia só os campos editáveis e preserva a data de calendário', (
     ...newTaskDraft('projeto', 'done'),
     title: '  Publicar versão  ',
     description: '  ',
+    tag_ids: ['ui', 'api'],
     due_date: '2028-02-29',
   }
   assert.deepEqual(createTaskInput(draft), {
@@ -33,10 +35,11 @@ test('o POST envia só os campos editáveis e preserva a data de calendário', (
     priority: null,
     assigned_to: null,
     due_date: '2028-02-29',
+    tag_ids: ['ui', 'api'],
   })
 })
 
-test('Criar mais preserva projeto, status, responsável e prioridade e limpa os demais campos', () => {
+test('Criar mais preserva projeto, status, responsável, prioridade e tags', () => {
   const draft = {
     ...newTaskDraft('destino', 'in_progress'),
     title: 'Preparar versão',
@@ -44,10 +47,12 @@ test('Criar mais preserva projeto, status, responsável e prioridade e limpa os 
     due_date: '2027-03-01',
     priority: 'critical',
     assigned_to: 'membro',
+    tag_ids: ['ui'],
   }
   assert.deepEqual(nextTaskDraft(draft), {
     ...newTaskDraft('destino', 'in_progress'),
     priority: 'critical',
     assigned_to: 'membro',
+    tag_ids: ['ui'],
   })
 })

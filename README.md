@@ -36,7 +36,7 @@ pnpm dev                                    # contracts (watch) + api :3000 + we
 | `pnpm db:seed` | Cria dados de demonstração. Se algum dos dois usuários de exemplo já existir, preserva a base sem inserir novos registros |
 | `pnpm --filter api test:db` | Testa o schema de tarefas em um PostgreSQL migrado e desfaz os dados do teste com rollback |
 | `pnpm --filter api test:e2e --runInBand` | Testa a API de tarefas com PostgreSQL migrado e Redis. Cria dados temporários com IDs próprios e os remove ao final |
-| `pnpm --filter web test` | Testa as colunas, a ordem manual e os filtros do Board com o executor nativo do Node.js |
+| `pnpm --filter web test` | Testa as colunas, a ordenação e os filtros do Board com o executor nativo do Node.js |
 | `pnpm --filter web <script>` | Roda um script só do front |
 | `pnpm --filter api add <pkg>` | Adiciona dependência **só** na API |
 
@@ -68,13 +68,23 @@ Todas as rotas exigem um token de acesso e vínculo com o projeto da URL.
 | Método | Rota | Resultado |
 |---|---|---|
 | GET | `/projects/:projectId/members` | Membros disponíveis para atribuição, com iniciais e cor |
+| GET | `/projects/:projectId/tags` | Catálogo de tags do projeto |
+| POST | `/projects/:projectId/tags` | Cria uma tag com `name` (até 80 caracteres) e `color_hex` (#RRGGBB) |
 | GET | `/projects/:projectId/tasks` | Lista ordenada por status e posição, com responsável, tags e quantidade de anexos |
 | POST | `/projects/:projectId/tasks` | Cria a tarefa no fim do status escolhido e retorna o registro com HTTP 201 |
 | GET | `/projects/:projectId/tasks/:id` | Detalhes com subtarefas, bloqueadores e metadados públicos dos anexos |
 | PATCH | `/projects/:projectId/tasks/:id` | Atualiza os campos enviados e retorna o registro |
 | DELETE | `/projects/:projectId/tasks/:id` | Exclui a tarefa e retorna HTTP 204 |
 
-O POST exige `title` com até 80 caracteres. O status inicial é `todo`, sem prioridade.
+Qualquer membro pode criar tags. Nomes repetidos no mesmo projeto, ignorando maiúsculas
+e espaços nas extremidades, retornam HTTP 409. A tag entra no catálogo imediatamente,
+mesmo se a criação da tarefa for cancelada.
+
+POST e PATCH de tarefas aceitam `tag_ids` como lista de IDs distintos do mesmo projeto.
+O PATCH preserva os vínculos quando o campo é omitido e remove todos ao receber `[]`.
+A gravação da tarefa e dos vínculos ocorre em uma única transação.
+
+O POST de tarefas exige `title` com até 80 caracteres. O status inicial é `todo`, sem prioridade.
 POST e PATCH aceitam `title`, `description`, `status`, `priority`, `assigned_to`
 e `due_date` (AAAA-MM-DD). Envie `null` para limpar descrição, prioridade, responsável
 ou prazo. O token identifica o autor. O banco preenche a data de conclusão.
@@ -93,23 +103,26 @@ O quadro busca a lista de tarefas uma vez por projeto e agrupa os resultados
 visíveis na ordem de `TASK_STATUSES`. Não há mais rotas `/columns` ou `/cards`.
 Grupos sem tarefas ficam ocultos, inclusive durante a busca ou a filtragem.
 
-A ordem manual é compartilhada por projeto e status. O campo `position` define
-a sequência e o ID desempata posições iguais. A troca de status coloca a tarefa
-no fim do grupo de destino. Os demais critérios de ordenação afetam apenas a
-visualização e preservam a posição salva. A reordenação por arraste fica para
-uma etapa posterior.
+Por padrão, cada coluna segue a prioridade: Urgente, Alta, Média, Baixa e, por último,
+sem prioridade. Na mesma prioridade, o prazo mais próximo vem primeiro (vencidas no topo,
+sem prazo no fim) e a criação mais recente desempata. A ordem é calculada na web, em
+`applyTaskFilters.ts`, e não é salva no banco. Trocar o critério no menu **Ordenar** afeta
+apenas a própria tela, até recarregar a página.
+
+O campo `position` só desempata tarefas iguais no critério escolhido, seguido do ID. A API
+continua a preenchê-lo para uma futura reordenação por arraste.
 
 ### Nova tarefa
 
 Use **Nova tarefa** na barra das visualizações para começar em **To Do**, ou
 o **+** de uma coluna para começar naquele status. O projeto atual vem selecionado.
-Trocar o projeto limpa o responsável e carrega os membros do destino. Depois de
+Trocar o projeto limpa o responsável e as tags selecionadas. Depois de
 criar em outro projeto, a confirmação oferece um link para o respectivo quadro.
 
 O menu de três pontos permite definir um prazo sem horário. **Criar mais** mantém
-projeto, status, prioridade e responsável, limpando título, descrição e prazo
+projeto, status, prioridade, responsável e tags, limpando título, descrição e prazo
 após o sucesso. Se o envio falhar, o formulário mantém os dados para nova tentativa.
 
 Fora dos campos de texto, use **S** para status, **P** para prioridade, **A** para
-responsável e **Shift+P** para projeto. Nos seletores, use a busca, setas e Enter
+responsável, **L** para tags e **Shift+P** para projeto. Nos seletores, use a busca, setas e Enter
 ou o número indicado. **Ctrl+Enter** ou **⌘+Enter** envia o formulário.

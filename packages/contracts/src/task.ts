@@ -43,13 +43,13 @@ export interface CreateTaskInput {
   priority?: Priority | null
   assigned_to?: string | null
   due_date?: string | null
+  tag_ids?: string[]
 }
 
 export type UpdateTaskInput = Partial<CreateTaskInput>
 
 // Os vínculos podem fazer parte do rascunho antes de a API aceitar sua gravação.
 export interface TaskDraft extends CreateTaskInput {
-  tag_ids?: string[]
   blocked_by?: string[]
   subtasks?: Omit<TaskDraft, 'subtasks'>[]
 }

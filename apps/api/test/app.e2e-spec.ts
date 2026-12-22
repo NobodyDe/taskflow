@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { Test } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import type { Task } from '@taskflow/contracts';
+import type { Tag, Task, TaskSummary } from '@taskflow/contracts';
 import { inArray } from 'drizzle-orm';
 import request from 'supertest';
 import { App } from 'supertest/types';
@@ -12,6 +12,7 @@ import { DrizzleService, type AppDatabase } from '@/db/drizzle.provider';
 import {
   projects,
   projects_members,
+  tags,
   tasks,
   taskDependencies,
   user,
@@ -83,6 +84,7 @@ describe('Tarefas do projeto (HTTP, PostgreSQL e Redis)', () => {
   });
 
   beforeEach(async () => {
+    await db.delete(tags).where(inArray(tags.project_id, [projectId, otherId]));
     await db
       .delete(tasks)
       .where(inArray(tasks.project_id, [projectId, otherId]));
@@ -153,6 +155,112 @@ describe('Tarefas do projeto (HTTP, PostgreSQL e Redis)', () => {
       .set(auth)
       .send({ title: 'X', assigned_to: outsider })
       .expect(400);
+  });
+
+  it('isola o catálogo, valida as cores e impede duplicatas mesmo em criações simultâneas', async () => {
+    const catalog = `/projects/${projectId}/tags`;
+    const other = `/projects/${otherId}/tags`;
+    const input = { name: 'Backend', color_hex: '#12ab34' };
+    await request(server).get(catalog).expect(401);
+    await request(server).get(other).set(auth).expect(403);
+    await request(server).post(other).set(auth).send(input).expect(403);
+    await request(server)
+      .post(catalog)
+      .set(auth)
+      .send({ ...input, name: '  ' })
+      .expect(400);
+    await request(server)
+      .post(catalog)
+      .set(auth)
+      .send({ ...input, color_hex: 'red' })
+      .expect(400);
+    await db.insert(tags).values({ ...input, project_id: otherId });
+    await request(server).get(catalog).set(auth).expect(200, []);
+    const results = await Promise.all(
+      [' Backend ', 'backend'].map((name) =>
+        request(server)
+          .post(catalog)
+          .set(auth)
+          .send({ ...input, name }),
+      ),
+    );
+    expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+    const catalogResult = await request(server)
+      .get(catalog)
+      .set(auth)
+      .expect(200);
+    expect((catalogResult.body as Tag[])[0].name).toMatch(/^backend$/i);
+    expect(catalogResult.body).toMatchObject([
+      {
+        project_id: projectId,
+        color_hex: input.color_hex,
+      },
+    ]);
+  });
+
+  it('salva as tags junto com a tarefa, preserva quando omitidas e remove com lista vazia', async () => {
+    const [one, two, foreign] = await db
+      .insert(tags)
+      .values([
+        { project_id: projectId, name: 'UI', color_hex: '#ff0000' },
+        { project_id: projectId, name: 'API', color_hex: '#00ff00' },
+        { project_id: otherId, name: 'UI', color_hex: '#0000ff' },
+      ])
+      .returning();
+
+    for (const tag_ids of [
+      [one.id, foreign.id],
+      [two.id, two.id],
+      null,
+      ['invalido'],
+    ]) {
+      await request(server)
+        .post(url)
+        .set(auth)
+        .send({ title: 'Inválida', tag_ids })
+        .expect(400);
+    }
+    await request(server).get(url).set(auth).expect(200, []);
+    const created = await request(server)
+      .post(url)
+      .set(auth)
+      .send({ title: 'Versão', tag_ids: [one.id, two.id] })
+      .expect(201);
+    const path = `${url}/${(created.body as Task).id}`;
+    await request(server)
+      .patch(path)
+      .set(auth)
+      .send({ status: 'review' })
+      .expect(200);
+    await request(server)
+      .patch(path)
+      .set(auth)
+      .send({ title: 'Erro', tag_ids: [foreign.id] })
+      .expect(400);
+    const list = await request(server).get(url).set(auth).expect(200);
+    expect((list.body as TaskSummary[])[0].tags).toEqual(
+      expect.arrayContaining([one, two]),
+    );
+    expect(list.body).toMatchObject([
+      {
+        title: 'Versão',
+        status: 'review',
+      },
+    ]);
+    await request(server)
+      .patch(path)
+      .set(auth)
+      .send({ tag_ids: [two.id] })
+      .expect(200);
+    const details = await request(server).get(path).set(auth).expect(200);
+    expect(details.body).toMatchObject({ tags: [two] });
+    await request(server)
+      .patch(path)
+      .set(auth)
+      .send({ tag_ids: [] })
+      .expect(200);
+    const cleared = await request(server).get(path).set(auth).expect(200);
+    expect(cleared.body).toMatchObject({ tags: [] });
   });
 
   it('persiste, conclui, reabre e exclui, invalidando o progresso dos membros', async () => {

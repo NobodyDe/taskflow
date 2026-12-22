@@ -37,10 +37,26 @@ export class TasksService {
     }
   }
 
+  private async saveTags(
+    tx: AppDatabase,
+    projectId: string,
+    taskId: string,
+    ids?: string[],
+  ) {
+    if (ids === undefined) return;
+    if (!(await this.tasks.replaceTags(tx, projectId, taskId, ids))) {
+      throw new BadRequestException('Selecione apenas tags deste projeto.');
+    }
+  }
+
   async create(projectId: string, userId: string, dto: CreateTaskDto) {
     const task = await this.tasks.write(projectId, async (tx) => {
       await this.validateAssignee(tx, projectId, dto.assigned_to);
-      return this.tasks.create(tx, projectId, userId, dto);
+      const { tag_ids, ...fields } = dto;
+      const created = await this.tasks.create(tx, projectId, userId, fields);
+      if (tag_ids?.length)
+        await this.saveTags(tx, projectId, created.id, tag_ids);
+      return created;
     });
     await this.projects.invalidateMembersCache(projectId);
     return task;
@@ -65,7 +81,15 @@ export class TasksService {
             });
           }
         }
-        const task = await this.tasks.update(tx, projectId, id, previous, dto);
+        const { tag_ids, ...fields } = dto;
+        const task = await this.tasks.update(
+          tx,
+          projectId,
+          id,
+          previous,
+          fields,
+        );
+        await this.saveTags(tx, projectId, id, tag_ids);
         return {
           task,
           progressChanged: (previous === 'done') !== (task.status === 'done'),

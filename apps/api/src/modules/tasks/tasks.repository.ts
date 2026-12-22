@@ -7,11 +7,13 @@ import type {
   TaskStatus,
   TaskSummary,
 } from '@taskflow/contracts';
-import { and, asc, eq, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
 import { type AppDatabase, DrizzleService } from '@/db/drizzle.provider';
 import {
   projects,
   projects_members,
+  tags,
+  taskTags,
   taskAttachments,
   taskDependencies,
   tasks,
@@ -140,6 +142,38 @@ export class TasksRepository {
       );
   }
 
+  async replaceTags(
+    tx: AppDatabase,
+    projectId: string,
+    taskId: string,
+    ids: string[],
+  ) {
+    const selected = ids.length
+      ? await tx
+          .select({ id: tags.id })
+          .from(tags)
+          .where(and(eq(tags.project_id, projectId), inArray(tags.id, ids)))
+          .for('key share')
+      : [];
+    if (selected.length !== ids.length) return false;
+
+    await tx
+      .delete(taskTags)
+      .where(
+        and(eq(taskTags.project_id, projectId), eq(taskTags.task_id, taskId)),
+      );
+    if (selected.length) {
+      await tx.insert(taskTags).values(
+        selected.map(({ id }) => ({
+          project_id: projectId,
+          task_id: taskId,
+          tag_id: id,
+        })),
+      );
+    }
+    return true;
+  }
+
   private async nextPosition(
     tx: AppDatabase,
     projectId: string,
@@ -190,7 +224,7 @@ export class TasksRepository {
         : undefined;
     const [task] = await tx
       .update(tasks)
-      .set({ ...changes, position })
+      .set({ ...changes, position, updated_at: new Date().toISOString() })
       .where(taskInProject(projectId, id))
       .returning();
     return task;
