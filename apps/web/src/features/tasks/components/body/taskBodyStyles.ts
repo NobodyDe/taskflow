@@ -1,12 +1,12 @@
 export const taskBodyStyles = [
-  'text-[15px] leading-relaxed text-zinc-300 outline-none wrap-anywhere',
+  'scheme-dark text-[15px] leading-relaxed text-zinc-300 outline-none wrap-anywhere',
   '[&>*+*]:mt-2 [&>:first-child]:mt-0',
   '[&_:is(h1,h2,h3,h4)]:font-semibold [&_:is(h1,h2,h3,h4)]:tracking-tight [&_:is(h1,h2,h3,h4)]:text-zinc-50',
   '[&>:is(h1,h2,h3,h4)]:mt-5 [&_h1]:text-2xl [&_h2]:text-xl [&_h3]:text-lg [&_h4]:text-base',
   '[&_ul]:list-disc [&_ol]:list-decimal [&_:is(ul,ol)]:pl-6 [&_li]:my-0.5',
   '[&_ul[data-type=taskList]]:list-none [&_ul[data-type=taskList]]:pl-0',
   '[&_li[data-checked]]:flex [&_li[data-checked]]:gap-2.5 [&_li[data-checked]>div]:min-w-0 [&_li[data-checked]>div]:flex-1',
-  '[&_li[data-checked]>label>input]:mt-1.5 [&_li[data-checked]>label>input]:size-3.5 [&_li[data-checked]>label>input]:scheme-dark [&_li[data-checked]>label>input]:accent-indigo-400',
+  '[&_li[data-checked]>label>input]:mt-1.5 [&_li[data-checked]>label>input]:size-3.5 [&_li[data-checked]>label>input]:accent-indigo-400',
   '[&_li[data-checked=true]>div>p]:text-zinc-500 [&_li[data-checked=true]>div>p]:line-through',
   '[&_blockquote]:border-l-2 [&_blockquote]:border-zinc-500 [&_blockquote]:pl-4',
   '[&_[data-type=details]]:flex [&_[data-type=details]]:gap-1.5 [&_[data-type=details]>div]:min-w-0 [&_[data-type=details]>div]:flex-1',
@@ -19,4 +19,6 @@ export const taskBodyStyles = [
   '[&_.tableWrapper]:overflow-x-auto [&_table]:w-full [&_table]:border-collapse [&_:is(th,td)]:min-w-20 [&_:is(th,td)]:border [&_:is(th,td)]:border-white/10 [&_:is(th,td)]:px-2.5 [&_:is(th,td)]:py-1.5 [&_:is(th,td)]:text-left [&_:is(th,td)]:align-top [&_th]:bg-white/[0.04] [&_th]:font-medium [&_.selectedCell]:bg-indigo-400/15',
   '[&_.ProseMirror-selectednode]:outline-2 [&_.ProseMirror-selectednode]:outline-indigo-400/60',
   '[&_.is-empty]:before:pointer-events-none [&_.is-empty]:before:float-left [&_.is-empty]:before:h-0 [&_.is-empty]:before:text-zinc-500 [&_.is-empty]:before:content-[attr(data-placeholder)]',
+  '[&_.slash-query]:rounded [&_.slash-query]:bg-white/[0.06] [&_.slash-query]:px-1 [&_.slash-query]:py-0.5',
+  '[&_.slash-query-empty]:after:text-zinc-500 [&_.slash-query-empty]:after:content-[attr(data-decoration-content)]',
 ].join(' ')

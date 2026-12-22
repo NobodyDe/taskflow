@@ -61,7 +61,7 @@ export default function TaskDetailContent({
   }
 
   return (
-    <div className="min-w-0 flex-1 overflow-y-auto">
+    <div className="min-w-0 flex-1 scheme-dark overflow-y-auto">
       <div className="mx-auto flex w-full max-w-3xl flex-col px-6 py-8 sm:px-12 lg:py-12">
         {errorMessage && (
           <p

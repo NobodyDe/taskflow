@@ -1,6 +1,7 @@
 import { Fragment, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Check } from 'lucide-react'
 import { Popover } from 'radix-ui'
+import { normalizeText } from '@/lib/normalizeText'
 
 interface Option<T> {
   value: T
@@ -27,13 +28,6 @@ interface TaskPickerProps<T> {
   footer?: (query: string, close: () => void) => ReactNode
 }
 
-function normalize(text: string) {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-}
-
 export default function TaskPicker<T extends string | null>({
   name,
   shortcut,
@@ -54,11 +48,11 @@ export default function TaskPicker<T extends string | null>({
   const list = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState('')
   const [highlighted, setHighlighted] = useState<number | null>(null)
-  const search = normalize(query.trim())
+  const search = normalizeText(query.trim())
   const results = !open
     ? []
     : search
-      ? options.filter((item) => normalize(item.label).includes(search))
+      ? options.filter((item) => normalizeText(item.label).includes(search))
       : options
   const multiple = Array.isArray(value)
   const isSelected = (id: T) => (Array.isArray(value) ? value.includes(id) : id === value)

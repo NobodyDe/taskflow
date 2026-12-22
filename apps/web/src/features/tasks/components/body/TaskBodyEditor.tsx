@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Placeholder } from '@tiptap/extensions'
 import { EditorContent, useEditor } from '@tiptap/react'
 import type { RichTextDoc } from '@taskflow/contracts'
+import { slashMenu } from './slashMenuExtension'
 import { cleanBody, serializeBody } from './taskBody'
 import { taskBodyExtensions } from './taskBodyExtensions'
 import { taskBodyStyles } from './taskBodyStyles'
@@ -16,6 +17,7 @@ interface TaskBodyEditorProps {
 
 const extensions = [
   ...taskBodyExtensions,
+  slashMenu,
   Placeholder.configure({
     includeChildren: true,
     placeholder: ({ node }) =>

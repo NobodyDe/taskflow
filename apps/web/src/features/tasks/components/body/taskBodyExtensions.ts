@@ -39,7 +39,7 @@ const Toggle = Details.extend({
       new InputRule({
         find: /^\s*>\s$/,
         handler: ({ range, chain }) => {
-          chain().deleteRange(range).setDetails().run()
+          chain().deleteRange(range).clearNodes().setDetails().run()
         },
       }),
     ]
