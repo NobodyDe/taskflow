@@ -1,17 +1,13 @@
 import { useMemo } from 'react'
-import { Asterisk, CircleUserRound, Tag, Zap } from 'lucide-react'
-import {
-  PRIORITIES,
-  TASK_STATUSES,
-  type Priority,
-  type Project,
-  type ProjectMember,
-} from '@taskflow/contracts'
+import { Asterisk, CircleUserRound, Zap } from 'lucide-react'
+import { PRIORITIES, TASK_STATUSES, type Project, type ProjectMember } from '@taskflow/contracts'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useProjectMembers } from '../../api'
 import { NO_PRIORITY, TASK_PRIORITY_CONFIG } from '../../constants/taskPriority'
 import { TASK_STATUS_CONFIG } from '../../constants/taskStatus'
+import TaskPriorityIcon from '../TaskPriorityIcon'
 import TaskStatusIcon from '../TaskStatusIcon'
+import TaskTagPicker from '../TaskTagPicker'
 import TaskPicker from './TaskPicker'
 import TaskOptions from './TaskOptions'
 import type { NewTaskDraft } from './taskDraft'
@@ -36,39 +32,6 @@ function Avatar({ member }: { member: ProjectMember }) {
   )
 }
 
-function PriorityIcon({ priority }: { priority: Priority | null }) {
-  const level = priority === 'high' ? 3 : priority === 'medium' ? 2 : 1
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      aria-hidden
-      fill="currentColor"
-      className="size-4 shrink-0 text-[#a1a2a4]"
-    >
-      {!priority ? (
-        <path stroke="currentColor" strokeWidth="1.6" strokeDasharray="3 2" d="M1.5 8h13" />
-      ) : priority === 'critical' ? (
-        <path
-          fillRule="evenodd"
-          d="M3.5.5h9a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3ZM7 3.5l.3 6h1.4l.3-6Zm0 7v2h2v-2Z"
-        />
-      ) : (
-        [0, 1, 2].map((i) => (
-          <rect
-            key={i}
-            x={1 + 5.5 * i}
-            y={8 - 3.5 * i}
-            width="3.4"
-            height={6 + 3.5 * i}
-            rx=".8"
-            opacity={i < level ? 1 : 0.35}
-          />
-        ))
-      )}
-    </svg>
-  )
-}
-
 const statusOptions = TASK_STATUSES.map((value, index) => ({
   value,
   label: TASK_STATUS_CONFIG[value].label,
@@ -79,7 +42,7 @@ const priorityOptions = [null, ...PRIORITIES].map((value, number) => ({
   value,
   label: value ? TASK_PRIORITY_CONFIG[value].label : NO_PRIORITY.label,
   number,
-  icon: <PriorityIcon priority={value} />,
+  icon: <TaskPriorityIcon priority={value} />,
 }))
 const unassignedIcon = (
   <CircleUserRound className="size-4 shrink-0 text-[#a1a2a4]" strokeDasharray="3 3" aria-hidden />
@@ -176,7 +139,7 @@ export default function TaskProperties({
           options={priorityOptions}
           onSelect={(value) => onChange({ priority: value })}
         >
-          <PriorityIcon priority={priority} />
+          <TaskPriorityIcon priority={priority} />
           {priority ? (
             <span className="font-semibold text-[#dedee0]">
               {TASK_PRIORITY_CONFIG[priority].label}
@@ -228,7 +191,7 @@ export default function TaskProperties({
           value={projectId}
           options={projectOptions}
           onSelect={(value) => {
-            if (value !== projectId) onChange({ projectId: value, assigned_to: null })
+            if (value !== projectId) onChange({ projectId: value, assigned_to: null, tag_ids: [] })
           }}
         >
           <Asterisk aria-hidden className="size-4 shrink-0" strokeWidth={4} />
@@ -236,15 +199,13 @@ export default function TaskProperties({
             {project?.name ?? 'Escolher projeto'}
           </span>
         </TaskPicker>
-        <button
-          type="button"
-          disabled
-          title="Tags em breve"
-          aria-label="Tags em breve"
-          className="inline-flex h-[27px] items-center gap-1 rounded-full bg-[#2a2b2d] px-2"
-        >
-          <Tag aria-hidden className="size-3.5 -rotate-45" /> Tags
-        </button>
+        <TaskTagPicker
+          key={projectId}
+          {...picker('L')}
+          projectId={projectId}
+          value={draft.tag_ids}
+          onChange={(tag_ids) => onChange({ tag_ids })}
+        />
         <TaskOptions dueDate={due_date} onChange={(value) => onChange({ due_date: value })} />
       </div>
     </>

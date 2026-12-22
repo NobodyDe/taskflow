@@ -12,16 +12,17 @@ interface Option<T> {
 
 interface TaskPickerProps<T> {
   name: string
-  shortcut: string
+  shortcut?: string
   wide?: boolean
   placeholder: string
   options: Option<T>[]
-  value: T
+  value: T | T[]
   onSelect: (value: T) => void
   open: boolean
   onOpenChange: (open: boolean) => void
   children: ReactNode
   feedback?: ReactNode
+  footer?: (query: string, close: () => void) => ReactNode
 }
 
 function normalize(text: string) {
@@ -43,6 +44,7 @@ export default function TaskPicker<T extends string | null>({
   onOpenChange,
   children,
   feedback,
+  footer,
 }: TaskPickerProps<T>) {
   const listId = useId()
   const list = useRef<HTMLDivElement>(null)
@@ -54,7 +56,9 @@ export default function TaskPicker<T extends string | null>({
     : search
       ? options.filter((item) => normalize(item.label).includes(search))
       : options
-  const selected = results.findIndex((item) => item.value === value)
+  const multiple = Array.isArray(value)
+  const isSelected = (id: T) => (Array.isArray(value) ? value.includes(id) : id === value)
+  const selected = results.findIndex((item) => isSelected(item.value))
   const active = highlighted ?? Math.max(0, selected)
 
   function changeOpen(next: boolean) {
@@ -65,7 +69,7 @@ export default function TaskPicker<T extends string | null>({
 
   function choose(item: Option<T>) {
     onSelect(item.value)
-    changeOpen(false)
+    if (!multiple) changeOpen(false)
   }
 
   function handleKey(event: KeyboardEvent<HTMLInputElement>) {
@@ -89,10 +93,14 @@ export default function TaskPicker<T extends string | null>({
   }
 
   return (
-    <Popover.Root open={open} onOpenChange={changeOpen}>
+    <Popover.Root open={open} onOpenChange={changeOpen} modal={multiple}>
       <Popover.Trigger
         type="button"
-        aria-label={`${name} — ${options.find((item) => item.value === value)?.label ?? name}`}
+        aria-label={
+          multiple
+            ? name
+            : `${name} — ${options.find((item) => item.value === value)?.label ?? name}`
+        }
         aria-keyshortcuts={shortcut}
         className="inline-flex h-[27px] max-w-full items-center gap-1 rounded-full bg-[#2a2b2d] px-2 hover:bg-[#353638] data-[state=open]:bg-[#353638]"
       >
@@ -124,7 +132,7 @@ export default function TaskPicker<T extends string | null>({
               onKeyDown={handleKey}
               className="min-w-0 flex-1 font-normal text-white placeholder:text-[#9a9b9e] focus:outline-none"
             />
-            {shortcut.split('+').map((key) => (
+            {shortcut?.split('+').map((key) => (
               <kbd
                 aria-hidden
                 key={key}
@@ -138,6 +146,7 @@ export default function TaskPicker<T extends string | null>({
             ref={list}
             id={listId}
             role="listbox"
+            aria-multiselectable={multiple || undefined}
             aria-label={name}
             className="overflow-y-auto overscroll-contain p-[7px]"
           >
@@ -151,7 +160,7 @@ export default function TaskPicker<T extends string | null>({
                 <div
                   id={`${listId}-${index}`}
                   role="option"
-                  aria-selected={item.value === value}
+                  aria-selected={isSelected(item.value)}
                   onMouseDown={(event) => event.preventDefault()}
                   onPointerMove={() => setHighlighted(index)}
                   onClick={() => choose(item)}
@@ -159,7 +168,7 @@ export default function TaskPicker<T extends string | null>({
                 >
                   {item.icon}
                   <span className="flex-1 truncate">{item.label}</span>
-                  {item.value === value && (
+                  {isSelected(item.value) && (
                     <Check aria-hidden className="size-3.5" strokeWidth={2.8} />
                   )}
                   {item.number != null && item.number < 10 && (
@@ -178,6 +187,7 @@ export default function TaskPicker<T extends string | null>({
             )}
           </div>
           {feedback}
+          {open && footer?.(query.trim(), () => changeOpen(false))}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

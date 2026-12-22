@@ -1,13 +1,13 @@
 import type { Tag } from '@taskflow/contracts'
 
-export default function TaskTags({ tags }: { tags: Tag[] }) {
+export default function TaskTags({ tags, inline = false }: { tags: Tag[]; inline?: boolean }) {
   if (!tags.length) return null
   return (
-    <span className="flex flex-wrap gap-1.5">
+    <span className={inline ? 'contents' : 'flex flex-wrap gap-1.5'}>
       {tags.map((tag) => (
         <span
           key={tag.id}
-          className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-zinc-300"
+          className="inline-flex h-6 min-w-0 max-w-full items-center gap-1.5 rounded-full border border-white/10 px-2.5 text-[11px] text-zinc-300"
         >
           <span
             className="size-2 shrink-0 rounded-full"
