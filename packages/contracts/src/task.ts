@@ -44,7 +44,6 @@ export interface TaskDetails extends TaskWithBody {
 
 export interface CreateTaskInput {
   title: string
-  description?: string | null
   description_json?: RichTextDoc | null
   status?: TaskStatus
   priority?: Priority | null

@@ -316,7 +316,6 @@ describe('Tarefas do projeto (HTTP, PostgreSQL e Redis)', () => {
       .send({
         status: 'done',
         priority: 'critical',
-        description: 'Entrega',
       })
       .expect(200);
     expect((done.body as Task).completed_at).toBeTruthy();
@@ -340,7 +339,6 @@ describe('Tarefas do projeto (HTTP, PostgreSQL e Redis)', () => {
       .expect(200);
     expect(reopened.body).toMatchObject({
       title: 'Revisar',
-      description: 'Entrega',
       status: 'review',
       completed_at: null,
       priority: null,
@@ -367,6 +365,7 @@ describe('Tarefas do projeto (HTTP, PostgreSQL e Redis)', () => {
     for (const changes of [
       {},
       { title: ' ' },
+      { description: 'texto direto' },
       { title: null },
       { status: null },
       { status: 'backlog' },

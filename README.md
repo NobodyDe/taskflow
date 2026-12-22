@@ -85,7 +85,7 @@ O PATCH preserva os vínculos quando o campo é omitido e remove todos ao recebe
 A gravação da tarefa e dos vínculos ocorre em uma única transação.
 
 O POST de tarefas exige `title` com até 80 caracteres. O status inicial é `todo`, sem prioridade.
-POST e PATCH aceitam `title`, `description`, `status`, `priority`, `assigned_to`
+POST e PATCH aceitam `title`, `description_json`, `status`, `priority`, `assigned_to`
 e `due_date` (AAAA-MM-DD). Envie `null` para limpar descrição, prioridade, responsável
 ou prazo. O token identifica o autor. O banco preenche a data de conclusão.
 
@@ -96,6 +96,22 @@ com `?confirmSubtasks=true`. A exclusão também remove as subtarefas.
 
 Criar, excluir, concluir ou reabrir uma tarefa invalida o cache de projetos de cada
 membro após o commit da transação.
+
+### Corpo da tarefa
+
+O corpo é um documento JSON do Tiptap, salvo em `tasks.description_json` (`jsonb`). A API valida
+os blocos, as marcas e os links, definidos em `packages/contracts/src/richText.ts`, e responde 400
+ao que não reconhece ou 413 acima de 100 KB. A partir do documento, ela gera o texto puro de
+`description`, usado na busca e no card; esse campo não é aceito na entrada. O documento vem só no
+detalhe da tarefa e nas respostas de POST e PATCH.
+
+Digite `/` para abrir o menu de blocos, ou use os atalhos: `#` a `####` (títulos), `-` e `1.`
+(listas), `[]` (checklist), `>` (toggle), `"` (citação), ` ``` ` (código) e `---` (divisor). Dentro
+de uma tabela, o menu também insere e exclui linhas e colunas. Na página da tarefa, o corpo é
+salvo automaticamente. Se duas pessoas editarem ao mesmo tempo, vale a última gravação.
+
+Para adicionar um bloco: inclua o nome em `RICH_TEXT_NODES`, a extensão em
+`taskBodyExtensions.ts` e o item em `slashItems.ts`.
 
 ### Board
 

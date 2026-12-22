@@ -21,6 +21,18 @@ export default function SlashMenu({ items, onSelect, onClose, ref }: SlashMenuPr
     activeItem.current?.scrollIntoView({ block: 'nearest' })
   }, [active])
 
+  // Escuta antes do Dialog, que também fecha com Esc.
+  useEffect(() => {
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      onClose()
+    }
+    window.addEventListener('keydown', closeOnEscape, true)
+    return () => window.removeEventListener('keydown', closeOnEscape, true)
+  }, [onClose])
+
   useImperativeHandle(ref, () => ({
     handleKey({ key }) {
       if (key === 'ArrowDown') setHighlighted((active + 1) % items.length)
@@ -34,6 +46,7 @@ export default function SlashMenu({ items, onSelect, onClose, ref }: SlashMenuPr
   return (
     <div
       onMouseDown={(event) => event.preventDefault()}
+      onWheel={(event) => event.stopPropagation()}
       className="flex w-80 max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-xl border border-[#343436] bg-[#212123] text-sm font-medium text-[#ebebed] shadow-xl"
     >
       <div

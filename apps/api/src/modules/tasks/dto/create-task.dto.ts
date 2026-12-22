@@ -32,10 +32,6 @@ export class CreateTaskDto implements CreateTaskInput {
   title: string;
 
   @IsOptional()
-  @IsString()
-  description?: string | null;
-
-  @IsOptional()
   @IsRichTextDoc()
   description_json?: RichTextDoc | null;
 
