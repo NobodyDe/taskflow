@@ -121,8 +121,10 @@ export default function TaskDetailPage() {
     )
   }
 
-  if (taskQuery.isError) {
-    const isNotFound = taskQuery.error instanceof ApiError && taskQuery.error.status === 404
+  const isNotFound = taskQuery.error instanceof ApiError && taskQuery.error.status === 404
+
+  // Se só a atualização em segundo plano falhar, a tarefa continua na tela com o texto não salvo.
+  if (taskQuery.isLoadingError || isNotFound) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 bg-background p-6">
         {isNotFound ? (

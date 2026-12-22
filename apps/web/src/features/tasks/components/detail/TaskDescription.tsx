@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useBlocker } from 'react-router'
 import type { RichTextDoc, TaskDetails } from '@taskflow/contracts'
 import { useSaveTaskBody } from '@/features/tasks/api'
 import { createAutosave, type AutosaveStatus } from '@/features/tasks/utils/createAutosave'
@@ -48,6 +49,10 @@ export default function TaskDescription({ task }: { task: TaskDetails }) {
     }
   }, [autosave])
 
+  useBlocker(
+    () => status === 'error' && !window.confirm('A descrição não foi salva. Sair mesmo assim?')
+  )
+
   if (body && !isSupportedBody(body)) {
     return (
       <div className="mt-4 space-y-2">
@@ -67,6 +72,7 @@ export default function TaskDescription({ task }: { task: TaskDetails }) {
         value={body}
         onChange={autosave.schedule}
         onBlur={autosave.flush}
+        hasUnsaved={autosave.hasUnsaved}
         className="min-h-24"
       />
       {status === 'error' ? (

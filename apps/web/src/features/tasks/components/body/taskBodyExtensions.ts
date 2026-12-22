@@ -56,7 +56,7 @@ const LineBreak = HardBreak.extend({
 export const taskBodyExtensions: Extensions = [
   StarterKit.configure({
     heading: { levels: [1, 2, 3, 4] },
-    link: { openOnClick: false, defaultProtocol: 'https', isAllowedUri: isSafeHref },
+    link: { defaultProtocol: 'https', isAllowedUri: isSafeHref, shouldAutoLink: isSafeHref },
     blockquote: false,
     hardBreak: false,
   }),

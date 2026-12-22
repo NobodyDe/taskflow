@@ -12,8 +12,12 @@ interface TaskBodyEditorProps {
   editable?: boolean
   onChange: (value: RichTextDoc | null) => void
   onBlur?: () => void
+  /** Diz se há texto ainda não salvo, que uma versão vinda da API não pode substituir. */
+  hasUnsaved?: () => boolean
   className?: string
 }
+
+const keepLocalText = () => true
 
 const extensions = [
   ...taskBodyExtensions,
@@ -30,10 +34,10 @@ export default function TaskBodyEditor({
   editable = true,
   onChange,
   onBlur,
+  hasUnsaved = keepLocalText,
   className = '',
 }: TaskBodyEditorProps) {
   const current = useRef(serializeBody(value))
-  const hasLocalChanges = useRef(false)
   const editor = useEditor({
     extensions,
     content: value,
@@ -51,7 +55,6 @@ export default function TaskBodyEditor({
       const next = JSON.stringify(body)
       if (next === current.current) return
       current.current = next
-      hasLocalChanges.current = true
       onChange(body)
     },
     onBlur,
@@ -61,16 +64,13 @@ export default function TaskBodyEditor({
     editor.setEditable(editable, false)
   }, [editor, editable])
 
-  // Mostra a versão vinda da API, sem passar por cima do que ainda não foi salvo.
+  // Mostra a versão vinda da API. Fora do histórico, para Ctrl+Z não trazer a antiga de volta.
   useEffect(() => {
     const incoming = serializeBody(value)
-    if (incoming === current.current) {
-      hasLocalChanges.current = false
-    } else if (!hasLocalChanges.current && !editor.isFocused) {
-      current.current = incoming
-      editor.commands.setContent(value, { emitUpdate: false })
-    }
-  }, [editor, value])
+    if (incoming === current.current || hasUnsaved()) return
+    current.current = incoming
+    editor.chain().setMeta('addToHistory', false).setContent(value, { emitUpdate: false }).run()
+  }, [editor, value, hasUnsaved])
 
   return <EditorContent editor={editor} />
 }

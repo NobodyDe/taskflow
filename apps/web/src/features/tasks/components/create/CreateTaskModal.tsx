@@ -22,6 +22,8 @@ function creationError(error: unknown) {
   if (error instanceof ApiError) {
     if (error.status === 403 || error.status === 404)
       return 'Sem acesso ao projeto. Escolha outro projeto.'
+    if (error.status === 413)
+      return 'A descrição ficou grande demais. Reduza o texto para criar a tarefa.'
     if (error.status === 400) {
       const message = (error.data as { message?: unknown } | null)?.message
       return typeof message === 'string' ? message : 'Confira o título, o prazo e o responsável.'
