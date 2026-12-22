@@ -107,7 +107,7 @@ src/
 - **Native `fetch`** wrapped by `request<T>(path, { method, body, params })` in `src/lib/api-client.ts`. No HTTP library.
 - `request` always sends `credentials: 'include'` (refresh token cookie is httpOnly, API is on another origin), attaches `Authorization: Bearer <token>` from the Zustand store, serializes `body` as JSON and builds query strings from `params`.
 - Non-2xx responses throw `ApiError` (`status`, `data`), so React Query `onError` fires. Never call `fetch` directly from services.
-- 401 auto-refresh is not implemented yet; when added, it belongs inside `request`.
+- On a 401, `request` renews the session (`/auth/refresh`) and repeats the call once. If the renewal fails, the original 401 is thrown and the store is left untouched, so unsaved text stays on screen.
 - **Fetchers** are plain functions in `src/features/<domain>/api.ts` that return `request<T>(...)` (e.g. `getProjects()`, `refreshToken()`). No service classes.
 - Pass the fetcher by reference (`queryFn: getProjects`); never repeat the URL inline in the hook. Use an arrow only to bind arguments (`queryFn: () => getColumns(projectId)`).
 - One `api.ts` per domain keeps things light; split into an `api/` folder only when the file passes ~200 lines or 6–7 operations.
@@ -151,5 +151,5 @@ src/
 
 - `AuthProvider` wraps `RouterProvider` — the router is inside the auth context, so any navigation must happen inside providers.
 - `fetch` does not reject on 4xx/5xx; `request` throws `ApiError` on `!response.ok`. Keep it that way or mutations will report success on failures.
-- When 401 auto-refresh is added to `request`, exclude `/auth/*` routes from the retry to prevent infinite loops.
+- `/auth/*` routes are excluded from the 401 retry in `request` to prevent infinite loops.
 - When adding Tailwind classes, make sure they exist in the v4 default theme or are defined in `@theme` in `style.css`.
