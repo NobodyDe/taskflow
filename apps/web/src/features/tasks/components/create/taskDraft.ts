@@ -1,6 +1,6 @@
 import type { CreateTaskInput, TaskStatus } from '@taskflow/contracts'
 
-export interface NewTaskDraft extends Required<CreateTaskInput> {
+export interface NewTaskDraft extends Required<Omit<CreateTaskInput, 'description_json'>> {
   projectId: string
 }
 
