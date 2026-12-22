@@ -36,10 +36,11 @@ export function getTask(projectId: string, taskId: string) {
   return request<TaskDetails>(`${tasksPath(projectId)}/${taskId}`)
 }
 
-export function useTask(projectId: string, taskId: string) {
+export function useTask(projectId: string, taskId: string, enabled = true) {
   return useQuery({
     queryKey: taskKeys.detail(projectId, taskId),
     queryFn: () => getTask(projectId, taskId),
+    enabled: enabled && Boolean(projectId && taskId),
   })
 }
 
@@ -75,10 +76,13 @@ export function deleteTask(projectId: string, taskId: string, confirmSubtasks: b
 
 function useRefreshTasks(projectId: string) {
   const client = useQueryClient()
-  return async (progressChanged: boolean) => {
+  return async (progressChanged: boolean, refetchDetails = false) => {
     await Promise.all([
       client.invalidateQueries({ queryKey: taskKeys.list(projectId) }),
-      client.invalidateQueries({ queryKey: taskKeys.details(projectId), refetchType: 'none' }),
+      client.invalidateQueries({
+        queryKey: taskKeys.details(projectId),
+        refetchType: refetchDetails ? 'active' : 'none',
+      }),
       progressChanged && client.invalidateQueries({ queryKey: projectKeys.all }),
     ])
   }
@@ -96,14 +100,18 @@ export function useUpdateTask(task: Task) {
   const refresh = useRefreshTasks(task.project_id)
   return useMutation({
     mutationFn: (changes: UpdateTaskInput) => updateTask(task.project_id, task.id, changes),
-    onSuccess: (updated) => refresh((task.status === 'done') !== (updated.status === 'done')),
+    onSuccess: (updated) => refresh((task.status === 'done') !== (updated.status === 'done'), true),
   })
 }
 
 export function useDeleteTask(projectId: string, taskId: string) {
+  const client = useQueryClient()
   const refresh = useRefreshTasks(projectId)
   return useMutation({
     mutationFn: (confirmSubtasks: boolean) => deleteTask(projectId, taskId, confirmSubtasks),
-    onSuccess: () => refresh(true),
+    onSuccess: () => {
+      client.removeQueries({ queryKey: taskKeys.detail(projectId, taskId) })
+      return refresh(true)
+    },
   })
 }

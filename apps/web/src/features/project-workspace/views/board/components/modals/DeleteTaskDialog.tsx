@@ -8,15 +8,24 @@ interface DeleteTaskDialogProps {
   projectId: string
   task: Pick<Task, 'id' | 'title'>
   onClose: () => void
+  onDeleted?: () => void
 }
 
-export default function DeleteTaskDialog({ projectId, task, onClose }: DeleteTaskDialogProps) {
+export default function DeleteTaskDialog({
+  projectId,
+  task,
+  onClose,
+  onDeleted,
+}: DeleteTaskDialogProps) {
   const [withSubtasks, setWithSubtasks] = useState(false)
   const remove = useDeleteTask(projectId, task.id)
 
   function confirm() {
     remove.mutate(withSubtasks, {
-      onSuccess: onClose,
+      onSuccess() {
+        onDeleted?.()
+        onClose()
+      },
       onError(error) {
         if (
           error instanceof ApiError &&

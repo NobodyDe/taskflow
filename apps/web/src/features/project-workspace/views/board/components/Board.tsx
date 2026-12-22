@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Columns3, SearchX } from 'lucide-react'
+import { useNavigate } from 'react-router'
 import type { Task } from '@taskflow/contracts'
 import ApiErrorState from '@/components/ui/ApiErrorState'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
@@ -10,14 +11,11 @@ import {
 } from '../../store/useTasksViewFilterStore'
 import { groupBoardTasks } from '../../utils/applyTaskFilters'
 import Column from './Column'
-import TaskDetailDialog from './modals/TaskDetailDialog'
 import DeleteTaskDialog from './modals/DeleteTaskDialog'
 
-type BoardDialog =
-  { kind: 'details'; id: string } | { kind: 'delete'; task: Pick<Task, 'id' | 'title'> }
-
 export default function Board({ projectId }: { projectId: string }) {
-  const [dialog, setDialog] = useState<BoardDialog | null>(null)
+  const navigate = useNavigate()
+  const [deleteTarget, setDeleteTarget] = useState<Pick<Task, 'id' | 'title'> | null>(null)
   const { data, isPending, isError, error, refetch } = useTasks(projectId)
   const filters = useTasksViewFilterStore(selectProjectTaskFilters(projectId))
   const clearFilters = useTasksViewFilterStore((state) => state.clearFilters)
@@ -26,14 +24,6 @@ export default function Board({ projectId }: { projectId: string }) {
 
   if (isPending) return <LoadingSpinner />
   if (isError && !data) return <ApiErrorState error={error} onRetry={refetch} />
-
-  function closeDialog() {
-    setDialog(null)
-  }
-
-  function requestDelete(task: Task) {
-    setDialog({ kind: 'delete', task })
-  }
 
   return (
     <>
@@ -55,8 +45,8 @@ export default function Board({ projectId }: { projectId: string }) {
               key={status}
               status={status}
               tasks={tasks}
-              onOpen={(id) => setDialog({ kind: 'details', id })}
-              onDelete={requestDelete}
+              onOpen={(id) => navigate(`/projects/${projectId}/tasks/${id}`)}
+              onDelete={(task) => setDeleteTarget(task)}
             />
           ))}
         </div>
@@ -87,16 +77,12 @@ export default function Board({ projectId }: { projectId: string }) {
           )}
         </div>
       )}
-      {dialog?.kind === 'details' && (
-        <TaskDetailDialog
+      {deleteTarget && (
+        <DeleteTaskDialog
           projectId={projectId}
-          taskId={dialog.id}
-          onClose={closeDialog}
-          onDelete={requestDelete}
+          task={deleteTarget}
+          onClose={() => setDeleteTarget(null)}
         />
-      )}
-      {dialog?.kind === 'delete' && (
-        <DeleteTaskDialog projectId={projectId} task={dialog.task} onClose={closeDialog} />
       )}
     </>
   )
