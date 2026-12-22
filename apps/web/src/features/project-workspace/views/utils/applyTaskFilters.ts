@@ -11,26 +11,40 @@ export interface TasksViewFilterState {
 export const DEFAULT_TASKS_FILTER_STATE: Readonly<TasksViewFilterState> = Object.freeze({
   search: '',
   priorities: [],
-  sort: 'manual',
+  sort: 'priority',
 })
 
 function priorityRank(priority: TaskSummary['priority']) {
   return priority === null ? PRIORITIES.length : PRIORITIES.indexOf(priority)
 }
 
+function compareDueDate(a: TaskSummary, b: TaskSummary) {
+  if (!a.due_date || !b.due_date) return Number(!a.due_date) - Number(!b.due_date)
+  return a.due_date.localeCompare(b.due_date)
+}
+
+function compareNewest(a: TaskSummary, b: TaskSummary) {
+  return parseApiDate(b.created_at).getTime() - parseApiDate(a.created_at).getTime()
+}
+
+function comparePriority(a: TaskSummary, b: TaskSummary) {
+  return (
+    priorityRank(a.priority) - priorityRank(b.priority) ||
+    compareDueDate(a, b) ||
+    compareNewest(a, b)
+  )
+}
+
 function compareTasks(a: TaskSummary, b: TaskSummary, sort: TaskSortKey) {
   switch (sort) {
     case 'priority':
-      return priorityRank(a.priority) - priorityRank(b.priority)
+      return comparePriority(a, b)
     case 'due_date':
-      if (!a.due_date || !b.due_date) return Number(!a.due_date) - Number(!b.due_date)
-      return a.due_date.localeCompare(b.due_date)
+      return compareDueDate(a, b)
     case 'title':
       return a.title.localeCompare(b.title, 'pt-BR', { sensitivity: 'base' })
     case 'created_at':
-      return parseApiDate(b.created_at).getTime() - parseApiDate(a.created_at).getTime()
-    case 'manual':
-      return a.position - b.position
+      return compareNewest(a, b)
   }
 }
 

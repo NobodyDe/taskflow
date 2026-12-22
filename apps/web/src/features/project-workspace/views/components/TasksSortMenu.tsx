@@ -7,19 +7,15 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import {
-  TASK_SORT_KEYS,
-  TASK_SORT_LABELS,
-  type TaskSortKey,
-} from '../constants/taskFilters'
-import { useTasksViewFilterStore } from '../store/useTasksViewFilterStore'
+import { TASK_SORT_KEYS, TASK_SORT_LABELS, type TaskSortKey } from '../constants/taskFilters'
+import { selectProjectTaskFilters, useTasksViewFilterStore } from '../store/useTasksViewFilterStore'
 
 interface TasksSortMenuProps {
   projectId: string
 }
 
 export default function TasksSortMenu({ projectId }: TasksSortMenuProps) {
-  const sort = useTasksViewFilterStore((state) => state.byProject[projectId]?.sort ?? 'manual')
+  const { sort } = useTasksViewFilterStore(selectProjectTaskFilters(projectId))
   const setSort = useTasksViewFilterStore((state) => state.setSort)
 
   return (
