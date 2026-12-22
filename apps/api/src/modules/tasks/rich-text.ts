@@ -27,9 +27,22 @@ function isMark(mark: unknown) {
   return typeof href === 'string' && isSafeHref(href);
 }
 
+// Uma célula gigante travaria o navegador de quem abrisse a tarefa.
+function isCellSpan(span: unknown) {
+  return (
+    span === undefined ||
+    (Number.isInteger(span) && Number(span) >= 1 && Number(span) <= 100)
+  );
+}
+
 function isNode(node: unknown): boolean {
   if (!isObject(node) || !NODES.has(node.type)) return false;
   if (node.type === 'text' && !(typeof node.text === 'string' && node.text))
+    return false;
+  if (
+    isObject(node.attrs) &&
+    !(isCellSpan(node.attrs.colspan) && isCellSpan(node.attrs.rowspan))
+  )
     return false;
   return isListOf(node.marks, isMark) && isListOf(node.content, isNode);
 }

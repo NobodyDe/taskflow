@@ -17,6 +17,8 @@ export default function SlashMenu({ items, onSelect, onClose, ref }: SlashMenuPr
   const activeItem = useRef<HTMLDivElement>(null)
   const active = Math.min(highlighted, items.length - 1)
 
+  useEffect(() => setHighlighted(0), [items])
+
   useEffect(() => {
     activeItem.current?.scrollIntoView({ block: 'nearest' })
   }, [active])

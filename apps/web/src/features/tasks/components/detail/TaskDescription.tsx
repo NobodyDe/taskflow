@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useBlocker } from 'react-router'
 import type { RichTextDoc, TaskDetails } from '@taskflow/contracts'
-import { useSaveTaskBody } from '@/features/tasks/api'
+import { useIsSavingTaskBody, useSaveTaskBody } from '@/features/tasks/api'
 import { createAutosave, type AutosaveStatus } from '@/features/tasks/utils/createAutosave'
 import { ApiError } from '@/lib/api-client'
 import { isSupportedBody, textToBody } from '../body/taskBody'
@@ -33,6 +33,9 @@ export default function TaskDescription({ task }: { task: TaskDetails }) {
       onStatus: setStatus,
     })
   )
+  // Ao reabrir a tarefa, espera a gravação que ficou da visita anterior antes de liberar a edição.
+  const isSaving = useIsSavingTaskBody(task.id)
+  const isWaitingPreviousSave = isSaving && !autosave.hasUnsaved()
   const body = useMemo(
     () => description_json ?? textToBody(description),
     [description_json, description]
@@ -70,6 +73,7 @@ export default function TaskDescription({ task }: { task: TaskDetails }) {
     <div className="mt-4">
       <TaskBodyEditor
         value={body}
+        editable={!isWaitingPreviousSave}
         onChange={autosave.schedule}
         onBlur={autosave.flush}
         hasUnsaved={autosave.hasUnsaved}
@@ -84,7 +88,7 @@ export default function TaskDescription({ task }: { task: TaskDetails }) {
         </p>
       ) : (
         <p role="status" className="mt-2 h-4 text-xs text-zinc-500">
-          {STATUS_LABEL[status]}
+          {STATUS_LABEL[isWaitingPreviousSave ? 'saving' : status]}
         </p>
       )}
     </div>

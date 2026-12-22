@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   CreateTaskInput,
   ProjectMember,
@@ -106,11 +106,18 @@ export function useUpdateTask(task: Task) {
   })
 }
 
+const saveBodyKey = (taskId: string) => ['save-task-body', taskId] as const
+
+export function useIsSavingTaskBody(taskId: string) {
+  return useIsMutating({ mutationKey: saveBodyKey(taskId) }) > 0
+}
+
 export function useSaveTaskBody({ id, project_id }: Task) {
   const client = useQueryClient()
   const refresh = useRefreshTasks(project_id)
   const queryKey = taskKeys.detail(project_id, id)
   return useMutation({
+    mutationKey: saveBodyKey(id),
     mutationFn: (description_json: RichTextDoc | null) =>
       updateTask(project_id, id, { description_json }),
     onSuccess: async (updated) => {

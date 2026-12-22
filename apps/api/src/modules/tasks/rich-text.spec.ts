@@ -11,6 +11,17 @@ const text = (value: string, marks?: unknown[]) => ({
 const link = (href: unknown) =>
   doc(p(text('x', [{ type: 'link', attrs: { href } }])));
 
+const cell = (attrs: unknown) =>
+  doc({
+    type: 'table',
+    content: [
+      {
+        type: 'tableRow',
+        content: [{ type: 'tableCell', attrs, content: [p()] }],
+      },
+    ],
+  });
+
 const complete = doc(
   { type: 'heading', attrs: { level: 1 }, content: [text('Meta')] },
   p(text('a', [{ type: 'bold' }]), text('b'), { type: 'hardBreak' }, text('c')),
@@ -47,9 +58,13 @@ const complete = doc(
 );
 
 describe('corpo formatado da tarefa', () => {
-  it.each([complete, link('https://a.b'), link('mailto:a@b.c')])(
-    'aceita blocos conhecidos e links seguros',
-    (value) => expect(isRichTextDoc(value)).toBe(true),
+  it.each([
+    complete,
+    link('https://a.b'),
+    link('mailto:a@b.c'),
+    cell({ colspan: 2, rowspan: 1, colwidth: null }),
+  ])('aceita blocos conhecidos e links seguros', (value) =>
+    expect(isRichTextDoc(value)).toBe(true),
   );
 
   it.each([
@@ -63,6 +78,8 @@ describe('corpo formatado da tarefa', () => {
     link('javascript:alert(1)'),
     link('/relativo'),
     link(undefined),
+    cell({ colspan: 20_000_000 }),
+    cell({ rowspan: '2' }),
   ])('recusa %j', (value) => expect(isRichTextDoc(value)).toBe(false));
 
   it('extrai o texto puro, uma linha por bloco', () => {
