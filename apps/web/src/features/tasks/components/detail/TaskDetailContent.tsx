@@ -5,6 +5,7 @@ import type { ProjectMember, TaskDetails, UpdateTaskInput } from '@taskflow/cont
 import TaskStatusIcon from '@/features/tasks/components/TaskStatusIcon'
 import { TASK_STATUS_CONFIG } from '@/features/tasks/constants/taskStatus'
 import TaskActivitySection from './TaskActivitySection'
+import TaskDescription from './TaskDescription'
 
 interface TaskDetailContentProps {
   task: TaskDetails
@@ -28,25 +29,15 @@ export default function TaskDetailContent({
   onUpdate,
 }: TaskDetailContentProps) {
   const [titleDraft, setTitleDraft] = useState(task.title)
-  const [descriptionDraft, setDescriptionDraft] = useState(task.description ?? '')
   const titleRef = useRef<HTMLTextAreaElement>(null)
-  const descriptionRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
     setTitleDraft(task.title)
   }, [task.title])
 
   useEffect(() => {
-    setDescriptionDraft(task.description ?? '')
-  }, [task.description])
-
-  useEffect(() => {
     resizeTextarea(titleRef.current)
   }, [titleDraft])
-
-  useEffect(() => {
-    resizeTextarea(descriptionRef.current)
-  }, [descriptionDraft])
 
   function commitTitle() {
     const trimmed = titleDraft.trim()
@@ -59,29 +50,12 @@ export default function TaskDetailContent({
     }
   }
 
-  function commitDescription() {
-    const next = descriptionDraft.trim() ? descriptionDraft : null
-    if (next !== (task.description ?? null)) {
-      onUpdate({ description: next })
-    }
-  }
-
   function handleTitleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === 'Enter') {
       event.preventDefault()
       event.currentTarget.blur()
     } else if (event.key === 'Escape') {
       setTitleDraft(task.title)
-      event.currentTarget.blur()
-    }
-  }
-
-  function handleDescriptionKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
-      event.preventDefault()
-      event.currentTarget.blur()
-    } else if (event.key === 'Escape') {
-      setDescriptionDraft(task.description ?? '')
       event.currentTarget.blur()
     }
   }
@@ -112,18 +86,7 @@ export default function TaskDetailContent({
           className="w-full resize-none overflow-hidden bg-transparent text-2xl leading-tight font-semibold tracking-tight text-zinc-50 placeholder:text-zinc-600 focus:outline-none disabled:opacity-75"
         />
 
-        <textarea
-          ref={descriptionRef}
-          rows={3}
-          aria-label="Descrição da tarefa"
-          value={descriptionDraft}
-          disabled={isSaving}
-          onChange={(event) => setDescriptionDraft(event.target.value)}
-          onBlur={commitDescription}
-          onKeyDown={handleDescriptionKeyDown}
-          placeholder="Adicionar descrição…"
-          className="mt-4 min-h-24 w-full resize-none overflow-hidden bg-transparent text-[15px] leading-relaxed text-zinc-300 placeholder:text-zinc-500 focus:outline-none disabled:opacity-75"
-        />
+        <TaskDescription task={task} />
 
         <div className="mt-4 flex items-center gap-1.5">
           <button

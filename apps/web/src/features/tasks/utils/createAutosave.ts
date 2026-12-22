@@ -3,7 +3,7 @@ export type AutosaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 interface AutosaveOptions<T> {
   delay: number
   save: (value: T) => Promise<unknown>
-  onStatus: (status: AutosaveStatus, error?: unknown) => void
+  onStatus: (status: AutosaveStatus) => void
 }
 
 export function createAutosave<T>({ delay, save, onStatus }: AutosaveOptions<T>) {
@@ -23,10 +23,10 @@ export function createAutosave<T>({ delay, save, onStatus }: AutosaveOptions<T>)
       saving = false
       if (pending) flush()
       else onStatus('saved')
-    } catch (error) {
+    } catch {
       saving = false
       pending ??= current
-      onStatus('error', error)
+      onStatus('error')
     }
   }
 

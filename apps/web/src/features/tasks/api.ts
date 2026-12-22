@@ -2,9 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   CreateTaskInput,
   ProjectMember,
+  RichTextDoc,
   Task,
   TaskDetails,
   TaskSummary,
+  TaskWithBody,
   UpdateTaskInput,
 } from '@taskflow/contracts'
 import { projectKeys } from '@/features/projects/api'
@@ -61,7 +63,7 @@ export function createTask(projectId: string, input: CreateTaskInput) {
 }
 
 export function updateTask(projectId: string, taskId: string, changes: UpdateTaskInput) {
-  return request<Task>(`${tasksPath(projectId)}/${taskId}`, {
+  return request<TaskWithBody>(`${tasksPath(projectId)}/${taskId}`, {
     method: 'PATCH',
     body: changes,
   })
@@ -101,6 +103,22 @@ export function useUpdateTask(task: Task) {
   return useMutation({
     mutationFn: (changes: UpdateTaskInput) => updateTask(task.project_id, task.id, changes),
     onSuccess: (updated) => refresh((task.status === 'done') !== (updated.status === 'done'), true),
+  })
+}
+
+export function useSaveTaskBody({ id, project_id }: Task) {
+  const client = useQueryClient()
+  const refresh = useRefreshTasks(project_id)
+  const queryKey = taskKeys.detail(project_id, id)
+  return useMutation({
+    mutationFn: (description_json: RichTextDoc | null) =>
+      updateTask(project_id, id, { description_json }),
+    onSuccess: async (updated) => {
+      // Atualiza o cache antes de recarregar: ao reabrir a tarefa, o editor já parte do texto salvo.
+      await client.cancelQueries({ queryKey })
+      client.setQueryData<TaskDetails>(queryKey, (old) => old && { ...old, ...updated })
+      void refresh(false, true)
+    },
   })
 }
 

@@ -1,4 +1,4 @@
-import { InputRule, wrappingInputRule, type Extensions } from '@tiptap/core'
+import { InputRule, wrappingInputRule, type Editor, type Extensions } from '@tiptap/core'
 import { Blockquote } from '@tiptap/extension-blockquote'
 import { Details, DetailsContent, DetailsSummary } from '@tiptap/extension-details'
 import { HardBreak } from '@tiptap/extension-hard-break'
@@ -14,7 +14,26 @@ const Quote = Blockquote.extend({
   },
 })
 
+// O padrão, com o toggle fechado, cria o texto fora dele.
+function enterEmptyToggle({ state, view, commands }: Editor) {
+  const { $from } = state.selection
+  if ($from.parent.type.name !== 'detailsSummary') return false
+  const isEmpty = $from.node(-1).child(1).textContent === ''
+  const toggle = view.nodeDOM($from.before(-1))
+  if (!isEmpty || !(toggle instanceof HTMLElement)) return false
+  if (!toggle.classList.contains('is-open')) toggle.querySelector('button')?.click()
+  return commands.setTextSelection($from.after() + 2)
+}
+
 const Toggle = Details.extend({
+  addKeyboardShortcuts() {
+    const shortcuts = this.parent?.() ?? {}
+    return {
+      ...shortcuts,
+      Enter: (props) => enterEmptyToggle(props.editor) || Boolean(shortcuts.Enter?.(props)),
+    }
+  },
+
   addInputRules() {
     return [
       new InputRule({
@@ -46,7 +65,11 @@ export const taskBodyExtensions: Extensions = [
   TaskList,
   TaskItem.configure({ nested: true }),
   TableKit,
-  Toggle,
+  Toggle.configure({
+    renderToggleButton: ({ element, isOpen }) => {
+      element.setAttribute('aria-label', isOpen ? 'Recolher' : 'Expandir')
+    },
+  }),
   DetailsSummary,
   DetailsContent,
 ]
