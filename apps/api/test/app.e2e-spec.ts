@@ -354,6 +354,27 @@ describe('Tarefas do projeto (HTTP, PostgreSQL e Redis)', () => {
     await checkProgress(0, 0);
   });
 
+  it('cria em backlog e lista antes dos demais status', async () => {
+    const create = (data: object) =>
+      request(server).post(url).set(auth).send(data).expect(201);
+    await create({ title: 'A fazer' });
+    const created = await create({ title: 'Ideia', status: 'backlog' });
+    expect(created.body).toMatchObject({
+      status: 'backlog',
+      completed_at: null,
+    });
+    const list = await request(server).get(url).set(auth).expect(200);
+    expect((list.body as TaskSummary[]).map((task) => task.status)).toEqual([
+      'backlog',
+      'todo',
+    ]);
+    await request(server)
+      .patch(`${url}/${(created.body as Task).id}`)
+      .set(auth)
+      .send({ status: 'todo' })
+      .expect(200);
+  });
+
   it('preserva a posição em edições e rejeita campos inválidos', async () => {
     const results = await Promise.all(
       ['A', 'B'].map((title) =>
@@ -369,7 +390,7 @@ describe('Tarefas do projeto (HTTP, PostgreSQL e Redis)', () => {
       { description: 'texto direto' },
       { title: null },
       { status: null },
-      { status: 'backlog' },
+      { status: 'inexistente' },
       { priority: 'urgent' },
       { due_date: '2026-02-29' },
       { due_date: '2026-05-10T10:00:00Z' },
