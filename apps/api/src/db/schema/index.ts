@@ -5,3 +5,4 @@ export * from './tasks';
 export * from './tags';
 export * from './task_dependencies';
 export * from './task_attachments';
+export * from './task_comments';

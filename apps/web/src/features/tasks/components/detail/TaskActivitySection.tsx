@@ -1,9 +1,11 @@
-import { ArrowUp, Paperclip, UserRound } from 'lucide-react'
+import { UserRound } from 'lucide-react'
 import type { ProjectMember, TaskDetails } from '@taskflow/contracts'
 import TaskStatusIcon from '@/features/tasks/components/TaskStatusIcon'
+import { formatFullDate } from '@/lib/date/formatFullDate'
 import { formatRelativeTime } from '@/lib/date/formatRelativeTime'
 import { parseApiDate } from '@/lib/date/parseApiDate'
 import { useAuthStore } from '@/stores/useAuthStore'
+import TaskComments from '../comments/TaskComments'
 
 interface TaskActivitySectionProps {
   task: TaskDetails
@@ -16,16 +18,6 @@ interface ActivityEvent {
   actor?: string
   description: string
   date: Date
-}
-
-function formatFullDate(date: Date) {
-  return date.toLocaleString('pt-BR', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
 }
 
 export default function TaskActivitySection({ task, members }: TaskActivitySectionProps) {
@@ -105,9 +97,7 @@ export default function TaskActivitySection({ task, members }: TaskActivitySecti
                   )}
                 </span>
                 <p className="min-w-0 leading-relaxed">
-                  {event.actor && (
-                    <span className="font-medium text-zinc-200">{event.actor} </span>
-                  )}
+                  {event.actor && <span className="font-medium text-zinc-200">{event.actor} </span>}
                   <span>{event.description}</span>
                   <span aria-hidden> · </span>
                   <time
@@ -124,45 +114,7 @@ export default function TaskActivitySection({ task, members }: TaskActivitySecti
         </ol>
       )}
 
-      <div
-        title="Comentários em breve"
-        className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-task-card px-3.5 py-2.5"
-      >
-        <span
-          aria-hidden
-          style={{ backgroundColor: currentUser?.color_hex }}
-          className="grid size-6 shrink-0 place-items-center rounded-full border border-white/10 bg-[#26262a] text-[10px] font-semibold text-white"
-        >
-          {currentUser?.initials ?? <UserRound className="size-3.5 text-zinc-400" />}
-        </span>
-        <input
-          type="text"
-          disabled
-          aria-label="Deixe um comentário (em breve)"
-          placeholder="Deixe um comentário…"
-          className="min-w-0 flex-1 bg-transparent text-sm text-zinc-300 placeholder:text-zinc-500 focus:outline-none disabled:cursor-not-allowed"
-        />
-        <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            disabled
-            aria-label="Anexar arquivo ao comentário (em breve)"
-            title="Anexos em breve"
-            className="grid size-7 place-items-center rounded-md text-zinc-500 disabled:cursor-not-allowed"
-          >
-            <Paperclip className="size-3.5" aria-hidden />
-          </button>
-          <button
-            type="button"
-            disabled
-            aria-label="Enviar comentário (em breve)"
-            title="Comentários em breve"
-            className="grid size-7 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-500 disabled:cursor-not-allowed"
-          >
-            <ArrowUp className="size-3.5" aria-hidden />
-          </button>
-        </div>
-      </div>
+      <TaskComments task={task} />
     </section>
   )
 }

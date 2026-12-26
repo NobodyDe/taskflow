@@ -7,6 +7,7 @@ import type {
   RichTextDoc,
   Tag,
   Task,
+  TaskComment,
   TaskDetails,
   TaskSummary,
 } from '@taskflow/contracts';
@@ -496,5 +497,76 @@ describe('Tarefas do projeto (HTTP, PostgreSQL e Redis)', () => {
       .set(auth)
       .expect(204);
     await request(server).get(`${url}/${child.id}`).set(auth).expect(404);
+  });
+
+  it('comenta, responde no mesmo comentário e conta no card', async () => {
+    const [task, sibling, foreign] = await db
+      .insert(tasks)
+      .values([
+        { project_id: projectId, created_by: owner, title: 'Comentada' },
+        { project_id: projectId, created_by: owner, title: 'Irmã' },
+        { project_id: otherId, created_by: outsider, title: 'Outro projeto' },
+      ])
+      .returning();
+    const body_json = (text: string) => ({
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+    });
+    const commentsOf = (id: string) => `${url}/${id}/comments`;
+    const path = commentsOf(task.id);
+    const post = (data: object, to = path) =>
+      request(server).post(to).set(auth).send(data);
+
+    await request(server).get(path).expect(401);
+    await request(server).get(path).set(auth).expect(200, []);
+    await request(server).get(commentsOf(foreign.id)).set(auth).expect(404);
+    await request(server)
+      .get(`/projects/${otherId}/tasks/${foreign.id}/comments`)
+      .set(auth)
+      .expect(403);
+    await post({ body_json: body_json('X') }, commentsOf(foreign.id)).expect(
+      404,
+    );
+
+    const created = await post({ body_json: body_json('Olá') }).expect(201);
+    const root = created.body as TaskComment;
+    expect(root).toMatchObject({
+      task_id: task.id,
+      parent_comment_id: null,
+      body_json: body_json('Olá'),
+      author: { id: member, initials: 'TA' },
+    });
+    expect(root.author).not.toHaveProperty('password_hash');
+    const replied = await post({
+      body_json: body_json('Resposta'),
+      parent_comment_id: root.id,
+    }).expect(201);
+    const reply = replied.body as TaskComment;
+    expect(reply.parent_comment_id).toBe(root.id);
+
+    for (const invalid of [
+      {},
+      { body_json: null },
+      { body_json: body_json('  ') },
+      { body_json: { type: 'doc', content: [{ type: 'video' }] } },
+      { body_json: body_json('X'), parent_comment_id: reply.id },
+      { body_json: body_json('X'), parent_comment_id: randomUUID() },
+      { body_json: body_json('X'), created_by: owner },
+    ]) {
+      await post(invalid).expect(400);
+    }
+    await post(
+      { body_json: body_json('X'), parent_comment_id: root.id },
+      commentsOf(sibling.id),
+    ).expect(400);
+
+    await request(server).get(path).set(auth).expect(200, [root, reply]);
+    const list = await request(server).get(url).set(auth).expect(200);
+    const counts = (list.body as TaskSummary[]).map((t) => [t.id, t.comments]);
+    expect(Object.fromEntries(counts)).toEqual({
+      [task.id]: 2,
+      [sibling.id]: 0,
+    });
+    await request(server).delete(`${url}/${task.id}`).set(auth).expect(204);
   });
 });

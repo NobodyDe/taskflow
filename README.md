@@ -75,6 +75,8 @@ Todas as rotas exigem um token de acesso e vínculo com o projeto da URL.
 | GET | `/projects/:projectId/tasks/:id` | Detalhes com subtarefas, bloqueadores e metadados públicos dos anexos |
 | PATCH | `/projects/:projectId/tasks/:id` | Atualiza os campos enviados e retorna o registro |
 | DELETE | `/projects/:projectId/tasks/:id` | Exclui a tarefa e retorna HTTP 204 |
+| GET | `/projects/:projectId/tasks/:taskId/comments` | Comentários e respostas, do mais antigo ao mais recente, com o autor |
+| POST | `/projects/:projectId/tasks/:taskId/comments` | Cria um comentário ou uma resposta e retorna o registro com HTTP 201 |
 
 Qualquer membro pode criar tags. Nomes repetidos no mesmo projeto, ignorando maiúsculas
 e espaços nas extremidades, retornam HTTP 409. A tag entra no catálogo imediatamente,
@@ -112,6 +114,16 @@ salvo automaticamente. Se duas pessoas editarem ao mesmo tempo, vale a última g
 
 Para adicionar um bloco: inclua o nome em `RICH_TEXT_NODES`, a extensão em
 `taskBodyExtensions.ts` e o item em `slashItems.ts`.
+
+### Comentários
+
+O POST recebe `body_json`, no mesmo formato e com a mesma validação do corpo da tarefa. Para
+responder, envie também `parent_comment_id` com o ID do comentário que abriu a conversa. Só há um
+nível de resposta: responder a uma resposta, ou a um comentário de outra tarefa, retorna 400, assim
+como um comentário sem texto.
+
+Os comentários ficam em `task_comments` e são removidos junto com a tarefa. Cada envio soma 1 em
+`tasks.comments`, o número exibido no card, na mesma transação.
 
 ### Board
 
