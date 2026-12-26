@@ -108,7 +108,7 @@ export const router = createBrowserRouter([
               import('@/features/project-workspace/views/list/ProjectListView').then((module) => ({
                 Component: module.default,
               })),
-            handle: { showTasksToolbar: true },
+            handle: { showTasksToolbar: true, showGroupControl: true },
           },
           {
             path: 'table',

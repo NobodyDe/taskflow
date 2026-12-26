@@ -14,7 +14,7 @@ interface TaskTagPickerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   shortcut?: string
-  variant?: 'pill' | 'sidebar'
+  variant?: 'pill' | 'sidebar' | 'list'
   disabled?: boolean
 }
 
@@ -132,6 +132,8 @@ export default function TaskTagPicker({
     )
   }
 
+  const isInlineVariant = variant === 'sidebar' || variant === 'list'
+
   const picker = (
     <TaskPicker<string>
       open={open}
@@ -143,10 +145,10 @@ export default function TaskTagPicker({
       onSelect={toggle}
       disabled={disabled}
       triggerClassName={
-        variant === 'sidebar'
+        isInlineVariant
           ? selected.length
             ? 'inline-flex size-6 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-white/10 hover:text-zinc-100 data-[state=open]:bg-white/10 data-[state=open]:text-zinc-100 disabled:opacity-50'
-            : 'inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-zinc-400 transition-colors hover:bg-white/5 hover:text-zinc-200 data-[state=open]:bg-white/5 data-[state=open]:text-zinc-200 disabled:opacity-50'
+            : 'inline-flex h-7 items-center gap-1.5 rounded-md px-1.5 text-xs text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-zinc-200 data-[state=open]:bg-white/[0.06] data-[state=open]:text-zinc-200 disabled:opacity-50'
           : undefined
       }
       options={tags.map((tag) => ({
@@ -172,6 +174,14 @@ export default function TaskTagPicker({
             <Plus aria-hidden className="size-3.5" /> Adicionar tag
           </>
         )
+      ) : variant === 'list' ? (
+        selected.length ? (
+          <Plus aria-hidden className="size-3.5" />
+        ) : (
+          <>
+            <TagIcon aria-hidden className="size-3.5 -rotate-45" /> Adicionar
+          </>
+        )
       ) : (
         <>
           <TagIcon aria-hidden className="size-3.5 -rotate-45" /> Tags
@@ -180,7 +190,7 @@ export default function TaskTagPicker({
     </TaskPicker>
   )
 
-  return variant === 'sidebar' ? (
+  return isInlineVariant ? (
     <>
       <TaskTags tags={selected} inline />
       {picker}
