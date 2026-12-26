@@ -7,6 +7,7 @@ import { ProjectsModule } from './modules/projects/projects.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { TasksModule } from './modules/tasks/tasks.module';
 import { TagsModule } from './modules/tags/tags.module';
+import { CommentsModule } from './modules/comments/comments.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { TagsModule } from './modules/tags/tags.module';
     AuthModule,
     TasksModule,
     TagsModule,
+    CommentsModule,
   ],
 })
 export class AppModule {}

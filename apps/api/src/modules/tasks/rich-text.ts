@@ -5,7 +5,7 @@ import {
   type RichTextDoc,
   type RichTextNode,
 } from '@taskflow/contracts';
-import { ValidateBy } from 'class-validator';
+import { ValidateBy, type ValidationOptions } from 'class-validator';
 
 type Unknown = Record<string, unknown>;
 
@@ -51,14 +51,17 @@ export function isRichTextDoc(value: unknown): value is RichTextDoc {
   return isObject(value) && value.type === 'doc' && isNode(value);
 }
 
-export function IsRichTextDoc() {
-  return ValidateBy({
-    name: 'isRichTextDoc',
-    validator: {
-      validate: isRichTextDoc,
-      defaultMessage: () => 'A descrição tem um formato inválido',
+export function IsRichTextDoc(options?: ValidationOptions) {
+  return ValidateBy(
+    {
+      name: 'isRichTextDoc',
+      validator: {
+        validate: isRichTextDoc,
+        defaultMessage: () => 'A descrição tem um formato inválido',
+      },
     },
-  });
+    options,
+  );
 }
 
 function nodeText(node: RichTextNode): string {

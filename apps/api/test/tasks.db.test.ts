@@ -126,7 +126,29 @@ void test('tarefas, conclusão e isolamento por projeto', async () => {
       'task_dependencies_self_check',
     );
 
+    const { taskComments } = schema;
+    const body_json = { type: 'doc' as const };
+    const [comment] = await db
+      .insert(taskComments)
+      .values({ task_id: parent.id, created_by: owner.id, body_json })
+      .returning();
+    await db.insert(taskComments).values({
+      task_id: parent.id,
+      parent_comment_id: comment.id,
+      created_by: owner.id,
+      body_json,
+    });
+    await rejectsConstraint(
+      "INSERT INTO task_comments (task_id, parent_comment_id, created_by, body_json) VALUES ($1, $2, $3, '{}')",
+      [other.id, comment.id, owner.id],
+      'task_comments_parent_fk',
+    );
+
     await db.delete(tasks).where(eq(tasks.id, parent.id));
+    assert.equal(
+      await db.$count(taskComments, eq(taskComments.task_id, parent.id)),
+      0,
+    );
     assert.equal(await db.$count(tasks, eq(tasks.project_id, a.id)), 0);
     assert.equal(await db.$count(tasks, eq(tasks.project_id, b.id)), 1);
     const { taskAttachments } = schema;
