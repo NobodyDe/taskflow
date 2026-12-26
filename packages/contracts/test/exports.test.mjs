@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url)
 
 const STATUSES = ['planning', 'in_progress', 'at_risk', 'on_hold', 'completed']
 const PRIORITIES = ['critical', 'high', 'medium', 'low']
-const TASK_STATUSES = ['todo', 'in_progress', 'review', 'done']
+const TASK_STATUSES = ['backlog', 'todo', 'in_progress', 'review', 'done']
 
 test('ESM (Vite/web) expõe as constantes na ordem do enum do Postgres', async () => {
   const esm = await import('@taskflow/contracts')

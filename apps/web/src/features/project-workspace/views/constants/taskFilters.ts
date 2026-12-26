@@ -7,3 +7,13 @@ export const TASK_SORT_LABELS: Record<TaskSortKey, string> = {
   title: 'Título (A–Z)',
   created_at: 'Mais recentes',
 }
+
+export const TASK_GROUP_KEYS = ['status', 'priority', 'assignee', 'none'] as const
+export type TaskGroupKey = (typeof TASK_GROUP_KEYS)[number]
+
+export const TASK_GROUP_LABELS: Record<TaskGroupKey, string> = {
+  status: 'Status',
+  priority: 'Prioridade',
+  assignee: 'Responsável',
+  none: 'Nenhum',
+}

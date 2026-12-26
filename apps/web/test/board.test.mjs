@@ -30,10 +30,11 @@ test('mantém a ordem dos status e esconde colunas vazias', () => {
     task('r', 'review', 0),
     task('t', 'todo', 0),
     task('i', 'in_progress', 0),
+    task('b', 'backlog', 0),
   ]
   assert.deepEqual(
     board(tasks).map(([status]) => status),
-    ['todo', 'in_progress', 'review', 'done']
+    ['backlog', 'todo', 'in_progress', 'review', 'done']
   )
   assert.deepEqual(board(tasks.slice(0, 2)), [
     ['review', ['r']],

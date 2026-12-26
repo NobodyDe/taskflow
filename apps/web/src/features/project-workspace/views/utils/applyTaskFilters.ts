@@ -1,17 +1,19 @@
 import { PRIORITIES, TASK_STATUSES, type TaskSummary } from '@taskflow/contracts'
 import { parseApiDate } from '../../../../lib/date/parseApiDate.ts'
-import type { TaskSortKey } from '../constants/taskFilters'
+import type { TaskGroupKey, TaskSortKey } from '../constants/taskFilters'
 
 export interface TasksViewFilterState {
   search: string
   priorities: TaskSummary['priority'][]
   sort: TaskSortKey
+  groupBy: TaskGroupKey
 }
 
 export const DEFAULT_TASKS_FILTER_STATE: Readonly<TasksViewFilterState> = Object.freeze({
   search: '',
   priorities: [],
   sort: 'priority',
+  groupBy: 'status',
 })
 
 function priorityRank(priority: TaskSummary['priority']) {

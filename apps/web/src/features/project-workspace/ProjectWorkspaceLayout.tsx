@@ -10,12 +10,12 @@ import ProjectWorkspaceHeader from './components/header/ProjectWorkspaceHeader'
 import type { ProjectWorkspaceContextValue } from './hooks/useProjectWorkspaceContext'
 import TasksToolbar from './views/components/TasksToolbar'
 
-function hasTasksToolbarHandle(handle: unknown): boolean {
+function hasRouteHandleFlag(handle: unknown, flag: string): boolean {
   return (
     typeof handle === 'object' &&
     handle !== null &&
-    'showTasksToolbar' in handle &&
-    (handle as { showTasksToolbar?: unknown }).showTasksToolbar === true
+    flag in handle &&
+    (handle as Record<string, unknown>)[flag] === true
   )
 }
 
@@ -53,7 +53,12 @@ function ProjectWorkspace({ project, projects }: ProjectWorkspaceProps) {
   const matches = useMatches()
   const [initialStatus, setInitialStatus] = useState<TaskStatus | null>(null)
   const [destination, setDestination] = useState<Project | null>(null)
-  const showTasksToolbar = matches.some((match) => hasTasksToolbarHandle(match.handle))
+  const showTasksToolbar = matches.some((match) =>
+    hasRouteHandleFlag(match.handle, 'showTasksToolbar')
+  )
+  const showGroupControl = matches.some((match) =>
+    hasRouteHandleFlag(match.handle, 'showGroupControl')
+  )
 
   function openNewTask(status: TaskStatus) {
     setDestination(null)
@@ -65,7 +70,11 @@ function ProjectWorkspace({ project, projects }: ProjectWorkspaceProps) {
     <section className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
       <ProjectWorkspaceHeader project={project} />
       {showTasksToolbar && (
-        <TasksToolbar projectId={project.id} onNewTask={() => openNewTask('todo')} />
+        <TasksToolbar
+          projectId={project.id}
+          showGroupControl={showGroupControl}
+          onNewTask={() => openNewTask('todo')}
+        />
       )}
       {showTasksToolbar && initialStatus && (
         <CreateTaskModal

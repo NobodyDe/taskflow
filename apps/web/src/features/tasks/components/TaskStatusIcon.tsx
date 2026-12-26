@@ -1,6 +1,9 @@
 import type { TaskStatus } from '@taskflow/contracts'
 import { TASK_STATUS_CONFIG } from '../constants/taskStatus'
 
+// Oito traços iguais ao redor do círculo (circunferência ≈ 40,2).
+const BACKLOG_DASHES = '2.4 2.63'
+
 export default function TaskStatusIcon({ status }: { status: TaskStatus }) {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" className="shrink-0" aria-hidden>
@@ -10,6 +13,7 @@ export default function TaskStatusIcon({ status }: { status: TaskStatus }) {
         r="6.4"
         strokeWidth="1.8"
         stroke={TASK_STATUS_CONFIG[status].color}
+        strokeDasharray={status === 'backlog' ? BACKLOG_DASHES : undefined}
         fill={status === 'done' ? TASK_STATUS_CONFIG[status].color : 'none'}
       />
       {status === 'in_progress' && (

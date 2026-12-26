@@ -1,14 +1,21 @@
 import { Plus } from 'lucide-react'
 import TasksFilterMenu from './TasksFilterMenu'
+import TasksGroupCollapseButtons from './TasksGroupCollapseButtons'
+import TasksGroupMenu from './TasksGroupMenu'
 import TasksSearchInput from './TasksSearchInput'
 import TasksSortMenu from './TasksSortMenu'
 
 interface TasksToolbarProps {
   projectId: string
+  showGroupControl?: boolean
   onNewTask: () => void
 }
 
-export default function TasksToolbar({ projectId, onNewTask }: TasksToolbarProps) {
+export default function TasksToolbar({
+  projectId,
+  showGroupControl = false,
+  onNewTask,
+}: TasksToolbarProps) {
   return (
     <div
       role="toolbar"
@@ -19,6 +26,12 @@ export default function TasksToolbar({ projectId, onNewTask }: TasksToolbarProps
         <TasksSearchInput projectId={projectId} />
         <TasksFilterMenu projectId={projectId} />
         <TasksSortMenu projectId={projectId} />
+        {showGroupControl && (
+          <>
+            <TasksGroupMenu projectId={projectId} />
+            <TasksGroupCollapseButtons projectId={projectId} />
+          </>
+        )}
       </div>
 
       <button

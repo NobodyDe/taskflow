@@ -10,7 +10,7 @@ import type {
   UpdateTaskInput,
 } from '@taskflow/contracts'
 import { projectKeys } from '@/features/projects/api'
-import { request } from '@/lib/api-client'
+import { ApiError, request } from '@/lib/api-client'
 
 export const taskKeys = {
   list: (projectId: string) => ['tasks', projectId] as const,
@@ -137,6 +137,86 @@ export function useDeleteTask(projectId: string, taskId: string) {
     onSuccess: () => {
       client.removeQueries({ queryKey: taskKeys.detail(projectId, taskId) })
       return refresh(true)
+    },
+  })
+}
+
+export interface BulkTaskMutationResult {
+  succeededIds: string[]
+  failedIds: string[]
+  needsSubtasksConfirmation: boolean
+}
+
+export function useBulkUpdateTasks(projectId: string) {
+  const refresh = useRefreshTasks(projectId)
+  return useMutation({
+    mutationFn: async ({
+      taskIds,
+      changes,
+    }: {
+      taskIds: string[]
+      changes: UpdateTaskInput
+    }): Promise<BulkTaskMutationResult> => {
+      const results = await Promise.allSettled(
+        taskIds.map((taskId) => updateTask(projectId, taskId, changes))
+      )
+      const succeededIds: string[] = []
+      const failedIds: string[] = []
+      results.forEach((result, index) => {
+        if (result.status === 'fulfilled') {
+          succeededIds.push(taskIds[index])
+        } else {
+          failedIds.push(taskIds[index])
+        }
+      })
+      if (succeededIds.length > 0) {
+        await refresh(changes.status !== undefined, true)
+      }
+      return { succeededIds, failedIds, needsSubtasksConfirmation: false }
+    },
+  })
+}
+
+export function useBulkDeleteTasks(projectId: string) {
+  const client = useQueryClient()
+  const refresh = useRefreshTasks(projectId)
+  return useMutation({
+    mutationFn: async ({
+      taskIds,
+      confirmSubtasks,
+    }: {
+      taskIds: string[]
+      confirmSubtasks: boolean
+    }): Promise<BulkTaskMutationResult> => {
+      const results = await Promise.allSettled(
+        taskIds.map((taskId) => deleteTask(projectId, taskId, confirmSubtasks))
+      )
+      const succeededIds: string[] = []
+      const failedIds: string[] = []
+      let needsSubtasksConfirmation = false
+
+      results.forEach((result, index) => {
+        const taskId = taskIds[index]
+        if (result.status === 'fulfilled') {
+          succeededIds.push(taskId)
+          client.removeQueries({ queryKey: taskKeys.detail(projectId, taskId) })
+        } else {
+          failedIds.push(taskId)
+          const err = result.reason
+          if (
+            err instanceof ApiError &&
+            err.status === 409 &&
+            (err.data as { code?: string } | null)?.code === 'SUBTASKS_CONFIRMATION_REQUIRED'
+          ) {
+            needsSubtasksConfirmation = true
+          }
+        }
+      })
+
+      if (succeededIds.length > 0) {
+        await refresh(true)
+      }
+      return { succeededIds, failedIds, needsSubtasksConfirmation }
     },
   })
 }
