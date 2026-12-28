@@ -7,7 +7,10 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import { useProjects } from '@/features/projects/api'
 import CreateTaskModal from '@/features/tasks/components/create/CreateTaskModal'
 import ProjectWorkspaceHeader from './components/header/ProjectWorkspaceHeader'
-import type { ProjectWorkspaceContextValue } from './hooks/useProjectWorkspaceContext'
+import type {
+  OpenNewTaskOptions,
+  ProjectWorkspaceContextValue,
+} from './hooks/useProjectWorkspaceContext'
 import TasksToolbar from './views/components/TasksToolbar'
 
 function hasRouteHandleFlag(handle: unknown, flag: string): boolean {
@@ -51,7 +54,10 @@ interface ProjectWorkspaceProps {
 
 function ProjectWorkspace({ project, projects }: ProjectWorkspaceProps) {
   const matches = useMatches()
-  const [initialStatus, setInitialStatus] = useState<TaskStatus | null>(null)
+  const [newTaskConfig, setNewTaskConfig] = useState<{
+    status: TaskStatus
+    dueDate: string | null
+  } | null>(null)
   const [destination, setDestination] = useState<Project | null>(null)
   const showTasksToolbar = matches.some((match) =>
     hasRouteHandleFlag(match.handle, 'showTasksToolbar')
@@ -60,9 +66,9 @@ function ProjectWorkspace({ project, projects }: ProjectWorkspaceProps) {
     hasRouteHandleFlag(match.handle, 'showGroupControl')
   )
 
-  function openNewTask(status: TaskStatus) {
+  function openNewTask(status: TaskStatus, options?: OpenNewTaskOptions) {
     setDestination(null)
-    setInitialStatus(status)
+    setNewTaskConfig({ status, dueDate: options?.dueDate ?? null })
   }
   const contextValue: ProjectWorkspaceContextValue = { project, openNewTask }
 
@@ -76,14 +82,15 @@ function ProjectWorkspace({ project, projects }: ProjectWorkspaceProps) {
           onNewTask={() => openNewTask('todo')}
         />
       )}
-      {showTasksToolbar && initialStatus && (
+      {showTasksToolbar && newTaskConfig && (
         <CreateTaskModal
           project={project}
           projects={projects}
-          initialStatus={initialStatus}
-          onClose={() => setInitialStatus(null)}
+          initialStatus={newTaskConfig.status}
+          initialDueDate={newTaskConfig.dueDate}
+          onClose={() => setNewTaskConfig(null)}
           onCreated={(target) => {
-            setInitialStatus(null)
+            setNewTaskConfig(null)
             if (target.id !== project.id) setDestination(target)
           }}
         />

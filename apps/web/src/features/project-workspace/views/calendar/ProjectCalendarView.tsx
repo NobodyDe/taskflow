@@ -1,16 +1,7 @@
-import { Calendar } from 'lucide-react'
-import ProjectViewPlaceholder from '../../components/ProjectViewPlaceholder'
 import { useProjectWorkspaceContext } from '../../hooks/useProjectWorkspaceContext'
+import ProjectCalendar from './components/ProjectCalendar'
 
 export default function ProjectCalendarView() {
   const { project } = useProjectWorkspaceContext()
-
-  return (
-    <ProjectViewPlaceholder
-      icon={Calendar}
-      projectName={project.name}
-      title="Calendário do projeto"
-      description="Em breve você poderá visualizar prazos, marcos e tarefas distribuídas no calendário."
-    />
-  )
+  return <ProjectCalendar key={project.id} projectId={project.id} />
 }
