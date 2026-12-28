@@ -11,6 +11,7 @@ import TaskPriorityIcon from '@/features/tasks/components/TaskPriorityIcon'
 import TaskStatusIcon from '@/features/tasks/components/TaskStatusIcon'
 import TaskTags from '@/features/tasks/components/TaskTags'
 import { TASK_PRIORITY_CONFIG } from '@/features/tasks/constants/taskPriority'
+import { useTaskDrag } from '@/features/tasks/dnd/useTaskDnd'
 import { getTaskDueState, parseTaskDueDate } from '@/features/tasks/utils/getTaskDueState'
 import { parseApiDate } from '@/lib/date/parseApiDate'
 
@@ -37,6 +38,8 @@ export default function Card({ task, onOpen, onDelete }: CardProps) {
     created_at,
   } = task
 
+  const { ref, handleRef, isDragSource } = useTaskDrag(task)
+
   const priorityConfig = priority ? TASK_PRIORITY_CONFIG[priority] : null
   const due = due_date ? parseTaskDueDate(due_date) : null
   const dueState = getTaskDueState(due, status)
@@ -58,8 +61,12 @@ export default function Card({ task, onOpen, onDelete }: CardProps) {
   const hasMetadataRow = Boolean(priorityConfig) || tags.length > 0 || Boolean(parent_task_id)
 
   return (
-    <article className="group relative rounded-xl border border-white/[0.075] bg-task-card transition-colors hover:border-white/15 hover:bg-[#1e1e21]">
+    <article
+      ref={ref}
+      className={`group relative rounded-xl border border-white/[0.075] bg-task-card transition-colors hover:border-white/15 hover:bg-[#1e1e21] ${isDragSource ? 'shadow-2xl' : ''}`}
+    >
       <button
+        ref={handleRef}
         type="button"
         onClick={onOpen}
         aria-label={`Abrir tarefa ${title}`}

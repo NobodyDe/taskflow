@@ -5,6 +5,7 @@ import TaskPriorityIcon from '@/features/tasks/components/TaskPriorityIcon'
 import TaskStatusIcon from '@/features/tasks/components/TaskStatusIcon'
 import { NO_PRIORITY, TASK_PRIORITY_CONFIG } from '@/features/tasks/constants/taskPriority'
 import { TASK_STATUS_CONFIG } from '@/features/tasks/constants/taskStatus'
+import { useTaskDrop } from '@/features/tasks/dnd/useTaskDnd'
 import type { TaskListGroupData, TaskListGroupKind } from '../utils/groupListTasks'
 import InlineTaskCreator from './InlineTaskCreator'
 import TaskListRow from './TaskListRow'
@@ -69,9 +70,19 @@ export default function TaskListGroup({
   const { openNewTask } = useProjectWorkspaceContext()
   const { label, icon } = getGroupMeta(group.kind)
   const isGrouped = group.kind.type !== 'none'
+  const isStatusGroup = group.kind.type === 'status'
+  const { ref, isDropTarget } = useTaskDrop(
+    group.key,
+    { label, changes: { status: group.defaultStatus } },
+    { disabled: !isStatusGroup }
+  )
 
   return (
-    <section aria-label={label} className={isGrouped ? 'pt-3 first:pt-1' : ''}>
+    <section
+      ref={ref}
+      aria-label={label}
+      className={`-outline-offset-1 ${isGrouped ? 'pt-3 first:pt-1' : ''} ${isDropTarget ? 'outline outline-white/20' : ''}`}
+    >
       {isGrouped && (
         <header className="flex h-10 items-center gap-2 border-b border-border/80 px-6">
           <button
@@ -111,6 +122,7 @@ export default function TaskListGroup({
               key={task.id}
               projectId={projectId}
               task={task}
+              draggable={isStatusGroup}
               members={members}
               membersLoading={membersLoading}
               membersError={membersError}

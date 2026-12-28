@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   CalendarDays,
   Check,
+  GripVertical,
   Link2,
   MessageSquare,
   MoreHorizontal,
@@ -25,6 +26,7 @@ import TaskTagPicker from '@/features/tasks/components/TaskTagPicker'
 import TaskPicker from '@/features/tasks/components/create/TaskPicker'
 import { NO_PRIORITY, TASK_PRIORITY_CONFIG } from '@/features/tasks/constants/taskPriority'
 import { TASK_STATUS_CONFIG } from '@/features/tasks/constants/taskStatus'
+import { useTaskDrag } from '@/features/tasks/dnd/useTaskDnd'
 import { getTaskDueState, parseTaskDueDate } from '@/features/tasks/utils/getTaskDueState'
 import { formatShortDate } from '@/lib/date/formatShortDate'
 import ListCheckbox from './ListCheckbox'
@@ -39,6 +41,7 @@ import {
 interface TaskListRowProps {
   projectId: string
   task: TaskSummary
+  draggable: boolean
   members: ProjectMember[]
   membersLoading: boolean
   membersError: boolean
@@ -55,6 +58,7 @@ const cellTriggerClass =
 export default function TaskListRow({
   projectId,
   task,
+  draggable,
   members,
   membersLoading,
   membersError,
@@ -67,6 +71,7 @@ export default function TaskListRow({
   const [openMenu, setOpenMenu] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const update = useUpdateTask(task)
+  const { ref, handleRef, isDragSource } = useTaskDrag(task, { disabled: !draggable })
 
   const tagIds = useMemo(() => task.tags.map((tag) => tag.id), [task.tags])
 
@@ -114,13 +119,33 @@ export default function TaskListRow({
 
   return (
     <div
+      ref={ref}
       role="row"
       aria-selected={selected}
-      className={`${LIST_GRID_COLS} min-h-[42px] border-b border-border/60 px-6 py-1 transition-colors hover:bg-white/[0.025] ${
-        selected ? 'bg-white/[0.045]' : ''
+      className={`group/row relative ${LIST_GRID_COLS} min-h-[42px] border-b border-border/60 px-6 py-1 transition-colors hover:bg-white/[0.025] ${
+        isDragSource
+          ? 'bg-task-card shadow-2xl outline outline-white/15'
+          : selected
+            ? 'bg-white/[0.045]'
+            : ''
       }`}
     >
       <div role="gridcell" className="flex items-center">
+        {draggable && (
+          <button
+            ref={handleRef}
+            type="button"
+            aria-label={`Mover tarefa ${task.title}`}
+            title="Arrastar para outro status"
+            className={`absolute left-1 grid h-7 w-5 cursor-grab place-items-center rounded text-muted-foreground transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring ${
+              isDragSource
+                ? ''
+                : '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/row:opacity-100'
+            }`}
+          >
+            <GripVertical className="size-4" aria-hidden />
+          </button>
+        )}
         <ListCheckbox
           checked={selected}
           ariaLabel={`Selecionar tarefa ${task.title}`}
