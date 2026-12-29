@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   PROJECT_STATUSES,
+  type CreateProjectInput,
   type Project,
   type ProjectActivityItem,
   type ProjectStatus,
@@ -40,6 +41,26 @@ export function useProjects() {
     queryKey: projectKeys.all,
     queryFn: getProjects,
     staleTime: 1000 * 60 * 10,
+  })
+}
+
+export function createProject(input: CreateProjectInput) {
+  return request<ProjectWithTaskCounts>('/projects', { method: 'POST', body: input })
+}
+
+export function useCreateProject() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: createProject,
+    onSuccess: (project) => {
+      // A página do projeto o procura nesta lista: ele precisa estar aqui antes de navegar.
+      queryClient.setQueryData<ProjectWithTaskCounts[]>(
+        projectKeys.all,
+        (old) => old && [...old, project]
+      )
+      void queryClient.invalidateQueries({ queryKey: projectKeys.all })
+    },
   })
 }
 

@@ -1,6 +1,7 @@
-import { Calendar, CircleDot, Flag, User, Users } from 'lucide-react'
+import { Calendar, CircleDot, Flag, Tag, User, Users } from 'lucide-react'
 import type { ProjectMember, ProjectWithTaskCounts } from '@taskflow/contracts'
 import ProjectStatusDropdown from '@/features/project-workspace/components/header/ProjectStatusDropdown'
+import TaskTags from '@/features/tasks/components/TaskTags'
 import { parseApiDate } from '@/lib/date/parseApiDate'
 
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
@@ -25,7 +26,7 @@ export default function OverviewDetailsCard({
   members,
   membersLoading,
 }: OverviewDetailsCardProps) {
-  const lead = members.find((member) => member.id === project.owner_id) ?? members[0]
+  const lead = members.find((member) => member.id === project.lead_id)
   const visibleMembers = members.slice(0, 5)
   const extraMembers = Math.max(0, members.length - visibleMembers.length)
 
@@ -74,7 +75,7 @@ export default function OverviewDetailsCard({
                 </span>
               </span>
             ) : (
-              <span className="text-muted-foreground">—</span>
+              <span className="text-muted-foreground">Sem líder</span>
             )}
           </dd>
         </div>
@@ -130,6 +131,20 @@ export default function OverviewDetailsCard({
                   {members.length}
                 </span>
               </>
+            )}
+          </dd>
+        </div>
+
+        <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-start gap-3">
+          <dt className="flex h-6 items-center gap-2.5 text-muted-foreground">
+            <Tag className="size-4 shrink-0 text-zinc-500" aria-hidden />
+            Tags
+          </dt>
+          <dd className="flex min-h-6 min-w-0 items-center">
+            {project.tags.length > 0 ? (
+              <TaskTags tags={project.tags} />
+            ) : (
+              <span className="text-muted-foreground">Sem tags</span>
             )}
           </dd>
         </div>

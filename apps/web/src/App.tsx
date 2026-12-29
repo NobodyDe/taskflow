@@ -1,10 +1,25 @@
-import { Outlet } from 'react-router'
+import { lazy, Suspense } from 'react'
+import { Outlet, useNavigate } from 'react-router'
+import type { Project } from '@taskflow/contracts'
 import Header from '@/components/Header'
 import Sidebar from '@/components/sidebar/Sidebar'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { useCreateProjectModal } from '@/features/projects/store/useCreateProjectModal'
+
+const CreateProjectModal = lazy(
+  () => import('@/features/projects/components/create/CreateProjectModal')
+)
 
 export default function App() {
+  const navigate = useNavigate()
+  const { isOpen, close } = useCreateProjectModal()
+
+  function openProject(project: Project) {
+    close()
+    navigate(`/projects/${project.id}/overview`)
+  }
+
   return (
     <TooltipProvider>
       <SidebarProvider className="h-screen w-screen overflow-hidden">
@@ -14,6 +29,11 @@ export default function App() {
           <Outlet />
         </SidebarInset>
       </SidebarProvider>
+      {isOpen && (
+        <Suspense>
+          <CreateProjectModal onClose={close} onCreated={openProject} />
+        </Suspense>
+      )}
     </TooltipProvider>
   )
 }

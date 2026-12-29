@@ -10,6 +10,7 @@ import ProjectDueDate from '../shared/ProjectDueDate'
 import ProjectEditForm from '../shared/ProjectEditForm'
 import ProjectProgress from '../shared/ProjectProgress'
 import ProjectStatusBadge from '../shared/ProjectStatusBadge'
+import ProjectCardTags from './ProjectCardTags'
 
 export default function ProjectCard({ project }: { project: ProjectWithTaskCounts }) {
   const [isEditing, setIsEditing] = useState(false)
@@ -46,7 +47,10 @@ export default function ProjectCard({ project }: { project: ProjectWithTaskCount
         )}
       </div>
 
+      <ProjectCardTags tags={project.tags} />
+
       <ProjectProgress
+        className="mt-auto"
         tasksDone={project.tasks_done}
         tasksTotal={project.tasks_total}
         color={project.color_hex}

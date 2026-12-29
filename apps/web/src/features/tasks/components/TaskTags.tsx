@@ -1,6 +1,6 @@
-import type { Tag } from '@taskflow/contracts'
+import type { UserTag } from '@taskflow/contracts'
 
-export default function TaskTags({ tags, inline = false }: { tags: Tag[]; inline?: boolean }) {
+export default function TaskTags({ tags, inline = false }: { tags: UserTag[]; inline?: boolean }) {
   if (!tags.length) return null
   return (
     <span className={inline ? 'contents' : 'flex flex-wrap gap-1.5'}>

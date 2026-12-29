@@ -1,5 +1,6 @@
 import { Plus, Search, X } from 'lucide-react'
 import { useAuthStore } from '@/stores/useAuthStore'
+import { useCreateProjectModal } from '../../store/useCreateProjectModal'
 import type { ProjectSortKey, ProjectViewMode } from '../../constants/projectViews'
 import type { ProjectStatusFilterValue } from '../../utils/filterProjects'
 import ProjectSortSelect from './ProjectSortSelect'
@@ -28,6 +29,7 @@ export default function ProjectsHeader({
   onViewModeChange,
 }: ProjectsHeaderProps) {
   const { user } = useAuthStore()
+  const openCreateProject = useCreateProjectModal((state) => state.open)
 
   return (
     <header className="shrink-0 border-b border-border px-4 pt-6 pb-5 sm:px-8">
@@ -43,6 +45,7 @@ export default function ProjectsHeader({
 
         <button
           type="button"
+          onClick={openCreateProject}
           className="flex shrink-0 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-white"
         >
           <Plus className="size-4" />

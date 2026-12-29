@@ -6,6 +6,8 @@ import { normalizeText } from '@/lib/normalizeText'
 interface Option<T> {
   value: T
   label: string
+  /** Texto secundário, exibido depois do nome. */
+  detail?: string
   icon: ReactNode
   number?: number
   group?: string
@@ -117,7 +119,7 @@ export default function TaskPicker<T extends string | null>({
           align="start"
           sideOffset={5}
           collisionPadding={8}
-          className={`z-[60] flex max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-xl border border-[#343436] bg-[#212123] text-[15px] font-medium tracking-[-0.015em] text-[#ebebed] shadow-xl ${wide ? 'w-72' : 'w-[266px]'}`}
+          className={`z-[60] flex max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-xl border border-[#343436] bg-[#212123] text-[15px] font-medium tracking-[-0.015em] text-[#ebebed] shadow-xl ${wide ? 'w-80' : 'w-[266px]'}`}
         >
           <div className="flex h-10 shrink-0 items-center gap-1 border-b border-white/5 pr-3.5 pl-[15px] text-[#9a9b9e]">
             <input
@@ -172,7 +174,14 @@ export default function TaskPicker<T extends string | null>({
                   className={`flex h-[35px] cursor-pointer items-center gap-2.5 rounded-[9px] px-2 font-[550] ${active === index ? 'bg-[#313234]' : ''}`}
                 >
                   {item.icon}
-                  <span className="flex-1 truncate">{item.label}</span>
+                  <span className="flex-1 truncate">
+                    {item.label}
+                    {item.detail && (
+                      <span className="ml-2 text-[13px] font-normal text-[#9b9c9e]">
+                        {item.detail}
+                      </span>
+                    )}
+                  </span>
                   {isSelected(item.value) && (
                     <Check aria-hidden className="size-3.5" strokeWidth={2.8} />
                   )}
