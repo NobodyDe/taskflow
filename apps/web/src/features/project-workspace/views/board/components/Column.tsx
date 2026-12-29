@@ -11,9 +11,10 @@ interface ColumnProps {
   tasks: TaskSummary[]
   onOpen: (id: string) => void
   onDelete: (task: TaskSummary) => void
+  onStatusChange: (task: TaskSummary, status: TaskStatus) => void
 }
 
-export default function Column({ status, tasks, onOpen, onDelete }: ColumnProps) {
+export default function Column({ status, tasks, onOpen, onDelete, onStatusChange }: ColumnProps) {
   const { label } = TASK_STATUS_CONFIG[status]
   const { ref, isDropTarget } = useTaskDrop(`status:${status}`, { label, changes: { status } })
   const { openNewTask } = useProjectWorkspaceContext()
@@ -42,7 +43,12 @@ export default function Column({ status, tasks, onOpen, onDelete }: ColumnProps)
       <ol className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3 pt-1 pb-3">
         {tasks.map((task) => (
           <li key={task.id}>
-            <Card task={task} onOpen={() => onOpen(task.id)} onDelete={() => onDelete(task)} />
+            <Card
+              task={task}
+              onOpen={() => onOpen(task.id)}
+              onDelete={() => onDelete(task)}
+              onStatusChange={(nextStatus) => onStatusChange(task, nextStatus)}
+            />
           </li>
         ))}
       </ol>

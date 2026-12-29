@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Columns3, SearchX } from 'lucide-react'
+import { Columns3, SearchX, X } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import type { Task } from '@taskflow/contracts'
+import type { Task, TaskStatus, TaskSummary } from '@taskflow/contracts'
 import ApiErrorState from '@/components/ui/ApiErrorState'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
-import { useTasks } from '@/features/tasks/api'
+import { useMoveTask, useTasks } from '@/features/tasks/api'
 import TaskDragProvider from '@/features/tasks/dnd/TaskDragProvider'
+import { formatUpdateError } from '@/features/tasks/utils/formatUpdateError'
 import {
   selectProjectTaskFilters,
   useTasksViewFilterStore,
@@ -17,11 +18,19 @@ import DeleteTaskDialog from './modals/DeleteTaskDialog'
 export default function Board({ projectId }: { projectId: string }) {
   const navigate = useNavigate()
   const [deleteTarget, setDeleteTarget] = useState<Pick<Task, 'id' | 'title'> | null>(null)
+  const [statusError, setStatusError] = useState<unknown>(null)
+  const { mutateAsync: moveTask } = useMoveTask(projectId)
   const { data, isPending, isError, error, refetch } = useTasks(projectId)
   const filters = useTasksViewFilterStore(selectProjectTaskFilters(projectId))
   const clearFilters = useTasksViewFilterStore((state) => state.clearFilters)
   const setSearch = useTasksViewFilterStore((state) => state.setSearch)
   const columns = useMemo(() => groupBoardTasks(data ?? [], filters), [data, filters])
+
+  function handleStatusChange(task: TaskSummary, status: TaskStatus) {
+    if (status === task.status) return
+    setStatusError(null)
+    moveTask({ task, changes: { status } }).catch(setStatusError)
+  }
 
   if (isPending) return <LoadingSpinner />
   if (isError && !data) return <ApiErrorState error={error} onRetry={refetch} />
@@ -49,6 +58,7 @@ export default function Board({ projectId }: { projectId: string }) {
                 tasks={tasks}
                 onOpen={(id) => navigate(`/projects/${projectId}/tasks/${id}`)}
                 onDelete={(task) => setDeleteTarget(task)}
+                onStatusChange={handleStatusChange}
               />
             ))}
           </div>
@@ -78,6 +88,22 @@ export default function Board({ projectId }: { projectId: string }) {
               </p>
             </>
           )}
+        </div>
+      )}
+      {statusError !== null && (
+        <div
+          role="alert"
+          className="fixed right-4 bottom-4 z-40 flex max-w-[min(26rem,calc(100vw-2rem))] items-start gap-3 rounded-xl border border-red-500/25 bg-[#212123] py-3 pr-3 pl-4 text-sm text-red-300 shadow-xl"
+        >
+          <p className="min-w-0 wrap-anywhere">{formatUpdateError(statusError)}</p>
+          <button
+            type="button"
+            aria-label="Fechar aviso"
+            onClick={() => setStatusError(null)}
+            className="p-0.5 text-zinc-400 hover:text-white"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
         </div>
       )}
       {deleteTarget && (

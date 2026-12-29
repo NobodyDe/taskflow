@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   CalendarDays,
   CornerDownRight,
@@ -6,24 +7,34 @@ import {
   Trash2,
   UserRound,
 } from 'lucide-react'
-import type { TaskSummary } from '@taskflow/contracts'
+import { TASK_STATUSES, type TaskStatus, type TaskSummary } from '@taskflow/contracts'
 import TaskPriorityIcon from '@/features/tasks/components/TaskPriorityIcon'
 import TaskStatusIcon from '@/features/tasks/components/TaskStatusIcon'
 import TaskTags from '@/features/tasks/components/TaskTags'
+import TaskPicker from '@/features/tasks/components/create/TaskPicker'
 import { TASK_PRIORITY_CONFIG } from '@/features/tasks/constants/taskPriority'
+import { TASK_STATUS_CONFIG } from '@/features/tasks/constants/taskStatus'
 import { useTaskDrag } from '@/features/tasks/dnd/useTaskDnd'
 import { getTaskDueState, parseTaskDueDate } from '@/features/tasks/utils/getTaskDueState'
 import { parseApiDate } from '@/lib/date/parseApiDate'
 
 const shortDate = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' })
 
+const STATUS_OPTIONS = TASK_STATUSES.map((value, index) => ({
+  value,
+  label: TASK_STATUS_CONFIG[value].label,
+  number: index + 1,
+  icon: <TaskStatusIcon status={value} />,
+}))
+
 interface CardProps {
   task: TaskSummary
   onOpen: () => void
   onDelete: () => void
+  onStatusChange: (status: TaskStatus) => void
 }
 
-export default function Card({ task, onOpen, onDelete }: CardProps) {
+export default function Card({ task, onOpen, onDelete, onStatusChange }: CardProps) {
   const {
     title,
     description,
@@ -38,8 +49,10 @@ export default function Card({ task, onOpen, onDelete }: CardProps) {
     created_at,
   } = task
 
-  const { ref, handleRef, isDragSource } = useTaskDrag(task)
+  const [statusOpen, setStatusOpen] = useState(false)
+  const { ref, handleRef, isDragSource } = useTaskDrag(task, { disabled: statusOpen })
 
+  const statusLabel = TASK_STATUS_CONFIG[status].label
   const priorityConfig = priority ? TASK_PRIORITY_CONFIG[priority] : null
   const due = due_date ? parseTaskDueDate(due_date) : null
   const dueState = getTaskDueState(due, status)
@@ -63,7 +76,9 @@ export default function Card({ task, onOpen, onDelete }: CardProps) {
   return (
     <article
       ref={ref}
-      className={`group relative rounded-xl border border-white/[0.075] bg-task-card transition-colors hover:border-white/15 hover:bg-[#1e1e21] ${isDragSource ? 'shadow-2xl' : ''}`}
+      className={`group relative rounded-xl border bg-task-card transition-colors hover:border-white/15 hover:bg-[#1e1e21] ${
+        statusOpen ? 'border-white/15 bg-[#1e1e21]' : 'border-white/[0.075]'
+      } ${isDragSource ? 'shadow-2xl' : ''}`}
     >
       <button
         ref={handleRef}
@@ -73,9 +88,7 @@ export default function Card({ task, onOpen, onDelete }: CardProps) {
         className="flex w-full min-w-0 flex-col gap-3 rounded-xl p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <span className="flex w-full min-w-0 items-start gap-2 [@media(hover:none)]:pr-7">
-          <span className="mt-0.5 shrink-0">
-            <TaskStatusIcon status={status} />
-          </span>
+          <span aria-hidden className="mt-0.5 size-4 shrink-0" />
           <span className="min-w-0 flex-1 text-sm leading-snug font-medium tracking-tight wrap-anywhere">
             {title}
           </span>
@@ -149,6 +162,23 @@ export default function Card({ task, onOpen, onDelete }: CardProps) {
           )}
         </span>
       </button>
+      <TaskPicker
+        open={statusOpen}
+        onOpenChange={setStatusOpen}
+        name="Status"
+        placeholder="Alterar status…"
+        value={status}
+        options={STATUS_OPTIONS}
+        disabled={isDragSource}
+        triggerTitle={`Alterar status (${statusLabel})`}
+        triggerAriaLabel={`Alterar status da tarefa ${title} — ${statusLabel}`}
+        triggerClassName="absolute top-3 left-2.5 grid size-7 cursor-pointer place-items-center rounded-full transition hover:bg-white/10 hover:ring-1 hover:ring-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=open]:bg-white/10 data-[state=open]:ring-1 data-[state=open]:ring-white/20"
+        onSelect={(nextStatus) => {
+          if (nextStatus !== status) onStatusChange(nextStatus)
+        }}
+      >
+        <TaskStatusIcon status={status} />
+      </TaskPicker>
       <button
         type="button"
         aria-label={`Excluir tarefa ${title}`}

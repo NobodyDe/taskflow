@@ -23,6 +23,8 @@ interface TaskPickerProps<T> {
   onOpenChange: (open: boolean) => void
   children: ReactNode
   triggerClassName?: string
+  triggerTitle?: string
+  triggerAriaLabel?: string
   disabled?: boolean
   feedback?: ReactNode
   footer?: (query: string, close: () => void) => ReactNode
@@ -40,6 +42,8 @@ export default function TaskPicker<T extends string | null>({
   onOpenChange,
   children,
   triggerClassName = 'inline-flex h-[27px] max-w-full items-center gap-1 rounded-full bg-[#2a2b2d] px-2 hover:bg-[#353638] data-[state=open]:bg-[#353638]',
+  triggerTitle,
+  triggerAriaLabel,
   disabled = false,
   feedback,
   footer,
@@ -95,10 +99,12 @@ export default function TaskPicker<T extends string | null>({
       <Popover.Trigger
         type="button"
         disabled={disabled}
+        title={triggerTitle}
         aria-label={
-          multiple
+          triggerAriaLabel ??
+          (multiple
             ? name
-            : `${name} — ${options.find((item) => item.value === value)?.label ?? name}`
+            : `${name} — ${options.find((item) => item.value === value)?.label ?? name}`)
         }
         aria-keyshortcuts={shortcut}
         className={triggerClassName}
