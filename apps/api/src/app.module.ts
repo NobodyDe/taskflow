@@ -7,6 +7,7 @@ import { ProjectsModule } from './modules/projects/projects.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { TasksModule } from './modules/tasks/tasks.module';
 import { TagsModule } from './modules/tags/tags.module';
+import { UserTagsModule } from './modules/user-tags/user-tags.module';
 import { CommentsModule } from './modules/comments/comments.module';
 
 @Module({
@@ -21,6 +22,7 @@ import { CommentsModule } from './modules/comments/comments.module';
     AuthModule,
     TasksModule,
     TagsModule,
+    UserTagsModule,
     CommentsModule,
   ],
 })

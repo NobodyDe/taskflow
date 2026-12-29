@@ -15,7 +15,11 @@ export class UsersService {
   }
 
   findAll() {
-    return `This action returns all users`;
+    return this.usersRepository.findAll();
+  }
+
+  async allExist(ids: string[]): Promise<boolean> {
+    return (await this.usersRepository.countExisting(ids)) === ids.length;
   }
 
   async findById(userId: string): Promise<PublicUserRecord> {

@@ -3,24 +3,46 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { RichTextDoc } from '@taskflow/contracts';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { ProjectsRepository } from './projects.repository';
+import { richTextToText } from '@/modules/tasks/rich-text';
+import { UserTagsService } from '@/modules/user-tags/user-tags.service';
+import { UsersService } from '@/modules/users/users.service';
 import { CacheService } from '@/redis/cache.service';
 
 // Projetos mudam pouco; o TTL é só rede de segurança — a invalidação é quem garante dado fresco.
 const USER_PROJECTS_TTL_SECONDS = 10 * 60;
-const userProjectsKey = (userId: string) => `projects:user:${userId}`;
+// A versão muda junto com o formato da lista, para nunca ler um formato antigo do cache.
+const userProjectsKey = (userId: string) => `projects:v2:user:${userId}`;
 
 @Injectable()
 export class ProjectsService {
   constructor(
     private readonly projectsRepository: ProjectsRepository,
     private readonly cache: CacheService,
+    private readonly users: UsersService,
+    private readonly userTags: UserTagsService,
   ) {}
 
-  create(_createProjectDto: CreateProjectDto) {
-    return 'This action adds a new project';
+  async create(ownerId: string, dto: CreateProjectDto) {
+    const memberIds = this.initialMemberIds(ownerId, dto);
+    const tagIds = dto.tag_ids ?? [];
+    await this.ensureUsersExist(memberIds);
+    await this.ensureOwnsTags(ownerId, tagIds);
+
+    const project = await this.projectsRepository.create({
+      ...dto,
+      description: dto.description ?? '',
+      owner_id: ownerId,
+      member_ids: memberIds,
+      tag_ids: tagIds,
+      body_json: this.bodyWithText(dto.body_json),
+    });
+
+    await this.cache.invalidate(...memberIds.map(userProjectsKey));
+    return project;
   }
 
   findAllByUser(userId: string) {
@@ -80,5 +102,28 @@ export class ProjectsService {
 
   remove(id: number) {
     return `This action removes a #${id} project`;
+  }
+
+  /** Quem não é membro não vê o projeto, então dono e líder sempre entram. */
+  private initialMemberIds(ownerId: string, dto: CreateProjectDto): string[] {
+    const ids = [ownerId, dto.lead_id, ...(dto.member_ids ?? [])];
+    return [...new Set(ids.filter((id): id is string => !!id))];
+  }
+
+  private async ensureUsersExist(ids: string[]) {
+    if (!(await this.users.allExist(ids))) {
+      throw new BadRequestException('Líder ou membro não encontrado.');
+    }
+  }
+
+  private async ensureOwnsTags(ownerId: string, ids: string[]) {
+    if (!(await this.userTags.ownsAll(ownerId, ids))) {
+      throw new BadRequestException('Tag não encontrada na sua lista.');
+    }
+  }
+
+  /** Um corpo sem texto não vira comentário, como na rota de comentários. */
+  private bodyWithText(body?: RichTextDoc | null): RichTextDoc | null {
+    return body && richTextToText(body) ? body : null;
   }
 }

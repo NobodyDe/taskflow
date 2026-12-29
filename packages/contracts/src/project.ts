@@ -1,3 +1,5 @@
+import type { RichTextDoc } from './richText'
+import type { UserTag } from './tag'
 import type { User } from './user'
 
 export type ProjectMember = Pick<
@@ -6,7 +8,13 @@ export type ProjectMember = Pick<
 >
 
 // A ordem é a mesma do enum `project_status` no Postgres: não reordenar.
-export const PROJECT_STATUSES = ['planning', 'in_progress', 'at_risk', 'on_hold', 'completed'] as const
+export const PROJECT_STATUSES = [
+  'backlog',
+  'planned',
+  'in_progress',
+  'completed',
+  'canceled',
+] as const
 
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number]
 
@@ -18,6 +26,7 @@ export interface Project {
   status: ProjectStatus
   due_at: string
   owner_id: string
+  lead_id: string | null
   created_at: string
   updated_at: string
 }
@@ -25,6 +34,21 @@ export interface Project {
 export interface ProjectWithTaskCounts extends Project {
   tasks_total: number
   tasks_done: number
+  tags: UserTag[]
+}
+
+export interface CreateProjectInput {
+  name: string
+  color_hex: string
+  description?: string
+  status?: ProjectStatus
+  due_at?: string
+  lead_id?: string | null
+  /** Dono e líder entram como membros mesmo fora desta lista. */
+  member_ids?: string[]
+  tag_ids?: string[]
+  /** Vira o primeiro comentário do projeto. */
+  body_json?: RichTextDoc | null
 }
 
 export interface UpdateProjectInput {

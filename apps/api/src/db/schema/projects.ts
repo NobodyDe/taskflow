@@ -25,7 +25,7 @@ export const projects = pgTable(
     name: varchar({ length: 120 }).notNull(),
     description: varchar({ length: 2000 }).notNull(),
     color_hex: char({ length: 7 }).notNull(),
-    status: projectStatusEnum().notNull().default('planning'),
+    status: projectStatusEnum().notNull().default('backlog'),
     // Prazo padrão: 30 dias após a criação, calculado pelo próprio Postgres.
     due_at: timestamp('due_at', { mode: 'string', withTimezone: true })
       .notNull()
@@ -34,6 +34,10 @@ export const projects = pgTable(
     owner_id: uuid('owner_id')
       .references(() => user.id, { onDelete: 'cascade' })
       .notNull(),
+    // Responsável pelo projeto. Não dá permissão extra: quem manda é o dono.
+    lead_id: uuid('lead_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
     created_at: timestamp('created_at', { mode: 'string', withTimezone: true })
       .notNull()
       .defaultNow(),

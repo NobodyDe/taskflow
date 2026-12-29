@@ -13,6 +13,8 @@ interface TaskDueDatePickerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   shortcut?: string
+  /** Falso quando o prazo é obrigatório e só pode ser trocado. */
+  clearable?: boolean
   disabled?: boolean
   triggerClassName?: string
   triggerAriaLabel?: string
@@ -29,6 +31,7 @@ export default function TaskDueDatePicker({
   open,
   onOpenChange,
   shortcut,
+  clearable = true,
   disabled = false,
   triggerClassName = 'inline-flex h-[27px] max-w-full items-center gap-1 rounded-full bg-[#2a2b2d] px-2 hover:bg-[#353638] data-[state=open]:bg-[#353638] disabled:opacity-50',
   triggerAriaLabel,
@@ -110,7 +113,7 @@ export default function TaskDueDatePicker({
                 {label}
               </button>
             ))}
-            {value && (
+            {clearable && value && (
               <button
                 type="button"
                 onClick={() => {

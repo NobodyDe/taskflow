@@ -49,6 +49,31 @@ pnpm dev                                    # contracts (watch) + api :3000 + we
 - `PROJECT_STATUSES`, `TASK_STATUSES` e `PRIORITIES` alimentam os enums do Postgres: mudar a lista exige
   `pnpm --filter api db:generate` e uma migration.
 
+## Projetos
+
+Os status são `backlog` (padrão), `planned`, `in_progress`, `completed` e `canceled`. A migration
+`0007_create_project` converte os antigos: `planning` vira `planned`, `at_risk` vira `in_progress` e
+`on_hold` vira `backlog`. Ela também define o dono como líder dos projetos que já existiam.
+
+| Método | Rota | Resultado |
+|---|---|---|
+| GET | `/projects` | Projetos do usuário, do mais antigo ao mais recente, com contagem de tarefas e tags |
+| POST | `/projects` | Cria o projeto e retorna, com HTTP 201, o mesmo formato de um item da lista |
+| GET | `/users` | Contas disponíveis para líder e membros, só com nome, iniciais, cor e cargo |
+| GET | `/users/me/tags` | Catálogo de tags de projeto do usuário |
+| POST | `/users/me/tags` | Cria uma tag com `name` (até 80 caracteres) e `color_hex` (#RRGGBB) |
+
+Todas exigem um token de acesso. O POST de projetos exige `name` (até 120 caracteres) e `color_hex`, e
+aceita `description`, `status`, `due_at`, `lead_id`, `member_ids`, `tag_ids` e `body_json`. Sem `due_at`, o
+prazo é de 30 dias. O token identifica o dono. Dono e líder sempre entram como membros, e o líder não ganha
+permissão extra.
+
+O `body_json` segue o formato do corpo da tarefa e vira o primeiro comentário do projeto. Um corpo sem texto
+é ignorado. Projeto, membros, tags e comentário são gravados em uma única transação.
+
+As tags de projeto pertencem ao usuário e são reutilizadas entre os projetos dele. As tags de tarefa continuam
+pertencendo ao projeto. Um nome repetido na lista do usuário retorna HTTP 409.
+
 ## Tarefas
 
 A migration `0002_tasks` converte os cards em tarefas, preserva os IDs e substitui as

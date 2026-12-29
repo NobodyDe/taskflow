@@ -7,12 +7,15 @@ import {
   SidebarRail,
   SidebarSeparator,
 } from '@/components/ui/sidebar'
+import { useCreateProjectModal } from '@/features/projects/store/useCreateProjectModal'
 import NavButtons from './components/NavButtons'
 import WorkspaceNav from './components/WorkspaceNav'
 import ProjectsDropdown from './components/ProjectsDropdown'
 import ProfileButton from './components/ProfileButton'
 
 export default function Sidebar() {
+  const openCreateProject = useCreateProjectModal((state) => state.open)
+
   return (
     <ShadcnSidebar collapsible="icon" className="border-r border-sidebar-border bg-sidebar">
       <SidebarHeader className="border-b border-sidebar-border px-3 py-4">
@@ -32,7 +35,7 @@ export default function Sidebar() {
         <SidebarSeparator className="mx-3 bg-sidebar-border" />
         <WorkspaceNav />
         <SidebarSeparator className="mx-3 bg-sidebar-border" />
-        <ProjectsDropdown />
+        <ProjectsDropdown onCreateProjectClick={openCreateProject} />
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border p-2">

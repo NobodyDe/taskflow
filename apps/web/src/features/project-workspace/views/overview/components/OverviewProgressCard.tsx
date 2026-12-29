@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Clock } from 'lucide-react'
 import { TASK_STATUSES, type ProjectWithTaskCounts, type TaskSummary } from '@taskflow/contracts'
+import { isProjectClosed } from '@/features/projects/utils/isProjectClosed'
 import TaskStatusIcon from '@/features/tasks/components/TaskStatusIcon'
 import { TASK_STATUS_CONFIG } from '@/features/tasks/constants/taskStatus'
 import { parseApiDate } from '@/lib/date/parseApiDate'
@@ -33,7 +34,7 @@ export default function OverviewProgressCard({
   let dueSummary: string | null = null
   let isProjectOverdue = false
   if (formattedDue && daysUntilDue !== null) {
-    if (project.status === 'completed') {
+    if (isProjectClosed(project.status)) {
       dueSummary = `Prazo em ${formattedDue}`
     } else if (daysUntilDue < 0) {
       const overdueDays = Math.abs(daysUntilDue)
