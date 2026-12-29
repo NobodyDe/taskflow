@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
 
-const STATUSES = ['planning', 'in_progress', 'at_risk', 'on_hold', 'completed']
+const STATUSES = ['backlog', 'planned', 'in_progress', 'completed', 'canceled']
 const PRIORITIES = ['critical', 'high', 'medium', 'low']
 const TASK_STATUSES = ['backlog', 'todo', 'in_progress', 'review', 'done']
 

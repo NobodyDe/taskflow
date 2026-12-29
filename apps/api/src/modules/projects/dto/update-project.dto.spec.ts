@@ -11,9 +11,10 @@ async function statusErrors(status: unknown) {
 describe('UpdateProjectDto', () => {
   it('rejeita status fora da lista', async () => {
     expect(await statusErrors('done')).toHaveLength(1);
+    expect(await statusErrors('at_risk')).toHaveLength(1);
   });
 
-  it.each(['planning', 'in_progress', 'at_risk', 'on_hold', 'completed'])(
+  it.each(['backlog', 'planned', 'in_progress', 'completed', 'canceled'])(
     'aceita o status %s',
     async (status) => {
       expect(await statusErrors(status)).toHaveLength(0);

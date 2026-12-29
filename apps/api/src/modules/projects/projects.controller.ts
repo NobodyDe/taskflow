@@ -22,8 +22,12 @@ export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService) {}
 
   @Post()
-  create(@Body() createProjectDto: CreateProjectDto) {
-    return this.projectsService.create(createProjectDto);
+  @UseGuards(JwtAuthGuard)
+  create(
+    @CurrentUser() user: CurrentUserDto,
+    @Body() createProjectDto: CreateProjectDto,
+  ) {
+    return this.projectsService.create(user.userId, createProjectDto);
   }
 
   @Get()

@@ -5,7 +5,8 @@
 - `getOrSet(key, ttl, loader)`: lê do Redis; se não houver, executa o `loader`, grava e devolve.
 - `invalidate(...keys)`: apaga as chaves; a próxima leitura recarrega do banco.
 
-Chave: `projects:user:{userId}` — TTL de 10 min.
+Chave: `projects:v2:user:{userId}` — TTL de 10 min. Ao mudar o formato dos itens da lista, aumente a
+versão: sem isso, a tela leria o formato antigo por até 10 min após o deploy.
 Se o Redis cair, tudo continua funcionando direto no banco (só fica mais lento).
 
 ## Regra: apagar, não atualizar
@@ -15,13 +16,14 @@ simultâneas editando a lista podem deixá-la errada; apagar é sempre seguro.
 
 ## Pontos de atenção
 
-- **Invalidação pendente:** `create` e `remove` ainda são stubs, e não há endpoint para
+- **Criação:** `create` apaga a lista do dono, do líder e de cada membro após o commit.
+- **Invalidação pendente:** `remove` ainda é um stub, e não há endpoint para
   adicionar/remover membros. Quando existirem:
   - adicionar/remover membro → `cache.invalidate(userProjectsKey(userId))`
   - remover projeto → `invalidateMembersCache(projectId)`, buscando os membros **antes**
     do delete (o cascade apaga os vínculos).
 - **O dono precisa estar em `projects_members`:** a listagem e a invalidação dependem disso.
-  Se o `create` não inserir o dono como membro, ele não vê o projeto nem tem o cache limpo.
+  Por isso o `create` sempre grava o dono e o líder como membros.
 - **Corrida rara:** uma leitura antiga pode regravar o cache logo depois da invalidação.
   O TTL de 10 min limita o tempo de dado velho — o TTL é rede de segurança, não o mecanismo principal.
 - **Cache stampede:** se `findAllByUser` ficar lento, considerar proteção contra muitas

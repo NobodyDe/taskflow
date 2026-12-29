@@ -1,14 +1,30 @@
 import { Injectable } from '@nestjs/common';
-import type { ProjectActivityItem } from '@taskflow/contracts';
-import { and, asc, desc, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
-import { DrizzleService } from '@/db/drizzle.provider';
+import type {
+  ProjectActivityItem,
+  ProjectWithTaskCounts,
+  RichTextDoc,
+  UserTag,
+} from '@taskflow/contracts';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  getTableColumns,
+  inArray,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
+import { type AppDatabase, DrizzleService } from '@/db/drizzle.provider';
 import {
   projectComments,
   projects,
   projects_members,
+  projectTags,
   taskComments,
   tasks,
   user,
+  userTags,
 } from '@/db/schema';
 import { memberColumns, toProjectMember } from './project-member';
 
@@ -19,29 +35,89 @@ export type ProjectChanges = Partial<
     'name' | 'description' | 'color_hex' | 'status' | 'due_at'
   >
 >;
-export type ProjectWithTaskCounts = ProjectRecord & {
-  tasks_total: number;
-  tasks_done: number;
+export type NewProject = typeof projects.$inferInsert & {
+  member_ids: string[];
+  tag_ids: string[];
+  body_json: RichTextDoc | null;
 };
+
+// Subconsulta, e não JOIN, para as tags não multiplicarem a contagem de tarefas.
+const projectTagsJson = sql<UserTag[]>`(
+  select coalesce(
+    json_agg(
+      json_build_object('id', t.id, 'name', t.name, 'color_hex', t.color_hex)
+      order by t.name
+    ),
+    '[]'
+  )
+  from ${projectTags} pt
+  join ${userTags} t on t.id = pt.tag_id
+  where pt.project_id = ${projects.id}
+)`;
 
 /** Acesso puro às tabelas `projects` e `projects_members`. */
 @Injectable()
 export class ProjectsRepository {
   constructor(private readonly drizzle: DrizzleService) {}
 
+  findAllByUser(userId: string): Promise<ProjectWithTaskCounts[]> {
+    return this.findListItems(
+      this.drizzle.db,
+      eq(projects_members.users_id, userId),
+    );
+  }
+
+  /** Tudo ou nada: uma falha em qualquer parte desfaz o projeto inteiro. */
+  create({
+    member_ids,
+    tag_ids,
+    body_json,
+    ...data
+  }: NewProject): Promise<ProjectWithTaskCounts> {
+    return this.drizzle.db.transaction(async (tx) => {
+      const [{ id }] = await tx
+        .insert(projects)
+        .values(data)
+        .returning({ id: projects.id });
+      await tx
+        .insert(projects_members)
+        .values(member_ids.map((users_id) => ({ projects_id: id, users_id })));
+      if (tag_ids.length > 0) {
+        await tx
+          .insert(projectTags)
+          .values(tag_ids.map((tag_id) => ({ project_id: id, tag_id })));
+      }
+      if (body_json) {
+        await tx
+          .insert(projectComments)
+          .values({ project_id: id, body_json, created_by: data.owner_id });
+      }
+      const [created] = await this.findListItems(
+        tx,
+        and(eq(projects.id, id), eq(projects_members.users_id, data.owner_id)),
+      );
+      return created;
+    });
+  }
+
   /** O LEFT JOIN mantém projetos vazios e conta cada subtarefa uma única vez. */
-  async findAllByUser(userId: string): Promise<ProjectWithTaskCounts[]> {
-    return this.drizzle.db
+  private async findListItems(
+    db: AppDatabase,
+    where: SQL | undefined,
+  ): Promise<ProjectWithTaskCounts[]> {
+    return db
       .select({
         ...getTableColumns(projects),
+        tags: projectTagsJson,
         tasks_total: sql<number>`count(${tasks.id})::int`,
         tasks_done: sql<number>`count(${tasks.id}) filter (where ${tasks.status} = 'done')::int`,
       })
       .from(projects_members)
       .innerJoin(projects, eq(projects.id, projects_members.projects_id))
       .leftJoin(tasks, eq(tasks.project_id, projects.id))
-      .where(eq(projects_members.users_id, userId))
-      .groupBy(projects.id);
+      .where(where)
+      .groupBy(projects.id)
+      .orderBy(asc(projects.created_at), asc(projects.id));
   }
 
   async update(
