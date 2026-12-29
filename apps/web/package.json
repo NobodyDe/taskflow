@@ -32,6 +32,8 @@
     "vite": "^8.0.10"
   },
   "dependencies": {
+    "@dnd-kit/dom": "0.5.4",
+    "@dnd-kit/react": "0.5.4",
     "@floating-ui/dom": "^1.8.1",
     "@fontsource-variable/geist": "^5.3.0",
     "@hookform/resolvers": "^5.4.0",
@@ -51,6 +53,7 @@
     "@tiptap/suggestion": "^3.35.3",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "date-fns": "^4.4.0",
     "js-cookie": "^3.0.8",
     "jwt-decode": "^4.0.0",
     "lucide": "^1.14.0",

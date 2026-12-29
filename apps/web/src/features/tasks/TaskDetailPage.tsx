@@ -7,20 +7,10 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import { useProjects } from '@/features/projects/api'
 import DeleteTaskDialog from '@/features/project-workspace/views/board/components/modals/DeleteTaskDialog'
 import { useProjectMembers, useTask, useUpdateTask } from '@/features/tasks/api'
+import { formatUpdateError } from '@/features/tasks/utils/formatUpdateError'
 import { ApiError } from '@/lib/api-client'
 import TaskDetailContent from './components/detail/TaskDetailContent'
 import TaskDetailSidebar from './components/detail/TaskDetailSidebar'
-
-function formatUpdateError(error: unknown) {
-  if (error instanceof ApiError) {
-    const body = error.data as { message?: string; blockers?: { title: string }[] } | null
-    if (body?.blockers?.length) {
-      return `Conclua primeiro as tarefas bloqueadoras — ${body.blockers.map((b) => b.title).join(', ')}.`
-    }
-    if (typeof body?.message === 'string') return body.message
-  }
-  return 'Não foi possível salvar as alterações. Tente novamente.'
-}
 
 interface TaskDetailWorkspaceProps {
   task: TaskDetails

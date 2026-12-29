@@ -4,7 +4,11 @@ export interface NewTaskDraft extends Required<CreateTaskInput> {
   projectId: string
 }
 
-export function newTaskDraft(projectId: string, status: TaskStatus): NewTaskDraft {
+export function newTaskDraft(
+  projectId: string,
+  status: TaskStatus,
+  dueDate: string | null = null
+): NewTaskDraft {
   return {
     projectId,
     status,
@@ -12,7 +16,7 @@ export function newTaskDraft(projectId: string, status: TaskStatus): NewTaskDraf
     description_json: null,
     priority: null,
     assigned_to: null,
-    due_date: null,
+    due_date: dueDate,
     tag_ids: [],
   }
 }

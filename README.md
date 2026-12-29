@@ -140,6 +140,22 @@ apenas a própria tela, até recarregar a página.
 O campo `position` só desempata tarefas iguais no critério escolhido, seguido do ID. A API
 continua a preenchê-lo para uma futura reordenação por arraste.
 
+Arraste um card para outra coluna para mudar o status. Só dá para soltar em colunas visíveis; para
+usar um status sem tarefas, altere-o na página da tarefa. Dentro da coluna, a ordem continua a do
+menu **Ordenar**. O card muda na hora e volta, com um aviso, se a API recusar. No toque, segure o
+card antes de mover. No teclado, use **Espaço** para pegar e soltar, as setas para mover e **Esc**
+para cancelar.
+
+Para levar o arrasto a outra tela, envolva-a em `TaskDragProvider`, use `useTaskDrag` no item e
+`useTaskDrop` no destino. O destino informa o que muda na tarefa, como `{ status }` ou
+`{ priority }`. Sensores e textos ficam em `apps/web/src/lib/dnd/dragConfig.ts`.
+
+### Lista
+
+Agrupada por status, a lista mostra os cinco grupos, mesmo vazios. Passe o mouse sobre a linha e
+arraste pelo ícone de pontos para outro grupo, aberto ou recolhido, para mudar o status. No toque, o
+ícone fica sempre visível. Nos outros agrupamentos, não há arrasto.
+
 ### Nova tarefa
 
 Use **Nova tarefa** na barra das visualizações para começar em **To Do**, ou

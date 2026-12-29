@@ -12,6 +12,7 @@
   --foreground: #fafafa;
   --card: #0f0f0f;
   --card-foreground: #fafafa;
+  --board-column: #050505;
   --task-card: #0f0f10;
   --popover: #141416;
   --popover-foreground: #fafafa;
@@ -53,6 +54,7 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-board-column: var(--board-column);
   --color-task-card: var(--task-card);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);

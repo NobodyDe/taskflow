@@ -5,6 +5,7 @@ import type { Task } from '@taskflow/contracts'
 import ApiErrorState from '@/components/ui/ApiErrorState'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import { useTasks } from '@/features/tasks/api'
+import TaskDragProvider from '@/features/tasks/dnd/TaskDragProvider'
 import {
   selectProjectTaskFilters,
   useTasksViewFilterStore,
@@ -39,17 +40,19 @@ export default function Board({ projectId }: { projectId: string }) {
         </div>
       )}
       {columns.length ? (
-        <div className="flex min-h-0 flex-1 items-start gap-5 overflow-auto p-6">
-          {columns.map(({ status, tasks }) => (
-            <Column
-              key={status}
-              status={status}
-              tasks={tasks}
-              onOpen={(id) => navigate(`/projects/${projectId}/tasks/${id}`)}
-              onDelete={(task) => setDeleteTarget(task)}
-            />
-          ))}
-        </div>
+        <TaskDragProvider projectId={projectId}>
+          <div className="flex min-h-0 flex-1 items-stretch gap-5 overflow-x-auto overflow-y-hidden p-6">
+            {columns.map(({ status, tasks }) => (
+              <Column
+                key={status}
+                status={status}
+                tasks={tasks}
+                onOpen={(id) => navigate(`/projects/${projectId}/tasks/${id}`)}
+                onDelete={(task) => setDeleteTarget(task)}
+              />
+            ))}
+          </div>
+        </TaskDragProvider>
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
           {data?.length ? (

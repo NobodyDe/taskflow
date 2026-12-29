@@ -5,6 +5,7 @@ import type { Task } from '@taskflow/contracts'
 import ApiErrorState from '@/components/ui/ApiErrorState'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import { useProjectMembers, useTasks } from '@/features/tasks/api'
+import TaskDragProvider from '@/features/tasks/dnd/TaskDragProvider'
 import DeleteTaskDialog from '../../board/components/modals/DeleteTaskDialog'
 import {
   selectProjectCollapsedGroups,
@@ -58,7 +59,8 @@ export default function TaskList({ projectId }: { projectId: string }) {
   useEffect(() => {
     if (activeSelectedIds.length === 0 || bulkDeleteOpen || deleteTarget) return
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key !== 'Escape') return
+      // O Esc que cancela um arrasto já foi tratado e não deve limpar a seleção.
+      if (event.key !== 'Escape' || event.defaultPrevented) return
       const target = event.target as HTMLElement | null
       if (
         target &&
@@ -137,33 +139,35 @@ export default function TaskList({ projectId }: { projectId: string }) {
           </button>
         </div>
       ) : (
-        <div className="min-h-0 flex-1 overflow-auto pb-20">
-          <div role="grid" aria-label="Lista de tarefas" className="min-w-[67.25rem]">
-            <TaskListHeader
-              allSelected={allSelected}
-              partiallySelected={partiallySelected}
-              hasVisibleTasks={visibleTasks.length > 0}
-              onToggleAll={toggleSelectAll}
-            />
-            {groups.map((group) => (
-              <TaskListGroup
-                key={group.key}
-                projectId={projectId}
-                group={group}
-                collapsed={collapsedGroupSet.has(group.key)}
-                onToggleCollapse={() => toggleGroup(group.key)}
-                members={members}
-                membersLoading={membersQuery.isPending}
-                membersError={membersQuery.isError}
-                onRetryMembers={() => void membersQuery.refetch()}
-                selectedIds={activeSelectedSet}
-                onToggleSelect={toggleSelect}
-                onOpenTask={(id) => navigate(`/projects/${projectId}/tasks/${id}`)}
-                onDeleteTask={(task) => setDeleteTarget(task)}
+        <TaskDragProvider projectId={projectId}>
+          <div className="min-h-0 flex-1 overflow-auto pb-20">
+            <div role="grid" aria-label="Lista de tarefas" className="min-w-[67.25rem]">
+              <TaskListHeader
+                allSelected={allSelected}
+                partiallySelected={partiallySelected}
+                hasVisibleTasks={visibleTasks.length > 0}
+                onToggleAll={toggleSelectAll}
               />
-            ))}
+              {groups.map((group) => (
+                <TaskListGroup
+                  key={group.key}
+                  projectId={projectId}
+                  group={group}
+                  collapsed={collapsedGroupSet.has(group.key)}
+                  onToggleCollapse={() => toggleGroup(group.key)}
+                  members={members}
+                  membersLoading={membersQuery.isPending}
+                  membersError={membersQuery.isError}
+                  onRetryMembers={() => void membersQuery.refetch()}
+                  selectedIds={activeSelectedSet}
+                  onToggleSelect={toggleSelect}
+                  onOpenTask={(id) => navigate(`/projects/${projectId}/tasks/${id}`)}
+                  onDeleteTask={(task) => setDeleteTarget(task)}
+                />
+              ))}
+            </div>
           </div>
-        </div>
+        </TaskDragProvider>
       )}
 
       <TaskListBulkBar

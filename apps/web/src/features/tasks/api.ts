@@ -11,6 +11,7 @@ import type {
 } from '@taskflow/contracts'
 import { projectKeys } from '@/features/projects/api'
 import { ApiError, request } from '@/lib/api-client'
+import type { TaskMoveChanges } from './dnd/changedFields'
 
 export const taskKeys = {
   list: (projectId: string) => ['tasks', projectId] as const,
@@ -103,6 +104,41 @@ export function useUpdateTask(task: Task) {
   return useMutation({
     mutationFn: (changes: UpdateTaskInput) => updateTask(task.project_id, task.id, changes),
     onSuccess: (updated) => refresh((task.status === 'done') !== (updated.status === 'done'), true),
+  })
+}
+
+const moveTaskKey = (projectId: string) => ['move-task', projectId] as const
+
+interface MoveTaskInput {
+  task: TaskSummary
+  changes: TaskMoveChanges
+}
+
+export function useMoveTask(projectId: string) {
+  const client = useQueryClient()
+  const refresh = useRefreshTasks(projectId)
+  const queryKey = taskKeys.list(projectId)
+  const mutationKey = moveTaskKey(projectId)
+
+  function patchTask(taskId: string, fields: TaskMoveChanges) {
+    client.setQueryData<TaskSummary[]>(queryKey, (tasks) =>
+      tasks?.map((task) => (task.id === taskId ? { ...task, ...fields } : task))
+    )
+  }
+
+  return useMutation({
+    mutationKey,
+    mutationFn: ({ task, changes }: MoveTaskInput) => updateTask(projectId, task.id, changes),
+    onMutate: async ({ task, changes }) => {
+      await client.cancelQueries({ queryKey })
+      patchTask(task.id, changes)
+    },
+    onError: (_error, { task }) => {
+      const { status, priority, due_date } = task
+      patchTask(task.id, { status, priority, due_date })
+    },
+    // Só o último movimento recarrega: antes disso, a lista da API ainda não tem os demais.
+    onSettled: () => (client.isMutating({ mutationKey }) === 1 ? refresh(true) : undefined),
   })
 }
 

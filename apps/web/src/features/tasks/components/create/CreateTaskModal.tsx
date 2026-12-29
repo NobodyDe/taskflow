@@ -14,6 +14,7 @@ interface CreateTaskModalProps {
   project: Project
   projects: Project[]
   initialStatus: TaskStatus
+  initialDueDate?: string | null
   onClose: () => void
   onCreated: (target: Project) => void
 }
@@ -36,10 +37,11 @@ export default function CreateTaskModal({
   project,
   projects,
   initialStatus,
+  initialDueDate = null,
   onClose,
   onCreated,
 }: CreateTaskModalProps) {
-  const [draft, setDraft] = useState(() => newTaskDraft(project.id, initialStatus))
+  const [draft, setDraft] = useState(() => newTaskDraft(project.id, initialStatus, initialDueDate))
   const [expanded, setExpanded] = useState(false)
   const [createMore, setCreateMore] = useState(false)
   const [editorKey, setEditorKey] = useState(0)
