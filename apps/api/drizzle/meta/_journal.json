@@ -43,6 +43,13 @@
       "when": 1798310451689,
       "tag": "0005_backlog_status",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798569301120,
+      "tag": "0006_project_overview_comments",
+      "breakpoints": true
     }
   ]
 }

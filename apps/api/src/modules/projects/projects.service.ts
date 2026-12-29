@@ -35,6 +35,14 @@ export class ProjectsService {
     return this.projectsRepository.findMembers(projectId);
   }
 
+  findRecentActivity(projectId: string, limit?: number) {
+    const safeLimit =
+      typeof limit === 'number' && Number.isFinite(limit)
+        ? Math.min(Math.max(Math.trunc(limit), 1), 50)
+        : 10;
+    return this.projectsRepository.findRecentActivity(projectId, safeLimit);
+  }
+
   async update(projectId: string, dto: UpdateProjectDto) {
     const { projectId: _id, ...updateData } = dto;
 

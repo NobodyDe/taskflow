@@ -98,7 +98,7 @@ export default function CreateTaskModal({
     )
       return
     const shortcut = (event.shiftKey ? 'Shift+' : '') + event.key.toUpperCase()
-    if (['S', 'P', 'A', 'Shift+P', 'L'].includes(shortcut)) {
+    if (['S', 'P', 'A', 'Shift+P', 'L', 'D'].includes(shortcut)) {
       event.preventDefault()
       setMenu(shortcut)
     }

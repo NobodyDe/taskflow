@@ -1,7 +1,15 @@
 import { Injectable } from '@nestjs/common';
-import { and, asc, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
+import type { ProjectActivityItem } from '@taskflow/contracts';
+import { and, asc, desc, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
 import { DrizzleService } from '@/db/drizzle.provider';
-import { projects, projects_members, tasks, user } from '@/db/schema';
+import {
+  projectComments,
+  projects,
+  projects_members,
+  taskComments,
+  tasks,
+  user,
+} from '@/db/schema';
 import { memberColumns, toProjectMember } from './project-member';
 
 export type ProjectRecord = typeof projects.$inferSelect;
@@ -87,5 +95,94 @@ export class ProjectsRepository {
       columns: { id: true },
     });
     return !!found;
+  }
+
+  async findRecentActivity(
+    projectId: string,
+    limit: number,
+  ): Promise<ProjectActivityItem[]> {
+    const actorSelect = {
+      id: user.id,
+      first_name: user.first_name,
+      last_name: user.last_name,
+      position: user.position,
+      color_hex: user.color_hex,
+    };
+
+    const [createdTasks, recentTaskComments, recentProjectComments] =
+      await Promise.all([
+        this.drizzle.db
+          .select({
+            id: tasks.id,
+            created_at: tasks.created_at,
+            task_id: tasks.id,
+            task_title: tasks.title,
+            actor: actorSelect,
+          })
+          .from(tasks)
+          .innerJoin(user, eq(user.id, tasks.created_by))
+          .where(eq(tasks.project_id, projectId))
+          .orderBy(desc(tasks.created_at), desc(tasks.id))
+          .limit(limit),
+        this.drizzle.db
+          .select({
+            id: taskComments.id,
+            created_at: taskComments.created_at,
+            task_id: tasks.id,
+            task_title: tasks.title,
+            actor: actorSelect,
+          })
+          .from(taskComments)
+          .innerJoin(tasks, eq(tasks.id, taskComments.task_id))
+          .innerJoin(user, eq(user.id, taskComments.created_by))
+          .where(eq(tasks.project_id, projectId))
+          .orderBy(desc(taskComments.created_at), desc(taskComments.id))
+          .limit(limit),
+        this.drizzle.db
+          .select({
+            id: projectComments.id,
+            created_at: projectComments.created_at,
+            actor: actorSelect,
+          })
+          .from(projectComments)
+          .innerJoin(user, eq(user.id, projectComments.created_by))
+          .where(eq(projectComments.project_id, projectId))
+          .orderBy(desc(projectComments.created_at), desc(projectComments.id))
+          .limit(limit),
+      ]);
+
+    const items: ProjectActivityItem[] = [
+      ...createdTasks.map((row) => ({
+        id: `task_created:${row.id}`,
+        type: 'task_created' as const,
+        created_at: row.created_at,
+        actor: toProjectMember(row.actor),
+        task_id: row.task_id,
+        task_title: row.task_title,
+      })),
+      ...recentTaskComments.map((row) => ({
+        id: `task_comment:${row.id}`,
+        type: 'task_comment' as const,
+        created_at: row.created_at,
+        actor: toProjectMember(row.actor),
+        task_id: row.task_id,
+        task_title: row.task_title,
+      })),
+      ...recentProjectComments.map((row) => ({
+        id: `project_comment:${row.id}`,
+        type: 'project_comment' as const,
+        created_at: row.created_at,
+        actor: toProjectMember(row.actor),
+        task_id: null,
+        task_title: null,
+      })),
+    ];
+
+    return items
+      .sort((a, b) => {
+        const diff = Date.parse(b.created_at) - Date.parse(a.created_at);
+        return diff !== 0 ? diff : b.id.localeCompare(a.id);
+      })
+      .slice(0, limit);
   }
 }

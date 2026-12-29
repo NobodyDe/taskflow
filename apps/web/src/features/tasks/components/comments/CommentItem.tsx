@@ -1,11 +1,11 @@
-import type { TaskComment } from '@taskflow/contracts'
+import type { CommentBase } from '@taskflow/contracts'
 import { formatFullDate } from '@/lib/date/formatFullDate'
 import { formatRelativeTime } from '@/lib/date/formatRelativeTime'
 import { parseApiDate } from '@/lib/date/parseApiDate'
 import CommentAvatar from './CommentAvatar'
 import CommentBody from './CommentBody'
 
-export default function CommentItem({ comment }: { comment: TaskComment }) {
+export default function CommentItem({ comment }: { comment: CommentBase }) {
   const { author, body_json, created_at, parent_comment_id } = comment
   const createdAt = parseApiDate(created_at)
 

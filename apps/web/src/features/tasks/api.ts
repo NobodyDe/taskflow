@@ -86,6 +86,7 @@ function useRefreshTasks(projectId: string) {
         queryKey: taskKeys.details(projectId),
         refetchType: refetchDetails ? 'active' : 'none',
       }),
+      client.invalidateQueries({ queryKey: projectKeys.activity(projectId) }),
       progressChanged && client.invalidateQueries({ queryKey: projectKeys.all }),
     ])
   }

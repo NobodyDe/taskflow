@@ -5,6 +5,7 @@ import {
   Body,
   Param,
   Delete,
+  Query,
   UseGuards,
   Patch,
 } from '@nestjs/common';
@@ -35,6 +36,16 @@ export class ProjectsController {
   @UseGuards(JwtAuthGuard, ProjectMemberGuard)
   findMembers(@Param('projectId') projectId: string) {
     return this.projectsService.findMembers(projectId);
+  }
+
+  @Get(':projectId/activity')
+  @UseGuards(JwtAuthGuard, ProjectMemberGuard)
+  findRecentActivity(
+    @Param('projectId') projectId: string,
+    @Query('limit') limit?: string,
+  ) {
+    const parsedLimit = limit ? Number(limit) : undefined;
+    return this.projectsService.findRecentActivity(projectId, parsedLimit);
   }
 
   @Patch()
