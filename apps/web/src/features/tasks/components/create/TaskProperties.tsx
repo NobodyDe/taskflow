@@ -8,6 +8,7 @@ import { TASK_STATUS_CONFIG } from '../../constants/taskStatus'
 import TaskPriorityIcon from '../TaskPriorityIcon'
 import TaskStatusIcon from '../TaskStatusIcon'
 import TaskTagPicker from '../TaskTagPicker'
+import TaskDueDatePicker from './TaskDueDatePicker'
 import TaskPicker from './TaskPicker'
 import TaskOptions from './TaskOptions'
 import type { NewTaskDraft } from './taskDraft'
@@ -206,7 +207,12 @@ export default function TaskProperties({
           value={draft.tag_ids}
           onChange={(tag_ids) => onChange({ tag_ids })}
         />
-        <TaskOptions dueDate={due_date} onChange={(value) => onChange({ due_date: value })} />
+        <TaskDueDatePicker
+          {...picker('D')}
+          value={due_date}
+          onChange={(value) => onChange({ due_date: value })}
+        />
+        <TaskOptions onOpenDueDate={() => setMenu('D')} />
       </div>
     </>
   )

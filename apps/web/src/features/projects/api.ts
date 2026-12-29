@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   PROJECT_STATUSES,
   type Project,
+  type ProjectActivityItem,
   type ProjectStatus,
   type ProjectWithTaskCounts,
   type UpdateProjectInput,
@@ -10,6 +11,20 @@ import { request } from '@/lib/api-client'
 
 export const projectKeys = {
   all: ['projects'] as const,
+  activity: (projectId: string) => ['project-activity', projectId] as const,
+}
+
+export function getProjectActivity(projectId: string, limit = 8) {
+  return request<ProjectActivityItem[]>(`/projects/${projectId}/activity`, {
+    params: { limit: String(limit) },
+  })
+}
+
+export function useProjectActivity(projectId: string, limit = 8) {
+  return useQuery({
+    queryKey: [...projectKeys.activity(projectId), limit] as const,
+    queryFn: () => getProjectActivity(projectId, limit),
+  })
 }
 
 export function isValidProjectStatus(status: string): status is ProjectStatus {

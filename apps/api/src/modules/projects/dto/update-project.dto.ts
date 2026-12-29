@@ -18,7 +18,7 @@ export class UpdateProjectDto {
   name?: string;
   @IsOptional()
   @IsString()
-  @MaxLength(120)
+  @MaxLength(2000)
   description?: string;
   @IsOptional()
   @IsString()

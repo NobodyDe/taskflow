@@ -7,9 +7,7 @@ import {
   Link2,
   PanelRightClose,
   Trash2,
-  X,
 } from 'lucide-react'
-import { Popover } from 'radix-ui'
 import { Link } from 'react-router'
 import {
   PRIORITIES,
@@ -22,6 +20,7 @@ import {
 import TaskPriorityIcon from '@/features/tasks/components/TaskPriorityIcon'
 import TaskStatusIcon from '@/features/tasks/components/TaskStatusIcon'
 import TaskTagPicker from '@/features/tasks/components/TaskTagPicker'
+import TaskDueDatePicker from '@/features/tasks/components/create/TaskDueDatePicker'
 import TaskPicker from '@/features/tasks/components/create/TaskPicker'
 import { NO_PRIORITY, TASK_PRIORITY_CONFIG } from '@/features/tasks/constants/taskPriority'
 import { TASK_STATUS_CONFIG } from '@/features/tasks/constants/taskStatus'
@@ -257,67 +256,32 @@ export default function TaskDetailSidebar({
               )}
             </TaskPicker>
 
-            <Popover.Root {...menuProps('due')}>
-              <Popover.Trigger
-                type="button"
-                disabled={isSaving}
-                aria-label="Definir prazo"
-                className={rowTriggerClass}
+            <TaskDueDatePicker
+              {...menuProps('due')}
+              value={task.due_date}
+              disabled={isSaving}
+              triggerAriaLabel="Definir prazo"
+              triggerClassName={rowTriggerClass}
+              onChange={(next) => {
+                if (next !== task.due_date) onUpdate({ due_date: next })
+              }}
+            >
+              <CalendarDays
+                aria-hidden
+                className={`size-4 shrink-0 ${isUrgentDue ? 'text-red-400' : 'text-zinc-400'}`}
+              />
+              <span
+                className={
+                  due
+                    ? isUrgentDue
+                      ? 'truncate text-red-400'
+                      : 'truncate'
+                    : 'truncate text-zinc-400'
+                }
               >
-                <CalendarDays
-                  aria-hidden
-                  className={`size-4 shrink-0 ${isUrgentDue ? 'text-red-400' : 'text-zinc-400'}`}
-                />
-                <span
-                  className={
-                    due
-                      ? isUrgentDue
-                        ? 'truncate text-red-400'
-                        : 'truncate'
-                      : 'truncate text-zinc-400'
-                  }
-                >
-                  {due ? formatShortDate(due) : 'Definir prazo'}
-                </span>
-              </Popover.Trigger>
-              <Popover.Portal>
-                <Popover.Content
-                  align="start"
-                  sideOffset={5}
-                  collisionPadding={8}
-                  className="z-[60] w-60 rounded-xl border border-[#343436] bg-[#212123] p-3 text-sm text-zinc-100 shadow-xl"
-                >
-                  <label className="block text-xs font-medium text-zinc-400">
-                    Prazo
-                    <input
-                      type="date"
-                      value={task.due_date ?? ''}
-                      onChange={(event) => {
-                        const next = event.target.value || null
-                        if (next !== task.due_date) {
-                          onUpdate({ due_date: next })
-                        }
-                        setOpenMenu(null)
-                      }}
-                      className="mt-2 block w-full rounded-lg border border-white/10 bg-[#2a2b2d] px-2.5 py-1.5 text-sm text-zinc-100 outline-none focus:border-indigo-400 [color-scheme:dark]"
-                    />
-                  </label>
-                  {task.due_date && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onUpdate({ due_date: null })
-                        setOpenMenu(null)
-                      }}
-                      className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-zinc-400 transition-colors hover:bg-white/5 hover:text-zinc-200"
-                    >
-                      <X className="size-3.5" aria-hidden />
-                      Remover prazo
-                    </button>
-                  )}
-                </Popover.Content>
-              </Popover.Portal>
-            </Popover.Root>
+                {due ? formatShortDate(due) : 'Definir prazo'}
+              </span>
+            </TaskDueDatePicker>
           </div>
         </section>
 

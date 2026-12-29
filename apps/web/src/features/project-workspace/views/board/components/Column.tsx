@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import type { TaskStatus, TaskSummary } from '@taskflow/contracts'
 import { useProjectWorkspaceContext } from '@/features/project-workspace/hooks/useProjectWorkspaceContext'
@@ -18,11 +19,32 @@ export default function Column({ status, tasks, onOpen, onDelete, onStatusChange
   const { label } = TASK_STATUS_CONFIG[status]
   const { ref, isDropTarget } = useTaskDrop(`status:${status}`, { label, changes: { status } })
   const { openNewTask } = useProjectWorkspaceContext()
+  const listRef = useRef<HTMLOListElement>(null)
+  const [hasMoreBelow, setHasMoreBelow] = useState(false)
+
+  const updateScrollShadow = useCallback(() => {
+    const el = listRef.current
+    if (!el) return
+    setHasMoreBelow(el.scrollHeight - el.scrollTop - el.clientHeight > 2)
+  }, [])
+
+  useEffect(() => {
+    const el = listRef.current
+    if (!el) return
+    const frame = requestAnimationFrame(updateScrollShadow)
+    const observer = new ResizeObserver(updateScrollShadow)
+    observer.observe(el)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+    }
+  }, [tasks.length, updateScrollShadow])
+
   return (
     <section
       ref={ref}
       aria-label={label}
-      className={`flex min-h-0 max-w-[22rem] min-w-[min(15rem,80vw)] flex-1 flex-col overflow-hidden rounded-xl bg-board-column outline-offset-4 ${isDropTarget ? 'outline outline-white/20' : ''}`}
+      className={`relative flex min-h-0 max-w-[22rem] min-w-[min(15rem,80vw)] flex-1 flex-col overflow-hidden rounded-xl bg-board-column outline-offset-4 ${isDropTarget ? 'outline outline-white/20' : ''}`}
     >
       <header className="flex shrink-0 items-center gap-2 px-3 pt-3 pb-2">
         <TaskStatusIcon status={status} />
@@ -40,7 +62,11 @@ export default function Column({ status, tasks, onOpen, onDelete, onStatusChange
           <Plus className="size-4" aria-hidden />
         </button>
       </header>
-      <ol className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3 pt-1 pb-3">
+      <ol
+        ref={listRef}
+        onScroll={updateScrollShadow}
+        className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3 pt-1 pb-3"
+      >
         {tasks.map((task) => (
           <li key={task.id}>
             <Card
@@ -52,6 +78,12 @@ export default function Column({ status, tasks, onOpen, onDelete, onStatusChange
           </li>
         ))}
       </ol>
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-board-column via-board-column/80 to-transparent transition-opacity duration-200 ${
+          hasMoreBelow ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
     </section>
   )
 }

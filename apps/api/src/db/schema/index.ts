@@ -6,3 +6,4 @@ export * from './tags';
 export * from './task_dependencies';
 export * from './task_attachments';
 export * from './task_comments';
+export * from './project_comments';

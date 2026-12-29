@@ -1,11 +1,11 @@
-import type { TaskComment } from '@taskflow/contracts'
+import type { CommentBase, TaskComment } from '@taskflow/contracts'
 
-export interface CommentThreadData {
-  comment: TaskComment
-  replies: TaskComment[]
+export interface CommentThreadData<T extends CommentBase = TaskComment> {
+  comment: T
+  replies: T[]
 }
 
-export function groupComments(comments: TaskComment[]): CommentThreadData[] {
+export function groupComments<T extends CommentBase>(comments: T[]): CommentThreadData<T>[] {
   return comments
     .filter((comment) => !comment.parent_comment_id)
     .map((comment) => ({

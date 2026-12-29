@@ -12,6 +12,7 @@ import { user } from './schema';
 import { relations, sql } from 'drizzle-orm';
 import { PROJECT_STATUSES } from '@taskflow/contracts';
 import { projects_members } from './project_members';
+import { projectComments } from './project_comments';
 import { tasks } from './tasks';
 import { tags } from './tags';
 
@@ -22,7 +23,7 @@ export const projects = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     name: varchar({ length: 120 }).notNull(),
-    description: varchar({ length: 120 }).notNull(),
+    description: varchar({ length: 2000 }).notNull(),
     color_hex: char({ length: 7 }).notNull(),
     status: projectStatusEnum().notNull().default('planning'),
     // Prazo padrão: 30 dias após a criação, calculado pelo próprio Postgres.
@@ -58,4 +59,5 @@ export const projectsRelations = relations(projects, ({ many, one }) => ({
   projects_members: many(projects_members),
   tasks: many(tasks),
   tags: many(tags),
+  projectComments: many(projectComments),
 }));
