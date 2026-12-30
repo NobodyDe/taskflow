@@ -14,6 +14,7 @@ import { ApiError, request } from '@/lib/api-client'
 import type { TaskMoveChanges } from './dnd/changedFields'
 
 export const taskKeys = {
+  all: ['tasks', 'all'] as const,
   list: (projectId: string) => ['tasks', projectId] as const,
   details: (projectId: string) => ['task-details', projectId] as const,
   detail: (projectId: string, taskId: string) => [...taskKeys.details(projectId), taskId] as const,
@@ -22,6 +23,17 @@ export const taskKeys = {
 
 function tasksPath(projectId: string) {
   return `/projects/${projectId}/tasks`
+}
+
+export function getAllTasks() {
+  return request<TaskSummary[]>('/tasks')
+}
+
+export function useAllTasks() {
+  return useQuery({
+    queryKey: taskKeys.all,
+    queryFn: getAllTasks,
+  })
 }
 
 export function getTasks(projectId: string) {
@@ -82,6 +94,7 @@ function useRefreshTasks(projectId: string) {
   return async (progressChanged: boolean, refetchDetails = false) => {
     await Promise.all([
       client.invalidateQueries({ queryKey: taskKeys.list(projectId) }),
+      client.invalidateQueries({ queryKey: taskKeys.all }),
       client.invalidateQueries({
         queryKey: taskKeys.details(projectId),
         refetchType: refetchDetails ? 'active' : 'none',
@@ -108,38 +121,53 @@ export function useUpdateTask(task: Task) {
   })
 }
 
-const moveTaskKey = (projectId: string) => ['move-task', projectId] as const
+const moveTaskKey = (scope: string) => ['move-task', scope] as const
 
 interface MoveTaskInput {
   task: TaskSummary
   changes: TaskMoveChanges
 }
 
-export function useMoveTask(projectId: string) {
+export function useMoveTask(projectId?: string) {
   const client = useQueryClient()
-  const refresh = useRefreshTasks(projectId)
-  const queryKey = taskKeys.list(projectId)
-  const mutationKey = moveTaskKey(projectId)
+  const mutationKey = moveTaskKey(projectId ?? 'all')
 
-  function patchTask(taskId: string, fields: TaskMoveChanges) {
-    client.setQueryData<TaskSummary[]>(queryKey, (tasks) =>
+  function patchTask(targetProjectId: string, taskId: string, fields: TaskMoveChanges) {
+    const updater = (tasks?: TaskSummary[]) =>
       tasks?.map((task) => (task.id === taskId ? { ...task, ...fields } : task))
-    )
+    client.setQueryData<TaskSummary[]>(taskKeys.list(targetProjectId), updater)
+    client.setQueryData<TaskSummary[]>(taskKeys.all, updater)
   }
 
   return useMutation({
     mutationKey,
-    mutationFn: ({ task, changes }: MoveTaskInput) => updateTask(projectId, task.id, changes),
+    mutationFn: ({ task, changes }: MoveTaskInput) =>
+      updateTask(projectId ?? task.project_id, task.id, changes),
     onMutate: async ({ task, changes }) => {
-      await client.cancelQueries({ queryKey })
-      patchTask(task.id, changes)
+      const targetProjectId = projectId ?? task.project_id
+      await Promise.all([
+        client.cancelQueries({ queryKey: taskKeys.list(targetProjectId) }),
+        client.cancelQueries({ queryKey: taskKeys.all }),
+      ])
+      patchTask(targetProjectId, task.id, changes)
     },
     onError: (_error, { task }) => {
+      const targetProjectId = projectId ?? task.project_id
       const { status, priority, due_date } = task
-      patchTask(task.id, { status, priority, due_date })
+      patchTask(targetProjectId, task.id, { status, priority, due_date })
     },
     // Só o último movimento recarrega: antes disso, a lista da API ainda não tem os demais.
-    onSettled: () => (client.isMutating({ mutationKey }) === 1 ? refresh(true) : undefined),
+    onSettled: (_data, _error, { task }) => {
+      if (client.isMutating({ mutationKey }) !== 1) return
+      const targetProjectId = projectId ?? task.project_id
+      return Promise.all([
+        client.invalidateQueries({ queryKey: taskKeys.list(targetProjectId) }),
+        client.invalidateQueries({ queryKey: taskKeys.all }),
+        client.invalidateQueries({ queryKey: taskKeys.details(targetProjectId), refetchType: 'none' }),
+        client.invalidateQueries({ queryKey: projectKeys.activity(targetProjectId) }),
+        client.invalidateQueries({ queryKey: projectKeys.all }),
+      ])
+    },
   })
 }
 

@@ -1,23 +1,32 @@
 import { Plus } from 'lucide-react'
 import { Popover } from 'radix-ui'
-import type { TaskSummary } from '@taskflow/contracts'
+import type { ProjectWithTaskCounts, TaskSummary } from '@taskflow/contracts'
 import { useTaskDrop } from '@/features/tasks/dnd/useTaskDnd'
 import type { CalendarDay } from '../utils/calendarDates'
+import type { ProjectCalendarEvent } from '../utils/groupProjectsByDate'
 import CalendarMonthTaskPill from './CalendarMonthTaskPill'
+import CalendarProjectPill from './CalendarProjectPill'
 
-const MAX_VISIBLE_TASKS = 3
+const MAX_VISIBLE_ITEMS = 3
+const EMPTY_PROJECT_EVENTS: readonly ProjectCalendarEvent[] = []
 
 interface CalendarMonthCellProps {
   day: CalendarDay
   tasks: readonly TaskSummary[]
-  onOpenTask: (taskId: string) => void
-  onCreateTask: (dueDate: string) => void
+  projectEvents?: readonly ProjectCalendarEvent[]
+  projectsById?: ReadonlyMap<string, ProjectWithTaskCounts>
+  onOpenTask: (task: TaskSummary) => void
+  onOpenProject?: (projectId: string) => void
+  onCreateTask?: (dueDate: string) => void
 }
 
 export default function CalendarMonthCell({
   day,
   tasks,
+  projectEvents = EMPTY_PROJECT_EVENTS,
+  projectsById,
   onOpenTask,
+  onOpenProject,
   onCreateTask,
 }: CalendarMonthCellProps) {
   const { ref, isDropTarget } = useTaskDrop(`calendar-month:${day.key}`, {
@@ -25,8 +34,11 @@ export default function CalendarMonthCell({
     changes: { due_date: day.key },
   })
 
-  const visibleTasks = tasks.slice(0, MAX_VISIBLE_TASKS)
-  const hiddenCount = Math.max(0, tasks.length - visibleTasks.length)
+  const totalCount = projectEvents.length + tasks.length
+  const visibleProjectEvents = projectEvents.slice(0, MAX_VISIBLE_ITEMS)
+  const remainingSlots = Math.max(0, MAX_VISIBLE_ITEMS - visibleProjectEvents.length)
+  const visibleTasks = tasks.slice(0, remainingSlots)
+  const hiddenCount = Math.max(0, totalCount - (visibleProjectEvents.length + visibleTasks.length))
 
   return (
     <div
@@ -50,23 +62,34 @@ export default function CalendarMonthCell({
           {day.dayNumber}
         </time>
 
-        <button
-          type="button"
-          onClick={() => onCreateTask(day.key)}
-          aria-label={`Nova tarefa em ${day.fullLabel}`}
-          title={`Nova tarefa em ${day.fullLabel}`}
-          className="grid size-6 place-items-center rounded-md text-muted-foreground transition-opacity hover:bg-hover hover:text-foreground focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/cell:opacity-100"
-        >
-          <Plus className="size-3.5" aria-hidden />
-        </button>
+        {onCreateTask && (
+          <button
+            type="button"
+            onClick={() => onCreateTask(day.key)}
+            aria-label={`Nova tarefa em ${day.fullLabel}`}
+            title={`Nova tarefa em ${day.fullLabel}`}
+            className="grid size-6 place-items-center rounded-md text-muted-foreground transition-opacity hover:bg-hover hover:text-foreground focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/cell:opacity-100"
+          >
+            <Plus className="size-3.5" aria-hidden />
+          </button>
+        )}
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-1">
+        {visibleProjectEvents.map((event) => (
+          <CalendarProjectPill
+            key={event.id}
+            event={event}
+            onOpen={() => onOpenProject?.(event.project.id)}
+          />
+        ))}
+
         {visibleTasks.map((task) => (
           <CalendarMonthTaskPill
             key={task.id}
             task={task}
-            onOpen={() => onOpenTask(task.id)}
+            project={projectsById?.get(task.project_id)}
+            onOpen={() => onOpenTask(task)}
           />
         ))}
 
@@ -88,22 +111,32 @@ export default function CalendarMonthCell({
               >
                 <div className="mb-2 flex items-center justify-between gap-2 border-b border-border pb-2">
                   <p className="text-xs font-semibold text-foreground">{day.fullLabel}</p>
-                  <button
-                    type="button"
-                    onClick={() => onCreateTask(day.key)}
-                    aria-label={`Nova tarefa em ${day.fullLabel}`}
-                    className="grid size-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
-                  >
-                    <Plus className="size-3.5" aria-hidden />
-                  </button>
+                  {onCreateTask && (
+                    <button
+                      type="button"
+                      onClick={() => onCreateTask(day.key)}
+                      aria-label={`Nova tarefa em ${day.fullLabel}`}
+                      className="grid size-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
+                    >
+                      <Plus className="size-3.5" aria-hidden />
+                    </button>
+                  )}
                 </div>
                 <div className="max-h-64 space-y-1.5 overflow-y-auto">
+                  {projectEvents.map((event) => (
+                    <CalendarProjectPill
+                      key={event.id}
+                      event={event}
+                      onOpen={() => onOpenProject?.(event.project.id)}
+                    />
+                  ))}
                   {tasks.map((task) => (
                     <CalendarMonthTaskPill
                       key={task.id}
                       task={task}
+                      project={projectsById?.get(task.project_id)}
                       draggable={false}
-                      onOpen={() => onOpenTask(task.id)}
+                      onOpen={() => onOpenTask(task)}
                     />
                   ))}
                 </div>

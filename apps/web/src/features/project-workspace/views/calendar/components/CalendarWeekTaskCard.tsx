@@ -1,4 +1,5 @@
-import type { TaskSummary } from '@taskflow/contracts'
+import type { ProjectWithTaskCounts, TaskSummary } from '@taskflow/contracts'
+import ProjectColorBadge from '@/features/projects/components/shared/ProjectColorBadge'
 import TaskPriorityIcon from '@/features/tasks/components/TaskPriorityIcon'
 import TaskStatusIcon from '@/features/tasks/components/TaskStatusIcon'
 import { TASK_STATUS_CONFIG } from '@/features/tasks/constants/taskStatus'
@@ -7,10 +8,11 @@ import CalendarTaskAvatar from './CalendarTaskAvatar'
 
 interface CalendarWeekTaskCardProps {
   task: TaskSummary
+  project?: Pick<ProjectWithTaskCounts, 'id' | 'name' | 'color_hex' | 'image_url'>
   onOpen: () => void
 }
 
-export default function CalendarWeekTaskCard({ task, onOpen }: CalendarWeekTaskCardProps) {
+export default function CalendarWeekTaskCard({ task, project, onOpen }: CalendarWeekTaskCardProps) {
   const { ref, handleRef, isDragSource } = useTaskDrag(task)
   const statusColor = TASK_STATUS_CONFIG[task.status].color
   const primaryTag = task.tags[0]
@@ -21,7 +23,7 @@ export default function CalendarWeekTaskCard({ task, onOpen }: CalendarWeekTaskC
         ref={handleRef}
         type="button"
         onClick={onOpen}
-        aria-label={`Abrir tarefa ${task.title}`}
+        aria-label={project ? `Abrir tarefa ${task.title} (${project.name})` : `Abrir tarefa ${task.title}`}
         className={`flex w-full min-w-0 flex-col gap-3 rounded-lg border border-white/[0.08] bg-task-card p-3 text-left transition-colors hover:border-white/15 hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
           isDragSource ? 'opacity-50 shadow-xl' : ''
         } ${task.status === 'done' ? 'opacity-65' : ''}`}
@@ -52,7 +54,16 @@ export default function CalendarWeekTaskCard({ task, onOpen }: CalendarWeekTaskC
             </span>
           )}
           <span className="ml-auto shrink-0">
-            <CalendarTaskAvatar assignee={task.assignee} size="md" />
+            {project ? (
+              <ProjectColorBadge
+                color={project.color_hex}
+                imageUrl={project.image_url}
+                size="xs"
+                title={project.name}
+              />
+            ) : (
+              <CalendarTaskAvatar assignee={task.assignee} size="md" />
+            )}
           </span>
         </span>
       </button>

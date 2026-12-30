@@ -8,7 +8,7 @@ import { changedFields } from './changedFields'
 import type { TaskDragData, TaskDropData } from './useTaskDnd'
 
 interface TaskDragProviderProps {
-  projectId: string
+  projectId?: string
   children: ReactNode
 }
 

@@ -28,6 +28,10 @@ export class TasksService {
     return this.tasks.findAll(projectId);
   }
 
+  findAllForUser(userId: string) {
+    return this.tasks.findAllForUser(userId);
+  }
+
   async findOne(projectId: string, id: string) {
     const task = await this.tasks.findOne(projectId, id);
     if (!task) throw new NotFoundException('Tarefa não encontrada');

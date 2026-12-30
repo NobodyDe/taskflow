@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
+import type { TaskSummary } from '@taskflow/contracts'
 import ApiErrorState from '@/components/ui/ApiErrorState'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import { useTasks } from '@/features/tasks/api'
@@ -54,8 +55,8 @@ export default function ProjectCalendar({ projectId }: { projectId: string }) {
 
   const hasActiveFilters = filters.search.trim().length > 0 || filters.priorities.length > 0
 
-  function handleOpenTask(taskId: string) {
-    navigate(`/projects/${projectId}/tasks/${taskId}`)
+  function handleOpenTask(task: TaskSummary) {
+    navigate(`/projects/${projectId}/tasks/${task.id}`)
   }
 
   function handleCreateTask(dueDate: string) {
