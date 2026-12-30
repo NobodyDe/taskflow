@@ -3,9 +3,9 @@ import { ArrowUp, Paperclip } from 'lucide-react'
 import type { RichTextDoc, Task } from '@taskflow/contracts'
 import { useCreateComment } from '@/features/comments/api'
 import { ApiError } from '@/lib/api-client'
-import { useAuthStore } from '@/stores/useAuthStore'
+import PersonAvatar from '@/components/common/PersonAvatar'
+import { useCurrentPerson } from '@/features/preferences/api'
 import TaskBodyEditor from '../body/TaskBodyEditor'
-import CommentAvatar from './CommentAvatar'
 import { commentTextClass } from './commentStyles'
 
 interface CommentComposerProps {
@@ -24,7 +24,7 @@ function sendErrorMessage(error: unknown) {
 }
 
 export default function CommentComposer({ task, parentId }: CommentComposerProps) {
-  const user = useAuthStore((state) => state.user)
+  const currentPerson = useCurrentPerson()
   const create = useCreateComment(task.project_id, task.id)
   const [draft, setDraft] = useState<RichTextDoc | null>(null)
   const [sentCount, setSentCount] = useState(0)
@@ -54,7 +54,7 @@ export default function CommentComposer({ task, parentId }: CommentComposerProps
     <form onSubmit={handleSubmit} onKeyDown={submitOnShortcut} className="px-[18px] py-2.5">
       <div className="flex items-start gap-2.5">
         <div className="mt-1">
-          <CommentAvatar initials={user?.initials} color={user?.color_hex} />
+          <PersonAvatar person={currentPerson} />
         </div>
         <div className="min-w-0 flex-1 py-0.5">
           <TaskBodyEditor

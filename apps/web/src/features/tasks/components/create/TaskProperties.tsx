@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Asterisk, CircleUserRound, Zap } from 'lucide-react'
 import { PRIORITIES, TASK_STATUSES, type Project, type ProjectMember } from '@taskflow/contracts'
+import PersonAvatar from '@/components/common/PersonAvatar'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useProjectMembers } from '../../api'
 import { NO_PRIORITY, TASK_PRIORITY_CONFIG } from '../../constants/taskPriority'
@@ -22,15 +23,7 @@ interface TaskPropertiesProps {
 }
 
 function Avatar({ member }: { member: ProjectMember }) {
-  return (
-    <span
-      aria-hidden
-      style={{ backgroundColor: member.color_hex }}
-      className="grid size-4 shrink-0 place-items-center rounded-full text-[9px] font-semibold text-white"
-    >
-      {member.initials}
-    </span>
-  )
+  return <PersonAvatar person={member} className="size-4" />
 }
 
 const statusOptions = TASK_STATUSES.map((value, index) => ({

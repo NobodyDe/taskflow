@@ -1,5 +1,6 @@
 import { UserRound } from 'lucide-react'
 import type { ProjectMember } from '@taskflow/contracts'
+import PersonAvatar from '@/components/common/PersonAvatar'
 
 interface CalendarTaskAvatarProps {
   assignee: ProjectMember | null
@@ -13,13 +14,11 @@ export default function CalendarTaskAvatar({ assignee, size = 'sm' }: CalendarTa
 
   if (assignee) {
     return (
-      <span
-        className={`inline-flex shrink-0 items-center justify-center rounded-full border border-white/10 font-semibold text-white ${dimensions}`}
-        style={{ backgroundColor: assignee.color_hex }}
+      <PersonAvatar
+        person={assignee}
         title={fullName}
-      >
-        {assignee.initials}
-      </span>
+        className={`border border-white/10 ${dimensions}`}
+      />
     )
   }
 

@@ -3,12 +3,12 @@ import { ArrowUp, MessageSquare, Paperclip } from 'lucide-react'
 import type { ProjectComment, RichTextDoc } from '@taskflow/contracts'
 import { useCreateProjectComment, useProjectComments } from '@/features/comments/api'
 import TaskBodyEditor from '@/features/tasks/components/body/TaskBodyEditor'
-import CommentAvatar from '@/features/tasks/components/comments/CommentAvatar'
+import PersonAvatar from '@/components/common/PersonAvatar'
+import { useCurrentPerson } from '@/features/preferences/api'
 import CommentItem from '@/features/tasks/components/comments/CommentItem'
 import { commentTextClass } from '@/features/tasks/components/comments/commentStyles'
 import { groupComments } from '@/features/tasks/components/comments/groupComments'
 import { ApiError } from '@/lib/api-client'
-import { useAuthStore } from '@/stores/useAuthStore'
 
 const threadSurfaceClass = 'rounded-xl border border-white/[0.07] bg-[#141416]'
 
@@ -27,7 +27,7 @@ interface ProjectCommentComposerProps {
 }
 
 function ProjectCommentComposer({ projectId, parentId }: ProjectCommentComposerProps) {
-  const user = useAuthStore((state) => state.user)
+  const currentPerson = useCurrentPerson()
   const create = useCreateProjectComment(projectId)
   const [draft, setDraft] = useState<RichTextDoc | null>(null)
   const [sentCount, setSentCount] = useState(0)
@@ -57,7 +57,7 @@ function ProjectCommentComposer({ projectId, parentId }: ProjectCommentComposerP
     <form onSubmit={handleSubmit} onKeyDown={submitOnShortcut} className="px-[18px] py-3">
       <div className="flex items-start gap-2.5">
         <div className="mt-1">
-          <CommentAvatar initials={user?.initials} color={user?.color_hex} />
+          <PersonAvatar person={currentPerson} />
         </div>
         <div className="min-w-0 flex-1 py-0.5">
           <TaskBodyEditor

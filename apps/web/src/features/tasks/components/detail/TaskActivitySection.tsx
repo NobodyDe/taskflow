@@ -1,5 +1,6 @@
 import { UserRound } from 'lucide-react'
 import type { ProjectMember, TaskDetails } from '@taskflow/contracts'
+import PersonAvatar from '@/components/common/PersonAvatar'
 import TaskStatusIcon from '@/features/tasks/components/TaskStatusIcon'
 import { formatFullDate } from '@/lib/date/formatFullDate'
 import { formatRelativeTime } from '@/lib/date/formatRelativeTime'
@@ -80,13 +81,7 @@ export default function TaskActivitySection({ task, members }: TaskActivitySecti
                   {event.icon === 'completed' ? (
                     <TaskStatusIcon status="done" />
                   ) : creator ? (
-                    <span
-                      aria-hidden
-                      style={{ backgroundColor: creator.color_hex }}
-                      className="grid size-5 place-items-center rounded-full text-[9px] font-semibold text-white"
-                    >
-                      {creator.initials}
-                    </span>
+                    <PersonAvatar person={creator} />
                   ) : (
                     <span
                       aria-hidden

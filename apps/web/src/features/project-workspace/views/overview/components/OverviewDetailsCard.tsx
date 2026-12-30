@@ -1,5 +1,6 @@
 import { Calendar, CircleDot, Flag, Tag, User, Users } from 'lucide-react'
 import type { ProjectMember, ProjectWithTaskCounts } from '@taskflow/contracts'
+import PersonAvatar from '@/components/common/PersonAvatar'
 import ProjectStatusDropdown from '@/features/project-workspace/components/header/ProjectStatusDropdown'
 import TaskTags from '@/features/tasks/components/TaskTags'
 import { parseApiDate } from '@/lib/date/parseApiDate'
@@ -63,13 +64,7 @@ export default function OverviewDetailsCard({
               <span className="text-xs text-muted-foreground">Carregando…</span>
             ) : lead ? (
               <span className="inline-flex max-w-full items-center gap-2">
-                <span
-                  aria-hidden
-                  style={{ backgroundColor: lead.color_hex }}
-                  className="grid size-6 shrink-0 place-items-center rounded-full text-[10px] font-semibold text-white"
-                >
-                  {lead.initials}
-                </span>
+                <PersonAvatar person={lead} className="size-6 text-[10px]" />
                 <span className="truncate font-medium text-foreground">
                   {`${lead.first_name} ${lead.last_name}`.trim()}
                 </span>
@@ -112,14 +107,12 @@ export default function OverviewDetailsCard({
               <>
                 <div className="flex items-center -space-x-1.5">
                   {visibleMembers.map((member) => (
-                    <span
+                    <PersonAvatar
                       key={member.id}
-                      style={{ backgroundColor: member.color_hex }}
+                      person={member}
                       title={`${member.first_name} ${member.last_name}`.trim()}
-                      className="grid size-6 shrink-0 place-items-center rounded-full border border-card text-[10px] font-semibold text-white"
-                    >
-                      {member.initials}
-                    </span>
+                      className="size-6 border border-card text-[10px]"
+                    />
                   ))}
                   {extraMembers > 0 && (
                     <span className="grid size-6 shrink-0 place-items-center rounded-full border border-card bg-secondary text-[10px] font-medium text-muted-foreground">

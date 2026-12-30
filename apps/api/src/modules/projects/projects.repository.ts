@@ -21,14 +21,20 @@ import {
   projects,
   projects_members,
   projectTags,
+  storedFiles,
   taskComments,
   tasks,
   user,
   userTags,
 } from '@/db/schema';
-import { memberColumns, toProjectMember } from './project-member';
+import { publicFileUrl } from '@/storage/public-file-url';
+import { memberShape, toProjectMember } from './project-member';
 
-export type ProjectRecord = typeof projects.$inferSelect;
+// O vínculo com o arquivo é interno: para fora vai só a URL da foto.
+const { image_file_id: _internal, ...projectColumns } =
+  getTableColumns(projects);
+
+export type ProjectRecord = Omit<typeof projects.$inferSelect, 'image_file_id'>;
 export type ProjectChanges = Partial<
   Pick<
     ProjectRecord,
@@ -105,9 +111,10 @@ export class ProjectsRepository {
     db: AppDatabase,
     where: SQL | undefined,
   ): Promise<ProjectWithTaskCounts[]> {
-    return db
+    const rows = await db
       .select({
-        ...getTableColumns(projects),
+        ...projectColumns,
+        image_key: storedFiles.object_key,
         tags: projectTagsJson,
         tasks_total: sql<number>`count(${tasks.id})::int`,
         tasks_done: sql<number>`count(${tasks.id}) filter (where ${tasks.status} = 'done')::int`,
@@ -115,9 +122,30 @@ export class ProjectsRepository {
       .from(projects_members)
       .innerJoin(projects, eq(projects.id, projects_members.projects_id))
       .leftJoin(tasks, eq(tasks.project_id, projects.id))
+      .leftJoin(storedFiles, eq(storedFiles.id, projects.image_file_id))
       .where(where)
-      .groupBy(projects.id)
+      .groupBy(projects.id, storedFiles.id)
       .orderBy(asc(projects.created_at), asc(projects.id));
+    return rows.map(({ image_key, ...project }) => ({
+      ...project,
+      image_url: image_key && publicFileUrl(image_key),
+    }));
+  }
+
+  /** Devolve o arquivo anterior. O bloqueio impede que duas trocas simultâneas vejam o mesmo. */
+  setImage(projectId: string, fileId: string | null): Promise<string | null> {
+    return this.drizzle.db.transaction(async (tx) => {
+      const [previous] = await tx
+        .select({ fileId: projects.image_file_id })
+        .from(projects)
+        .where(eq(projects.id, projectId))
+        .for('update');
+      await tx
+        .update(projects)
+        .set({ image_file_id: fileId })
+        .where(eq(projects.id, projectId));
+      return previous?.fileId ?? null;
+    });
   }
 
   async update(
@@ -128,7 +156,7 @@ export class ProjectsRepository {
       .update(projects)
       .set({ ...changes, updated_at: new Date().toISOString() })
       .where(eq(projects.id, projectId))
-      .returning();
+      .returning(projectColumns);
     return updated;
   }
 
@@ -138,7 +166,7 @@ export class ProjectsRepository {
       .from(projects_members)
       .where(eq(projects_members.projects_id, projectId));
     const rows = await this.drizzle.db.query.user.findMany({
-      columns: memberColumns,
+      ...memberShape,
       where: inArray(user.id, members),
       orderBy: [asc(user.first_name), asc(user.last_name), asc(user.id)],
     });
@@ -194,9 +222,11 @@ export class ProjectsRepository {
             task_id: tasks.id,
             task_title: tasks.title,
             actor: actorSelect,
+            avatar: { object_key: storedFiles.object_key },
           })
           .from(tasks)
           .innerJoin(user, eq(user.id, tasks.created_by))
+          .leftJoin(storedFiles, eq(storedFiles.id, user.avatar_file_id))
           .where(eq(tasks.project_id, projectId))
           .orderBy(desc(tasks.created_at), desc(tasks.id))
           .limit(limit),
@@ -207,10 +237,12 @@ export class ProjectsRepository {
             task_id: tasks.id,
             task_title: tasks.title,
             actor: actorSelect,
+            avatar: { object_key: storedFiles.object_key },
           })
           .from(taskComments)
           .innerJoin(tasks, eq(tasks.id, taskComments.task_id))
           .innerJoin(user, eq(user.id, taskComments.created_by))
+          .leftJoin(storedFiles, eq(storedFiles.id, user.avatar_file_id))
           .where(eq(tasks.project_id, projectId))
           .orderBy(desc(taskComments.created_at), desc(taskComments.id))
           .limit(limit),
@@ -219,9 +251,11 @@ export class ProjectsRepository {
             id: projectComments.id,
             created_at: projectComments.created_at,
             actor: actorSelect,
+            avatar: { object_key: storedFiles.object_key },
           })
           .from(projectComments)
           .innerJoin(user, eq(user.id, projectComments.created_by))
+          .leftJoin(storedFiles, eq(storedFiles.id, user.avatar_file_id))
           .where(eq(projectComments.project_id, projectId))
           .orderBy(desc(projectComments.created_at), desc(projectComments.id))
           .limit(limit),
@@ -232,7 +266,7 @@ export class ProjectsRepository {
         id: `task_created:${row.id}`,
         type: 'task_created' as const,
         created_at: row.created_at,
-        actor: toProjectMember(row.actor),
+        actor: toProjectMember({ ...row.actor, avatar: row.avatar }),
         task_id: row.task_id,
         task_title: row.task_title,
       })),
@@ -240,7 +274,7 @@ export class ProjectsRepository {
         id: `task_comment:${row.id}`,
         type: 'task_comment' as const,
         created_at: row.created_at,
-        actor: toProjectMember(row.actor),
+        actor: toProjectMember({ ...row.actor, avatar: row.avatar }),
         task_id: row.task_id,
         task_title: row.task_title,
       })),
@@ -248,7 +282,7 @@ export class ProjectsRepository {
         id: `project_comment:${row.id}`,
         type: 'project_comment' as const,
         created_at: row.created_at,
-        actor: toProjectMember(row.actor),
+        actor: toProjectMember({ ...row.actor, avatar: row.avatar }),
         task_id: null,
         task_title: null,
       })),

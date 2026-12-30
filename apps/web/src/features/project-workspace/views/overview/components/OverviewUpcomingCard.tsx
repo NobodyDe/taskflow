@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Check, UserRound } from 'lucide-react'
 import { Link } from 'react-router'
 import type { TaskSummary } from '@taskflow/contracts'
+import PersonAvatar from '@/components/common/PersonAvatar'
 import { useMoveTask } from '@/features/tasks/api'
 import TaskPriorityIcon from '@/features/tasks/components/TaskPriorityIcon'
 import TaskStatusIcon from '@/features/tasks/components/TaskStatusIcon'
@@ -113,17 +114,20 @@ export default function OverviewUpcomingCard({
                   </time>
                 )}
 
-                <span
-                  style={{ backgroundColor: task.assignee?.color_hex }}
-                  title={fullName}
-                  className="grid size-6 shrink-0 place-items-center rounded-full border border-white/10 text-[10px] font-semibold text-zinc-400"
-                >
-                  {task.assignee ? (
-                    <span className="text-white">{task.assignee.initials}</span>
-                  ) : (
+                {task.assignee ? (
+                  <PersonAvatar
+                    person={task.assignee}
+                    title={fullName}
+                    className="size-6 border border-white/10 text-[10px]"
+                  />
+                ) : (
+                  <span
+                    title={fullName}
+                    className="grid size-6 shrink-0 place-items-center rounded-full border border-white/10 text-zinc-400"
+                  >
                     <UserRound className="size-3.5" aria-hidden />
-                  )}
-                </span>
+                  </span>
+                )}
               </li>
             )
           })}

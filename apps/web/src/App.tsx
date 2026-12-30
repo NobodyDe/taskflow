@@ -5,15 +5,20 @@ import Header from '@/components/Header'
 import Sidebar from '@/components/sidebar/Sidebar'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { usePreferencesModal } from '@/features/preferences/store/usePreferencesModal'
 import { useCreateProjectModal } from '@/features/projects/store/useCreateProjectModal'
 
 const CreateProjectModal = lazy(
   () => import('@/features/projects/components/create/CreateProjectModal')
 )
+const PreferencesModal = lazy(
+  () => import('@/features/preferences/components/PreferencesModal')
+)
 
 export default function App() {
   const navigate = useNavigate()
   const { isOpen, close } = useCreateProjectModal()
+  const { isOpen: isPreferencesOpen, close: closePreferences } = usePreferencesModal()
 
   function openProject(project: Project) {
     close()
@@ -32,6 +37,11 @@ export default function App() {
       {isOpen && (
         <Suspense>
           <CreateProjectModal onClose={close} onCreated={openProject} />
+        </Suspense>
+      )}
+      {isPreferencesOpen && (
+        <Suspense>
+          <PreferencesModal onClose={closePreferences} />
         </Suspense>
       )}
     </TooltipProvider>

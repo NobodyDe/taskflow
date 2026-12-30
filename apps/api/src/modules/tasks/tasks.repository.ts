@@ -19,7 +19,7 @@ import {
   tasks,
 } from '@/db/schema';
 import {
-  memberColumns,
+  memberShape,
   toProjectMember,
 } from '@/modules/projects/project-member';
 
@@ -29,7 +29,7 @@ const taskInProject = (projectId: string, id: string) =>
 const withoutBody = { description_json: false } as const;
 
 const taskRelations = {
-  assignee: { columns: memberColumns },
+  assignee: memberShape,
   tags: { columns: {}, with: { tag: true } },
 } as const;
 

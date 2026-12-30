@@ -5,6 +5,7 @@ export interface User {
   initials: string
   color_hex: string
   position: string
+  avatar_url: string | null
   created_at: string
   updated_at: string
 }

@@ -1,7 +1,10 @@
 import {
   Controller,
   Get,
+  HttpCode,
+  HttpStatus,
   Post,
+  Put,
   Body,
   Param,
   Delete,
@@ -16,6 +19,7 @@ import { CurrentUserDto } from '@/modules/users/dto/create-user.dto';
 import { CurrentUser } from '@/modules/auth/decorators/current-user.decorator';
 import { ProjectMemberGuard } from './guards/project-member.guard';
 import { UpdateProjectDto } from './dto/update-project.dto';
+import { AttachFileDto } from '@/modules/files/dto/attach-file.dto';
 
 @Controller('projects')
 export class ProjectsController {
@@ -59,6 +63,23 @@ export class ProjectsController {
       updateProjectDto.projectId,
       updateProjectDto,
     );
+  }
+
+  @Put(':projectId/image')
+  @UseGuards(JwtAuthGuard, ProjectMemberGuard)
+  setImage(
+    @Param('projectId') projectId: string,
+    @CurrentUser() user: CurrentUserDto,
+    @Body() dto: AttachFileDto,
+  ) {
+    return this.projectsService.setImage(projectId, user.userId, dto.file_id);
+  }
+
+  @Delete(':projectId/image')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(JwtAuthGuard, ProjectMemberGuard)
+  removeImage(@Param('projectId') projectId: string) {
+    return this.projectsService.removeImage(projectId);
   }
 
   @Delete(':id')

@@ -27,7 +27,13 @@ function ProjectTableRow({ project }: { project: ProjectWithTaskCounts }) {
 
   function handleRowClick(event: MouseEvent<HTMLTableRowElement>) {
     if (isEditing) return
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    if (
+      event.defaultPrevented ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
       return
     }
 
@@ -44,13 +50,10 @@ function ProjectTableRow({ project }: { project: ProjectWithTaskCounts }) {
   }
 
   return (
-    <TableRow
-      onClick={handleRowClick}
-      className={isEditing ? 'group' : 'group cursor-pointer'}
-    >
+    <TableRow onClick={handleRowClick} className={isEditing ? 'group' : 'group cursor-pointer'}>
       <TableCell className="min-w-56">
         <div className="flex items-center gap-3">
-          <ProjectColorBadge color={project.color_hex} size="sm" />
+          <ProjectColorBadge color={project.color_hex} imageUrl={project.image_url} size="sm" />
           {isEditing ? (
             <div onClick={(event) => event.stopPropagation()}>
               <ProjectEditForm project={project} onClose={() => setIsEditing(false)} compact />

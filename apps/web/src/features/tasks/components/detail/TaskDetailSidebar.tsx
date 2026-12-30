@@ -17,6 +17,7 @@ import {
   type TaskDetails,
   type UpdateTaskInput,
 } from '@taskflow/contracts'
+import PersonAvatar from '@/components/common/PersonAvatar'
 import TaskPriorityIcon from '@/features/tasks/components/TaskPriorityIcon'
 import TaskStatusIcon from '@/features/tasks/components/TaskStatusIcon'
 import TaskTagPicker from '@/features/tasks/components/TaskTagPicker'
@@ -44,15 +45,7 @@ const rowTriggerClass =
   'flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm font-medium text-zinc-200 transition-colors hover:bg-white/[0.05] data-[state=open]:bg-white/[0.06] disabled:opacity-60'
 
 function MemberAvatar({ member }: { member: ProjectMember }) {
-  return (
-    <span
-      aria-hidden
-      style={{ backgroundColor: member.color_hex }}
-      className="grid size-4 shrink-0 place-items-center rounded-full text-[9px] font-semibold text-white"
-    >
-      {member.initials}
-    </span>
-  )
+  return <PersonAvatar person={member} className="size-4" />
 }
 
 const unassignedIcon = (

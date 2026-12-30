@@ -8,6 +8,7 @@ import {
   UserRound,
 } from 'lucide-react'
 import { TASK_STATUSES, type TaskStatus, type TaskSummary } from '@taskflow/contracts'
+import PersonAvatar from '@/components/common/PersonAvatar'
 import TaskPriorityIcon from '@/features/tasks/components/TaskPriorityIcon'
 import TaskStatusIcon from '@/features/tasks/components/TaskStatusIcon'
 import TaskTags from '@/features/tasks/components/TaskTags'
@@ -92,17 +93,20 @@ export default function Card({ task, onOpen, onDelete, onStatusChange }: CardPro
           <span className="min-w-0 flex-1 text-sm leading-snug font-medium tracking-tight wrap-anywhere">
             {title}
           </span>
-          <span
-            className="ml-1 flex size-6 shrink-0 items-center justify-center rounded-full border border-white/10 text-[10px] font-semibold transition-opacity [@media(hover:hover)]:group-hover:opacity-0"
-            style={{ backgroundColor: assignee?.color_hex }}
-            title={fullName}
-          >
-            {assignee ? (
-              <span className="text-white">{assignee.initials}</span>
-            ) : (
+          {assignee ? (
+            <PersonAvatar
+              person={assignee}
+              title={fullName}
+              className="ml-1 size-6 border border-white/10 text-[10px] transition-opacity [@media(hover:hover)]:group-hover:opacity-0"
+            />
+          ) : (
+            <span
+              className="ml-1 flex size-6 shrink-0 items-center justify-center rounded-full border border-white/10 transition-opacity [@media(hover:hover)]:group-hover:opacity-0"
+              title={fullName}
+            >
               <UserRound size={13} aria-hidden />
-            )}
-          </span>
+            </span>
+          )}
         </span>
 
         {descriptionPreview && (

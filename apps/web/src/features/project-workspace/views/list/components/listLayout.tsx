@@ -1,5 +1,6 @@
 import { CircleUserRound } from 'lucide-react'
 import { PRIORITIES, TASK_STATUSES, type ProjectMember } from '@taskflow/contracts'
+import PersonAvatar from '@/components/common/PersonAvatar'
 import TaskPriorityIcon from '@/features/tasks/components/TaskPriorityIcon'
 import TaskStatusIcon from '@/features/tasks/components/TaskStatusIcon'
 import { NO_PRIORITY, TASK_PRIORITY_CONFIG } from '@/features/tasks/constants/taskPriority'
@@ -9,15 +10,7 @@ export const LIST_GRID_COLS =
   'grid grid-cols-[2.25rem_minmax(18rem,1fr)_8.5rem_10.5rem_7.5rem_8.5rem_9.5rem_2.5rem] items-center gap-2'
 
 export function MemberAvatar({ member }: { member: ProjectMember }) {
-  return (
-    <span
-      aria-hidden
-      style={{ backgroundColor: member.color_hex }}
-      className="grid size-4 shrink-0 place-items-center rounded-full text-[9px] font-semibold text-white"
-    >
-      {member.initials}
-    </span>
-  )
+  return <PersonAvatar person={member} className="size-4" />
 }
 
 export const UNASSIGNED_ICON = (

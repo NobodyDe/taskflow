@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { RichTextDoc } from '@taskflow/contracts';
 import { CacheService } from '@/redis/cache.service';
+import { FilesService } from '@/modules/files/files.service';
 import { UserTagsService } from '@/modules/user-tags/user-tags.service';
 import { UsersService } from '@/modules/users/users.service';
 import { ProjectsRepository } from './projects.repository';
@@ -36,6 +37,7 @@ describe('ProjectsService.create', () => {
         { provide: CacheService, useValue: cache },
         { provide: UsersService, useValue: users },
         { provide: UserTagsService, useValue: userTags },
+        { provide: FilesService, useValue: {} },
       ],
     }).compile();
     service = module.get(ProjectsService);
@@ -98,8 +100,8 @@ describe('ProjectsService.create', () => {
   it('apaga o cache da lista de cada membro', async () => {
     await service.create('dono', { ...input, member_ids: ['ana'] });
     expect(cache.invalidate).toHaveBeenCalledWith(
-      'projects:v2:user:dono',
-      'projects:v2:user:ana',
+      'projects:v3:user:dono',
+      'projects:v3:user:ana',
     );
   });
 });

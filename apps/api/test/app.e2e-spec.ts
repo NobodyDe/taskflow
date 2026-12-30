@@ -34,7 +34,7 @@ describe('Tarefas do projeto (HTTP, PostgreSQL e Redis)', () => {
   const projectId = randomUUID();
   const otherId = randomUUID();
   const url = `/projects/${projectId}/tasks`;
-  const cacheKeys = [owner, member].map((id) => `projects:v2:user:${id}`);
+  const cacheKeys = [owner, member].map((id) => `projects:v3:user:${id}`);
   let auth: { Authorization: string };
 
   beforeAll(async () => {
@@ -154,6 +154,7 @@ describe('Tarefas do projeto (HTTP, PostgreSQL e Redis)', () => {
       initials: 'TA',
       position: 'Dev',
       color_hex: '#123456',
+      avatar_url: null,
     }));
     expect(res.body).toHaveLength(2);
     expect(res.body).toEqual(expect.arrayContaining(members));

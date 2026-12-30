@@ -19,7 +19,7 @@ Requisitos: Node 22+, pnpm 10 (`corepack enable`), Docker.
 
 ```bash
 pnpm install
-cp apps/api/.env.example apps/api/.env      # preencha JWT_SECRET e JWT_REFRESH_SECRET
+cp apps/api/.env.example apps/api/.env      # preencha os JWT_* e o storage (veja Arquivos)
 cp apps/web/.env.example apps/web/.env
 pnpm db:up                                  # Postgres + Redis (docker compose)
 pnpm db:migrate
@@ -73,6 +73,38 @@ O `body_json` segue o formato do corpo da tarefa e vira o primeiro comentário d
 
 As tags de projeto pertencem ao usuário e são reutilizadas entre os projetos dele. As tags de tarefa continuam
 pertencendo ao projeto. Um nome repetido na lista do usuário retorna HTTP 409.
+
+## Arquivos
+
+As fotos de perfil e de projeto ficam no Cloudflare R2. O navegador envia o arquivo direto ao R2 por uma URL
+assinada. Na confirmação, a API confere o conteúdo, converte para WebP de até 512 × 512 e publica. O original
+não é guardado. Aceita PNG, JPEG, WebP, GIF (sem animação), AVIF, TIFF e SVG de até 5 MB.
+
+| Método | Rota | Resultado |
+|---|---|---|
+| POST | `/files/uploads` | Recebe `original_name`, `mime_type` e `size_bytes`. Devolve `file_id` e `upload_url`, que vale 5 minutos |
+| PUT | `/users/me/avatar` | Confirma o `file_id` como foto de perfil e devolve `avatar_url` |
+| DELETE | `/users/me/avatar` | Remove a foto de perfil |
+| PUT | `/projects/:projectId/image` | Confirma o `file_id` como foto do projeto e devolve `image_url` |
+| DELETE | `/projects/:projectId/image` | Remove a foto do projeto |
+
+Entre as duas etapas, o navegador faz `PUT` na `upload_url` com o mesmo tipo e tamanho declarados. Outro valor
+recebe 403 do R2. Cada envio só pode ser confirmado uma vez, por quem o criou.
+
+A tabela `stored_files` guarda só a chave do objeto. A URL é montada na resposta, então trocar de domínio não
+altera o banco. O resto da API usa apenas o `StorageService` (`apps/api/src/storage`).
+
+### Configuração do bucket
+
+1. Preencha em `apps/api/.env` as variáveis `PUBLIC_STORAGE_BUCKET`, `STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY`,
+   `STORAGE_SECRET_KEY` e `DEV_CDN_PUBLIC_URL`. Sem elas, a API não sobe. `CDN_PUBLIC_URL` tem prioridade quando
+   preenchida. O domínio `r2.dev` tem limite de requisições, então produção precisa de domínio próprio.
+2. Libere no CORS do bucket o método `PUT` e o cabeçalho `content-type` para a origem do web.
+3. Crie uma regra de lifecycle que apague `uploads/` após 1 dia. Ela limpa os envios abandonados.
+
+**Antes de produção:** hoje o original passa pelo bucket público, em `uploads/`, até a confirmação. Mova essa etapa
+para um bucket privado antes de publicar o app ou de guardar qualquer arquivo privado. No R2, o acesso público vale
+para o bucket inteiro: a coluna `visibility` sozinha não protege nada.
 
 ## Tarefas
 

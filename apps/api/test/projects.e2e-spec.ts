@@ -84,7 +84,7 @@ describe('Criação de projeto (HTTP, PostgreSQL e Redis)', () => {
     await db.delete(userTags).where(inArray(userTags.user_id, people));
     await app
       .get(RedisService)
-      .client.del(...people.map((id) => `projects:v2:user:${id}`));
+      .client.del(...people.map((id) => `projects:v3:user:${id}`));
   });
 
   afterAll(async () => {
@@ -92,7 +92,7 @@ describe('Criação de projeto (HTTP, PostgreSQL e Redis)', () => {
       await db.delete(user).where(inArray(user.id, people));
       await app
         .get(RedisService)
-        .client.del(...people.map((id) => `projects:v2:user:${id}`));
+        .client.del(...people.map((id) => `projects:v3:user:${id}`));
     } finally {
       await app.close();
     }
@@ -118,6 +118,7 @@ describe('Criação de projeto (HTTP, PostgreSQL e Redis)', () => {
       initials: 'TA',
       position: 'Dev',
       color_hex: '#123456',
+      avatar_url: null,
     });
   });
 

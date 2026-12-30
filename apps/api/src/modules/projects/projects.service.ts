@@ -7,15 +7,17 @@ import type { RichTextDoc } from '@taskflow/contracts';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { ProjectsRepository } from './projects.repository';
+import { FilesService } from '@/modules/files/files.service';
 import { richTextToText } from '@/modules/tasks/rich-text';
 import { UserTagsService } from '@/modules/user-tags/user-tags.service';
 import { UsersService } from '@/modules/users/users.service';
 import { CacheService } from '@/redis/cache.service';
+import { publicFileUrl } from '@/storage/public-file-url';
 
 // Projetos mudam pouco; o TTL é só rede de segurança — a invalidação é quem garante dado fresco.
 const USER_PROJECTS_TTL_SECONDS = 10 * 60;
 // A versão muda junto com o formato da lista, para nunca ler um formato antigo do cache.
-const userProjectsKey = (userId: string) => `projects:v2:user:${userId}`;
+const userProjectsKey = (userId: string) => `projects:v3:user:${userId}`;
 
 @Injectable()
 export class ProjectsService {
@@ -24,6 +26,7 @@ export class ProjectsService {
     private readonly cache: CacheService,
     private readonly users: UsersService,
     private readonly userTags: UserTagsService,
+    private readonly files: FilesService,
   ) {}
 
   async create(ownerId: string, dto: CreateProjectDto) {
@@ -85,6 +88,17 @@ export class ProjectsService {
     return updatedProject;
   }
 
+  /** A foto anterior só é apagada depois que a nova já está valendo. */
+  async setImage(projectId: string, userId: string, fileId: string) {
+    const file = await this.files.publishImage(userId, fileId, 'projects');
+    await this.replaceImage(projectId, file.id);
+    return { image_url: publicFileUrl(file.object_key) };
+  }
+
+  removeImage(projectId: string): Promise<void> {
+    return this.replaceImage(projectId, null);
+  }
+
   /**
    * O projeto aparece na lista de cada membro, então todas essas listas ficaram velhas.
    * Público porque mudanças em tarefas alteram a contagem de tarefas da lista.
@@ -102,6 +116,15 @@ export class ProjectsService {
 
   remove(id: number) {
     return `This action removes a #${id} project`;
+  }
+
+  private async replaceImage(projectId: string, fileId: string | null) {
+    const previousId = await this.projectsRepository.setImage(
+      projectId,
+      fileId,
+    );
+    await this.invalidateMembersCache(projectId);
+    if (previousId) await this.files.remove(previousId);
   }
 
   /** Quem não é membro não vê o projeto, então dono e líder sempre entram. */
