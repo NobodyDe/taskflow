@@ -1,4 +1,4 @@
-import { LogOut, Settings } from 'lucide-react'
+import { LogOut, Settings, SlidersHorizontal } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,14 +12,12 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
+import { usePreferencesModal } from '@/features/preferences/store/usePreferencesModal'
 import { useAuthStore } from '@/stores/useAuthStore'
 
-interface ProfileButtonProps {
-  onSettingsClick?: () => void
-}
-
-export default function ProfileButton({ onSettingsClick }: ProfileButtonProps) {
+export default function ProfileButton() {
   const { user, logout } = useAuthStore()
+  const openPreferences = usePreferencesModal((state) => state.open)
   const { isMobile } = useSidebar()
 
   const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || 'Usuário'
@@ -60,9 +58,9 @@ export default function ProfileButton({ onSettingsClick }: ProfileButtonProps) {
             sideOffset={8}
             className="w-52 border-border bg-popover text-popover-foreground"
           >
-            <DropdownMenuItem onClick={onSettingsClick} className="gap-2">
-              <Settings className="size-4" />
-              <span>Configurações</span>
+            <DropdownMenuItem onClick={() => openPreferences('profile')} className="gap-2">
+              <SlidersHorizontal className="size-4" />
+              <span>Preferências</span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
