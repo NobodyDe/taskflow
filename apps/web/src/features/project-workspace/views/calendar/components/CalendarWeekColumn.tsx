@@ -1,26 +1,38 @@
 import { Plus } from 'lucide-react'
-import type { TaskSummary } from '@taskflow/contracts'
+import type { ProjectWithTaskCounts, TaskSummary } from '@taskflow/contracts'
 import { useTaskDrop } from '@/features/tasks/dnd/useTaskDnd'
 import type { CalendarDay } from '../utils/calendarDates'
+import type { ProjectCalendarEvent } from '../utils/groupProjectsByDate'
+import CalendarProjectPill from './CalendarProjectPill'
 import CalendarWeekTaskCard from './CalendarWeekTaskCard'
+
+const EMPTY_PROJECT_EVENTS: readonly ProjectCalendarEvent[] = []
 
 interface CalendarWeekColumnProps {
   day: CalendarDay
   tasks: readonly TaskSummary[]
-  onOpenTask: (taskId: string) => void
-  onCreateTask: (dueDate: string) => void
+  projectEvents?: readonly ProjectCalendarEvent[]
+  projectsById?: ReadonlyMap<string, ProjectWithTaskCounts>
+  onOpenTask: (task: TaskSummary) => void
+  onOpenProject?: (projectId: string) => void
+  onCreateTask?: (dueDate: string) => void
 }
 
 export default function CalendarWeekColumn({
   day,
   tasks,
+  projectEvents = EMPTY_PROJECT_EVENTS,
+  projectsById,
   onOpenTask,
+  onOpenProject,
   onCreateTask,
 }: CalendarWeekColumnProps) {
   const { ref, isDropTarget } = useTaskDrop(`calendar-week:${day.key}`, {
     label: day.fullLabel,
     changes: { due_date: day.key },
   })
+
+  const isEmpty = projectEvents.length === 0 && tasks.length === 0
 
   return (
     <section
@@ -41,28 +53,41 @@ export default function CalendarWeekColumn({
           {day.dayNumber}
         </time>
         <span className="text-xs font-medium text-muted-foreground">{day.weekdayShort}</span>
-        <button
-          type="button"
-          onClick={() => onCreateTask(day.key)}
-          aria-label={`Nova tarefa em ${day.fullLabel}`}
-          title={`Nova tarefa em ${day.fullLabel}`}
-          className="ml-auto grid size-6 place-items-center self-center rounded-md text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
-        >
-          <Plus className="size-3.5" aria-hidden />
-        </button>
+        {onCreateTask && (
+          <button
+            type="button"
+            onClick={() => onCreateTask(day.key)}
+            aria-label={`Nova tarefa em ${day.fullLabel}`}
+            title={`Nova tarefa em ${day.fullLabel}`}
+            className="ml-auto grid size-6 place-items-center self-center rounded-md text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+          >
+            <Plus className="size-3.5" aria-hidden />
+          </button>
+        )}
       </header>
 
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-2.5">
-        {tasks.length === 0 ? (
+        {isEmpty ? (
           <p className="px-0.5 py-1 text-xs text-subtle">Sem tarefas</p>
         ) : (
-          tasks.map((task) => (
-            <CalendarWeekTaskCard
-              key={task.id}
-              task={task}
-              onOpen={() => onOpenTask(task.id)}
-            />
-          ))
+          <>
+            {projectEvents.map((event) => (
+              <CalendarProjectPill
+                key={event.id}
+                event={event}
+                variant="week"
+                onOpen={() => onOpenProject?.(event.project.id)}
+              />
+            ))}
+            {tasks.map((task) => (
+              <CalendarWeekTaskCard
+                key={task.id}
+                task={task}
+                project={projectsById?.get(task.project_id)}
+                onOpen={() => onOpenTask(task)}
+              />
+            ))}
+          </>
         )}
       </div>
     </section>

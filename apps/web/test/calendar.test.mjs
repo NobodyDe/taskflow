@@ -7,6 +7,7 @@ import {
   navigateCalendar,
   toDateKey,
 } from '../src/features/project-workspace/views/calendar/utils/calendarDates.ts'
+import { groupProjectsByDate } from '../src/features/project-workspace/views/calendar/utils/groupProjectsByDate.ts'
 import { groupCalendarTasks } from '../src/features/project-workspace/views/calendar/utils/groupTasksByDate.ts'
 import { DEFAULT_TASKS_FILTER_STATE } from '../src/features/project-workspace/views/utils/applyTaskFilters.ts'
 import { newTaskDraft } from '../src/features/tasks/components/create/taskDraft.ts'
@@ -144,4 +145,56 @@ test('agrupa tarefas no dia exato, respeita filtros e separa tarefas sem prazo o
 test('newTaskDraft aceita dueDate inicial para criação a partir de um dia do calendário', () => {
   const draft = newTaskDraft('projeto', 'todo', '2026-12-28')
   assert.equal(draft.due_date, '2026-12-28')
+})
+
+test('agrupa projetos nas datas de início (created_at) e conclusão (due_at) com start antes de due', () => {
+  const projects = [
+    {
+      id: 'p1',
+      name: 'Beta',
+      description: '',
+      color_hex: '#5e6ad2',
+      status: 'in_progress',
+      owner_id: 'u1',
+      lead_id: null,
+      created_at: '2026-12-10T15:00:00Z',
+      due_at: '2026-12-20T15:00:00Z',
+      updated_at: '2026-12-10T15:00:00Z',
+      tasks_total: 2,
+      tasks_done: 1,
+      image_url: null,
+      tags: [],
+    },
+    {
+      id: 'p2',
+      name: 'Alpha',
+      description: '',
+      color_hex: '#5cba86',
+      status: 'planned',
+      owner_id: 'u1',
+      lead_id: null,
+      created_at: '2026-12-20T15:00:00Z',
+      due_at: '2026-12-20T18:00:00Z',
+      updated_at: '2026-12-20T15:00:00Z',
+      tasks_total: 0,
+      tasks_done: 0,
+      image_url: null,
+      tags: [],
+    },
+  ]
+
+  const grouped = groupProjectsByDate(projects)
+
+  assert.deepEqual(
+    grouped.get('2026-12-10')?.map((event) => [event.project.id, event.kind]),
+    [['p1', 'start']]
+  )
+  assert.deepEqual(
+    grouped.get('2026-12-20')?.map((event) => [event.project.id, event.kind]),
+    [
+      ['p2', 'start'],
+      ['p2', 'due'],
+      ['p1', 'due'],
+    ]
+  )
 })

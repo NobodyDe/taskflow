@@ -33,6 +33,13 @@ const taskRelations = {
   tags: { columns: {}, with: { tag: true } },
 } as const;
 
+const attachmentsCountExtra = {
+  attachments_count:
+    sql<number>`(select count(*)::int from ${taskAttachments} a where a.task_id = ${tasks.id})`.as(
+      'attachments_count',
+    ),
+} as const;
+
 @Injectable()
 export class TasksRepository {
   constructor(private readonly drizzle: DrizzleService) {}
@@ -43,12 +50,27 @@ export class TasksRepository {
       where: eq(tasks.project_id, projectId),
       orderBy: [asc(tasks.status), asc(tasks.position), asc(tasks.id)],
       with: taskRelations,
-      extras: {
-        attachments_count:
-          sql<number>`(select count(*)::int from ${taskAttachments} a where a.task_id = ${tasks.id})`.as(
-            'attachments_count',
-          ),
-      },
+      extras: attachmentsCountExtra,
+    });
+    return rows.map(({ assignee, tags, ...task }) => ({
+      ...task,
+      assignee: assignee && toProjectMember(assignee),
+      tags: tags.map(({ tag }) => tag),
+    }));
+  }
+
+  async findAllForUser(userId: string): Promise<TaskSummary[]> {
+    const userProjectIds = this.drizzle.db
+      .select({ id: projects_members.projects_id })
+      .from(projects_members)
+      .where(eq(projects_members.users_id, userId));
+
+    const rows = await this.drizzle.db.query.tasks.findMany({
+      columns: withoutBody,
+      where: inArray(tasks.project_id, userProjectIds),
+      orderBy: [asc(tasks.status), asc(tasks.position), asc(tasks.id)],
+      with: taskRelations,
+      extras: attachmentsCountExtra,
     });
     return rows.map(({ assignee, tags, ...task }) => ({
       ...task,
