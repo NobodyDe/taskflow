@@ -2,7 +2,7 @@ import type { CommentBase } from '@taskflow/contracts'
 import { formatFullDate } from '@/lib/date/formatFullDate'
 import { formatRelativeTime } from '@/lib/date/formatRelativeTime'
 import { parseApiDate } from '@/lib/date/parseApiDate'
-import CommentAvatar from './CommentAvatar'
+import PersonAvatar from '@/components/common/PersonAvatar'
 import CommentBody from './CommentBody'
 
 export default function CommentItem({ comment }: { comment: CommentBase }) {
@@ -12,7 +12,7 @@ export default function CommentItem({ comment }: { comment: CommentBase }) {
   return (
     <article className="px-[18px] py-4">
       <header className="flex items-center gap-2.5 text-sm leading-5">
-        <CommentAvatar initials={author.initials} color={author.color_hex} />
+        <PersonAvatar person={author} />
         <span className="min-w-0 truncate font-semibold text-white">
           {`${author.first_name} ${author.last_name}`.trim()}
         </span>

@@ -2,7 +2,7 @@ import { CircleUserRound, Users } from 'lucide-react'
 import { PROJECT_STATUSES, type ProjectMember } from '@taskflow/contracts'
 import { useCreateUserTag, useUserTags } from '@/features/tags/api'
 import TagPicker from '@/features/tags/components/TagPicker'
-import CommentAvatar from '@/features/tasks/components/comments/CommentAvatar'
+import PersonAvatar from '@/components/common/PersonAvatar'
 import TaskDueDatePicker from '@/features/tasks/components/create/TaskDueDatePicker'
 import TaskPicker from '@/features/tasks/components/create/TaskPicker'
 import { useUsers } from '@/features/users/api'
@@ -27,10 +27,6 @@ const statusOptions = PROJECT_STATUSES.map((value, index) => ({
   icon: <ProjectStatusIcon status={value} />,
 }))
 const noLeadIcon = <CircleUserRound className="size-4 shrink-0" strokeDasharray="3 3" aria-hidden />
-
-function Avatar({ person }: { person: ProjectMember }) {
-  return <CommentAvatar initials={person.initials} color={person.color_hex} />
-}
 
 export default function ProjectProperties({
   draft,
@@ -61,7 +57,7 @@ export default function ProjectProperties({
       value: person.id,
       label: role ? `${name} (${role})` : name,
       detail: person.position,
-      icon: <Avatar person={person} />,
+      icon: <PersonAvatar person={person} />,
     }
   }
 
@@ -115,7 +111,7 @@ export default function ProjectProperties({
       >
         {lead ? (
           <>
-            <Avatar person={lead} />
+            <PersonAvatar person={lead} />
             <span className="max-w-40 truncate font-semibold text-[#dedee0]">
               {lead.first_name}
             </span>
@@ -139,7 +135,7 @@ export default function ProjectProperties({
           <>
             <span className="flex -space-x-1.5">
               {members.slice(0, MAX_AVATARS).map((person) => (
-                <Avatar key={person.id} person={person} />
+                <PersonAvatar key={person.id} person={person} />
               ))}
             </span>
             <span className="font-semibold text-[#dedee0]">{members.length} membros</span>

@@ -1,4 +1,5 @@
 import { LogOut, Settings, SlidersHorizontal } from 'lucide-react'
+import PersonAvatar from '@/components/common/PersonAvatar'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,11 +13,13 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
+import { useCurrentPerson } from '@/features/preferences/api'
 import { usePreferencesModal } from '@/features/preferences/store/usePreferencesModal'
 import { useAuthStore } from '@/stores/useAuthStore'
 
 export default function ProfileButton() {
-  const { user, logout } = useAuthStore()
+  const logout = useAuthStore((state) => state.logout)
+  const user = useCurrentPerson()
   const openPreferences = usePreferencesModal((state) => state.open)
   const { isMobile } = useSidebar()
 
@@ -32,12 +35,7 @@ export default function ProfileButton() {
               tooltip={fullName}
               className="rounded-lg px-2 hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent"
             >
-              <div
-                className="flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
-                style={{ backgroundColor: user?.color_hex ?? '#52525b' }}
-              >
-                {user?.initials ?? 'US'}
-              </div>
+              <PersonAvatar person={user} className="size-8 text-xs" />
 
               <div className="grid flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
                 <span className="truncate text-sm font-medium text-sidebar-foreground">

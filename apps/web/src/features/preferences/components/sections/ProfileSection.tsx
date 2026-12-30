@@ -1,23 +1,23 @@
 import { Pencil } from 'lucide-react'
-import { useAuthStore } from '@/stores/useAuthStore'
-import { useCurrentUserProfile } from '../../api'
+import ImagePicker from '@/components/common/ImagePicker'
+import PersonAvatar from '@/components/common/PersonAvatar'
+import { imageErrorMessage } from '@/features/files/api'
+import { useCurrentPerson, useCurrentUserProfile, useSaveAvatar } from '../../api'
 
 const fieldInputClass =
   'h-9 w-full rounded-lg border border-input bg-secondary px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none sm:w-64'
 
 export default function ProfileSection() {
-  const sessionUser = useAuthStore((state) => state.user)
+  const currentPerson = useCurrentPerson()
+  const saveAvatar = useSaveAvatar()
   const { data: profile } = useCurrentUserProfile()
 
-  const firstName = profile?.first_name ?? sessionUser?.first_name ?? ''
-  const lastName = profile?.last_name ?? sessionUser?.last_name ?? ''
+  const firstName = profile?.first_name ?? currentPerson?.first_name ?? ''
+  const lastName = profile?.last_name ?? currentPerson?.last_name ?? ''
   const fullName = [firstName, lastName].filter(Boolean).join(' ')
-  const title = profile?.position ?? sessionUser?.position ?? ''
+  const title = profile?.position ?? currentPerson?.position ?? ''
   const email = profile?.email ?? ''
   const username = email ? email.split('@')[0] : ''
-  const colorHex = profile?.color_hex ?? sessionUser?.color_hex ?? '#52525b'
-  const initials =
-    ((firstName[0] ?? '') + (lastName[0] ?? '')).toUpperCase() || sessionUser?.initials || 'US'
 
   return (
     <div className="mx-auto w-full max-w-[660px] px-6 py-10 sm:px-10 sm:py-12">
@@ -29,21 +29,25 @@ export default function ProfileSection() {
       >
         <div className="flex items-center justify-between gap-4 px-5 py-4">
           <span className="text-sm font-medium text-foreground">Profile picture</span>
-          <div
-            className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/10 text-xs font-semibold text-white"
-            style={{ backgroundColor: colorHex }}
-            title={fullName || 'Avatar do perfil'}
+          <ImagePicker
+            label="Alterar foto de perfil"
+            hasImage={Boolean(currentPerson?.avatar_url)}
+            isPending={saveAvatar.isPending}
+            error={imageErrorMessage(saveAvatar.error)}
+            onChange={saveAvatar.mutate}
+            className="flex-row-reverse"
           >
-            {initials}
-          </div>
+            <PersonAvatar
+              person={currentPerson}
+              className="size-9 border border-white/10 text-xs"
+            />
+          </ImagePicker>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
           <span className="text-sm font-medium text-foreground">Email</span>
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="truncate text-sm font-medium text-foreground">
-              {email || '—'}
-            </span>
+            <span className="truncate text-sm font-medium text-foreground">{email || '—'}</span>
             <button
               type="button"
               disabled

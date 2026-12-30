@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import type { ProjectActivityItem } from '@taskflow/contracts'
+import PersonAvatar from '@/components/common/PersonAvatar'
 import { useProjectActivity } from '@/features/projects/api'
 import { formatFullDate } from '@/lib/date/formatFullDate'
 import { formatRelativeTime } from '@/lib/date/formatRelativeTime'
@@ -33,13 +34,7 @@ function ActivityRow({
 
   return (
     <li className="flex items-center gap-3 py-2 text-sm">
-      <span
-        aria-hidden
-        style={{ backgroundColor: item.actor.color_hex }}
-        className="grid size-6 shrink-0 place-items-center rounded-full text-[10px] font-semibold text-white"
-      >
-        {item.actor.initials}
-      </span>
+      <PersonAvatar person={item.actor} className="size-6 text-[10px]" />
 
       <p className="min-w-0 flex-1 truncate text-muted-foreground">
         <span className="font-medium text-foreground">{actorLabel}</span>{' '}

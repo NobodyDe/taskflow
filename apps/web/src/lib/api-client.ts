@@ -54,6 +54,16 @@ function send(path: string, { method = 'GET', body, params }: RequestOptions) {
   })
 }
 
+/** Envio direto ao storage: a própria URL autoriza, então não leva cookies nem token. */
+export async function uploadToUrl(url: string, file: File): Promise<void> {
+  const response = await fetch(url, {
+    method: 'PUT',
+    headers: { 'Content-Type': file.type },
+    body: file,
+  })
+  if (!response.ok) throw new ApiError(response.status, await parseBody(response))
+}
+
 async function renewSession() {
   const { ok } = await send('/auth/refresh', { method: 'POST' })
   const token = ok && Cookies.get('access_token')

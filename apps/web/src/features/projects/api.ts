@@ -8,6 +8,7 @@ import {
   type ProjectWithTaskCounts,
   type UpdateProjectInput,
 } from '@taskflow/contracts'
+import { uploadImage } from '@/features/files/api'
 import { request } from '@/lib/api-client'
 
 export const projectKeys = {
@@ -103,6 +104,36 @@ export function useUpdateProject() {
         old?.map((project) =>
           project.id === updatedProject.id ? { ...project, ...updatedProject } : project
         )
+      )
+    },
+  })
+}
+
+/** null remove a foto. Devolve a URL que passa a valer. */
+export async function saveProjectImage(projectId: string, file: File | null) {
+  const path = `/projects/${projectId}/image`
+  if (!file) {
+    await request(path, { method: 'DELETE' })
+    return null
+  }
+  const file_id = await uploadImage(file)
+  const { image_url } = await request<{ image_url: string }>(path, {
+    method: 'PUT',
+    body: { file_id },
+  })
+  return image_url
+}
+
+export function useSaveProjectImage(projectId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (file: File | null) => saveProjectImage(projectId, file),
+    onSuccess: async (image_url) => {
+      // Uma lista pedida antes da troca traria de volta a URL que já foi apagada.
+      await queryClient.cancelQueries({ queryKey: projectKeys.all })
+      queryClient.setQueryData<ProjectWithTaskCounts[]>(projectKeys.all, (old) =>
+        old?.map((project) => (project.id === projectId ? { ...project, image_url } : project))
       )
     },
   })
