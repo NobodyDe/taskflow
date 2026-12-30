@@ -124,12 +124,17 @@ export async function saveProjectImage(projectId: string, file: File | null) {
   return image_url
 }
 
-export function useSaveProjectImage(projectId: string) {
+interface SaveProjectImageInput {
+  projectId: string
+  file: File | null
+}
+
+export function useSaveProjectImage() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (file: File | null) => saveProjectImage(projectId, file),
-    onSuccess: async (image_url) => {
+    mutationFn: ({ projectId, file }: SaveProjectImageInput) => saveProjectImage(projectId, file),
+    onSuccess: async (image_url, { projectId }) => {
       // Uma lista pedida antes da troca traria de volta a URL que já foi apagada.
       await queryClient.cancelQueries({ queryKey: projectKeys.all })
       queryClient.setQueryData<ProjectWithTaskCounts[]>(projectKeys.all, (old) =>

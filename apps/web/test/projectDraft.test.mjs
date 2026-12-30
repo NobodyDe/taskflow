@@ -12,11 +12,13 @@ const body = {
   content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Briefing' }] }],
 }
 
-test('o rascunho começa em backlog, laranja, sem líder e com 30 dias de prazo', () => {
+test('o rascunho começa em backlog, laranja, sem ícone, imagem ou líder e com 30 dias de prazo', () => {
   assert.deepEqual(newProjectDraft(new Date(2026, 11, 29, 23, 30)), {
     name: '',
     description: '',
     color_hex: '#f2803a',
+    icon: null,
+    image: null,
     status: 'backlog',
     lead_id: null,
     member_ids: [],
@@ -26,11 +28,13 @@ test('o rascunho começa em backlog, laranja, sem líder e com 30 dias de prazo'
   })
 })
 
-test('o POST remove espaços das pontas e envia o prazo ao meio-dia local', () => {
+test('o POST remove espaços das pontas, envia o prazo ao meio-dia local e deixa a imagem de fora', () => {
   const draft = {
     ...newProjectDraft(),
     name: '  Site novo  ',
     description: '  Resumo  ',
+    icon: 'rocket',
+    image: new File(['x'], 'capa.png', { type: 'image/png' }),
     status: 'planned',
     lead_id: 'lider',
     member_ids: ['ana'],
@@ -42,6 +46,7 @@ test('o POST remove espaços das pontas e envia o prazo ao meio-dia local', () =
     name: 'Site novo',
     description: 'Resumo',
     color_hex: '#f2803a',
+    icon: 'rocket',
     status: 'planned',
     lead_id: 'lider',
     member_ids: ['ana'],

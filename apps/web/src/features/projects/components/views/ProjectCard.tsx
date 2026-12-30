@@ -19,7 +19,11 @@ export default function ProjectCard({ project }: { project: ProjectWithTaskCount
   return (
     <article className="group relative flex flex-col rounded-xl border border-border bg-card p-5 transition-colors hover:border-line has-[a:focus-visible]:border-ring">
       <header className="flex items-center gap-3">
-        <ProjectColorBadge color={project.color_hex} imageUrl={project.image_url} />
+        <ProjectColorBadge
+          color={project.color_hex}
+          icon={project.icon}
+          imageUrl={project.image_url}
+        />
         <h3 className="min-w-0 flex-1 truncate text-[15px] font-semibold text-foreground">
           {isEditing ? (
             project.name

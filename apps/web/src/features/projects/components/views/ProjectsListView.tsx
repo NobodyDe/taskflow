@@ -15,7 +15,11 @@ function ProjectListRow({ project }: { project: ProjectWithTaskCounts }) {
   return (
     <li className="group relative flex flex-col gap-3 px-4 py-3.5 transition-colors hover:bg-hover/60 md:flex-row md:items-center md:justify-between md:gap-6">
       <div className="flex min-w-0 flex-1 items-center gap-3.5">
-        <ProjectColorBadge color={project.color_hex} imageUrl={project.image_url} />
+        <ProjectColorBadge
+          color={project.color_hex}
+          icon={project.icon}
+          imageUrl={project.image_url}
+        />
 
         <div className="min-w-0 flex-1">
           {isEditing ? (

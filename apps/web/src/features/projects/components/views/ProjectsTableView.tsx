@@ -53,7 +53,12 @@ function ProjectTableRow({ project }: { project: ProjectWithTaskCounts }) {
     <TableRow onClick={handleRowClick} className={isEditing ? 'group' : 'group cursor-pointer'}>
       <TableCell className="min-w-56">
         <div className="flex items-center gap-3">
-          <ProjectColorBadge color={project.color_hex} imageUrl={project.image_url} size="sm" />
+          <ProjectColorBadge
+            color={project.color_hex}
+            icon={project.icon}
+            imageUrl={project.image_url}
+            size="sm"
+          />
           {isEditing ? (
             <div onClick={(event) => event.stopPropagation()}>
               <ProjectEditForm project={project} onClose={() => setIsEditing(false)} compact />

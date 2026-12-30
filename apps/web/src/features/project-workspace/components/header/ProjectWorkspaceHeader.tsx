@@ -2,12 +2,9 @@ import { useState } from 'react'
 import { Ellipsis, Settings, Share2, Star, UserPlus } from 'lucide-react'
 import { cn } from 'cn'
 import type { ProjectWithTaskCounts } from '@taskflow/contracts'
-import ImagePicker from '@/components/common/ImagePicker'
 import PersonAvatar from '@/components/common/PersonAvatar'
-import { imageErrorMessage } from '@/features/files/api'
 import { useCurrentPerson } from '@/features/preferences/api'
-import { useSaveProjectImage } from '@/features/projects/api'
-import ProjectColorBadge from '@/features/projects/components/shared/ProjectColorBadge'
+import ProjectIconEditor from './ProjectIconEditor'
 import ProjectStatusDropdown from './ProjectStatusDropdown'
 import ProjectWorkspaceTabs from './ProjectWorkspaceTabs'
 
@@ -18,21 +15,12 @@ interface ProjectWorkspaceHeaderProps {
 export default function ProjectWorkspaceHeader({ project }: ProjectWorkspaceHeaderProps) {
   const [isStarred, setIsStarred] = useState(false)
   const user = useCurrentPerson()
-  const saveImage = useSaveProjectImage(project.id)
 
   return (
     <header className="shrink-0 border-b border-border bg-background px-6 pt-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
-          <ImagePicker
-            label="Alterar foto do projeto"
-            hasImage={Boolean(project.image_url)}
-            isPending={saveImage.isPending}
-            error={imageErrorMessage(saveImage.error)}
-            onChange={saveImage.mutate}
-          >
-            <ProjectColorBadge color={project.color_hex} imageUrl={project.image_url} />
-          </ImagePicker>
+          <ProjectIconEditor key={project.id} project={project} />
 
           <h1 className="truncate text-lg font-semibold tracking-tight text-foreground sm:text-xl">
             {project.name}
