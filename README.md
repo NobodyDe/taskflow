@@ -64,12 +64,19 @@ Os status são `backlog` (padrão), `planned`, `in_progress`, `completed` e `can
 | POST | `/users/me/tags` | Cria uma tag com `name` (até 80 caracteres) e `color_hex` (#RRGGBB) |
 
 Todas exigem um token de acesso. O POST de projetos exige `name` (até 120 caracteres) e `color_hex`, e
-aceita `description`, `status`, `due_at`, `lead_id`, `member_ids`, `tag_ids` e `body_json`. Sem `due_at`, o
-prazo é de 30 dias. O token identifica o dono. Dono e líder sempre entram como membros, e o líder não ganha
+aceita `icon`, `description`, `status`, `due_at`, `lead_id`, `member_ids`, `tag_ids` e `body_json`. Sem
+`due_at`, o prazo é de 30 dias. O token identifica o dono. Dono e líder sempre entram como membros, e o líder não ganha
 permissão extra.
 
 O `body_json` segue o formato do corpo da tarefa e vira o primeiro comentário do projeto. Um corpo sem texto
 é ignorado. Projeto, membros, tags e comentário são gravados em uma única transação.
+
+O `icon` é só o nome de um ícone, como `rocket`. A API confere o formato, mas não conhece a lista: sem ícone, ou
+com um nome desconhecido, o web mostra o cubo. Se o projeto tem imagem, ela aparece no lugar do ícone.
+
+Para mudar os ícones disponíveis, edite `apps/web/src/features/projects/constants/projectIcons.ts` com nomes do
+[Phosphor](https://phosphoricons.com) e termos de busca em português. Depois rode `pnpm --filter web icons`, que
+extrai só os desenhos usados.
 
 As tags de projeto pertencem ao usuário e são reutilizadas entre os projetos dele. As tags de tarefa continuam
 pertencendo ao projeto. Um nome repetido na lista do usuário retorna HTTP 409.
