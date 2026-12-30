@@ -1,16 +1,21 @@
 import { Injectable } from '@nestjs/common';
-import type { ProjectMember } from '@taskflow/contracts';
+import type { ProjectMember, User } from '@taskflow/contracts';
 import { asc, count, eq, inArray } from 'drizzle-orm';
 import { DrizzleService } from '@/db/drizzle.provider';
 import { user } from '@/db/schema';
+import { publicFileUrl } from '@/storage/public-file-url';
 import {
-  memberColumns,
+  memberShape,
   toProjectMember,
 } from '@/modules/projects/project-member';
 
 export type UserRecord = typeof user.$inferSelect;
 export type NewUserRecord = typeof user.$inferInsert;
-export type PublicUserRecord = Omit<UserRecord, 'password_hash'>;
+export type PublicUserRecord = Omit<
+  UserRecord,
+  'password_hash' | 'avatar_file_id'
+>;
+export type UserProfile = Omit<User, 'initials'> & { email: string };
 
 /**
  * Acesso puro à tabela `users`: só queries, sem regra de negócio
@@ -23,7 +28,7 @@ export class UsersRepository {
   /** Só os campos públicos: nunca e-mail ou senha. */
   async findAll(): Promise<ProjectMember[]> {
     const rows = await this.drizzle.db.query.user.findMany({
-      columns: memberColumns,
+      ...memberShape,
       orderBy: [asc(user.first_name), asc(user.last_name), asc(user.id)],
     });
     return rows.map(toProjectMember);
@@ -40,7 +45,37 @@ export class UsersRepository {
   findById(id: string): Promise<PublicUserRecord | undefined> {
     return this.drizzle.db.query.user.findFirst({
       where: eq(user.id, id),
-      columns: { password_hash: false },
+      columns: { password_hash: false, avatar_file_id: false },
+    });
+  }
+
+  async findProfile(id: string): Promise<UserProfile | undefined> {
+    const row = await this.drizzle.db.query.user.findFirst({
+      where: eq(user.id, id),
+      columns: { password_hash: false, avatar_file_id: false },
+      with: memberShape.with,
+    });
+    if (!row) return undefined;
+    const { avatar, ...profile } = row;
+    return {
+      ...profile,
+      avatar_url: avatar && publicFileUrl(avatar.object_key),
+    };
+  }
+
+  /** Devolve o arquivo anterior. O bloqueio impede que duas trocas simultâneas vejam o mesmo. */
+  setAvatar(id: string, fileId: string | null): Promise<string | null> {
+    return this.drizzle.db.transaction(async (tx) => {
+      const [previous] = await tx
+        .select({ fileId: user.avatar_file_id })
+        .from(user)
+        .where(eq(user.id, id))
+        .for('update');
+      await tx
+        .update(user)
+        .set({ avatar_file_id: fileId })
+        .where(eq(user.id, id));
+      return previous?.fileId ?? null;
     });
   }
 

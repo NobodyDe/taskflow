@@ -4,7 +4,7 @@ import type { User } from './user'
 
 export type ProjectMember = Pick<
   User,
-  'id' | 'first_name' | 'last_name' | 'initials' | 'color_hex' | 'position'
+  'id' | 'first_name' | 'last_name' | 'initials' | 'color_hex' | 'position' | 'avatar_url'
 >
 
 // A ordem é a mesma do enum `project_status` no Postgres: não reordenar.
@@ -34,6 +34,7 @@ export interface Project {
 export interface ProjectWithTaskCounts extends Project {
   tasks_total: number
   tasks_done: number
+  image_url: string | null
   tags: UserTag[]
 }
 

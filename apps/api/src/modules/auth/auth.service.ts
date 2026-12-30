@@ -84,8 +84,15 @@ export class AuthService {
 
     await this.rateLimit.reset('login', userIpKey);
 
-    const { password_hash, created_at, updated_at, id, ...userDetais } =
-      foundedUser;
+    // A foto fica fora do token: ela muda antes de ele expirar.
+    const {
+      password_hash,
+      avatar_file_id,
+      created_at,
+      updated_at,
+      id,
+      ...userDetais
+    } = foundedUser;
 
     const payload = { sub: foundedUser.id, ...userDetais };
 

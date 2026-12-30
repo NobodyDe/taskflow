@@ -13,6 +13,7 @@ import { relations, sql } from 'drizzle-orm';
 import { PROJECT_STATUSES } from '@taskflow/contracts';
 import { projects_members } from './project_members';
 import { projectComments } from './project_comments';
+import { storedFiles } from './stored_files';
 import { tasks } from './tasks';
 import { tags } from './tags';
 
@@ -36,6 +37,9 @@ export const projects = pgTable(
       .notNull(),
     // Responsável pelo projeto. Não dá permissão extra: quem manda é o dono.
     lead_id: uuid('lead_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    image_file_id: uuid('image_file_id').references(() => storedFiles.id, {
       onDelete: 'set null',
     }),
     created_at: timestamp('created_at', { mode: 'string', withTimezone: true })

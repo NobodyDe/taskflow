@@ -7,17 +7,18 @@ import { and, asc, eq, isNull } from 'drizzle-orm';
 import { DrizzleService } from '@/db/drizzle.provider';
 import { projectComments } from '@/db/schema';
 import {
-  memberColumns,
+  type MemberRow,
+  memberShape,
   toProjectMember,
 } from '@/modules/projects/project-member';
 
 const commentShape = {
   columns: { created_by: false },
-  with: { author: { columns: memberColumns } },
+  with: { author: memberShape },
 } as const;
 
 type ProjectCommentRow = Omit<ProjectComment, 'author'> & {
-  author: Parameters<typeof toProjectMember>[0];
+  author: MemberRow;
 };
 
 function toProjectComment({

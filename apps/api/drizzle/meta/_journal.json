@@ -57,6 +57,13 @@
       "when": 1798573979624,
       "tag": "0007_create_project",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798644859188,
+      "tag": "0008_file_storage",
+      "breakpoints": true
     }
   ]
 }
