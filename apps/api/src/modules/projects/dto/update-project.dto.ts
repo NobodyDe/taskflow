@@ -7,6 +7,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import { PROJECT_STATUSES, type ProjectStatus } from '@taskflow/contracts';
+import { IsHexColor, IsIconName, OptionalNotNull } from './project-fields';
 
 export class UpdateProjectDto {
   @IsNotEmpty()
@@ -20,10 +21,11 @@ export class UpdateProjectDto {
   @IsString()
   @MaxLength(2000)
   description?: string;
-  @IsOptional()
-  @IsString()
-  @MaxLength(7)
+  @OptionalNotNull()
+  @IsHexColor()
   color_hex?: string;
+  @IsIconName()
+  icon?: string | null;
   @IsOptional()
   @IsIn(PROJECT_STATUSES)
   status?: ProjectStatus;

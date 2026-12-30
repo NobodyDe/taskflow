@@ -6,7 +6,7 @@ import CalendarTaskAvatar from './CalendarTaskAvatar'
 
 interface CalendarMonthTaskPillProps {
   task: TaskSummary
-  project?: Pick<ProjectWithTaskCounts, 'id' | 'name' | 'color_hex' | 'image_url'>
+  project?: Pick<ProjectWithTaskCounts, 'id' | 'name' | 'color_hex' | 'icon' | 'image_url'>
   onOpen: () => void
   draggable?: boolean
 }
@@ -41,6 +41,8 @@ export default function CalendarMonthTaskPill({
         {project ? (
           <ProjectColorBadge
             color={project.color_hex}
+
+            icon={project.icon}
             imageUrl={project.image_url}
             size="xs"
             title={project.name}

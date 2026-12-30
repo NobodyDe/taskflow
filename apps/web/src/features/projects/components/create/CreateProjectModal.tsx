@@ -2,11 +2,13 @@ import { lazy, Suspense, useRef, useState, type FormEvent, type KeyboardEvent } 
 import { X } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import type { Project } from '@taskflow/contracts'
+import { imageErrorMessage } from '@/features/files/api'
 import { ApiError } from '@/lib/api-client'
-import { useCreateProject } from '../../api'
-import ProjectColorField from './ProjectColorField'
+import { useCreateProject, useSaveProjectImage } from '../../api'
+import ProjectIconPicker from '../icon-picker/ProjectIconPicker'
 import { createProjectInput, newProjectDraft, type ProjectDraft } from './projectDraft'
 import ProjectProperties from './ProjectProperties'
+import { useObjectUrl } from './useObjectUrl'
 
 // O editor é pesado e só é necessário com o modal aberto.
 const TaskBodyEditor = lazy(() => import('@/features/tasks/components/body/TaskBodyEditor'))
@@ -45,7 +47,12 @@ export default function CreateProjectModal({ onClose, onCreated }: CreateProject
   const opener = useRef<HTMLElement | null>(null)
   const submitting = useRef(false)
   const create = useCreateProject()
-  const canCreate = !!draft.name.trim() && !create.isPending
+  const saveImage = useSaveProjectImage()
+  const imageUrl = useObjectUrl(draft.image)
+  const createdProject = create.data
+  const isSaving = create.isPending || saveImage.isPending
+  const isLocked = isSaving || !!createdProject
+  const canSubmit = !!draft.name.trim() && !isSaving
 
   function change(changes: Partial<ProjectDraft>) {
     if (create.isError) create.reset()
@@ -54,21 +61,30 @@ export default function CreateProjectModal({ onClose, onCreated }: CreateProject
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (submitting.current || !canCreate) return
+    if (submitting.current || !canSubmit) return
+    // O projeto já existe: só falta a imagem.
+    if (createdProject) return sendImage(createdProject)
     submitting.current = true
     create.mutate(createProjectInput(draft), {
       onSettled() {
         submitting.current = false
       },
-      onSuccess: onCreated,
+      onSuccess: (project) => (draft.image ? sendImage(project) : onCreated(project)),
     })
+  }
+
+  function sendImage(project: Project) {
+    saveImage.mutate(
+      { projectId: project.id, file: draft.image },
+      { onSuccess: () => onCreated(project) }
+    )
   }
 
   function handleKey(event: KeyboardEvent<HTMLFormElement>) {
     const target = event.target as HTMLElement
     // Os menus abrem fora do formulário, mas o React propaga as teclas deles até aqui.
     const isOutside = !event.currentTarget.contains(target)
-    if (menu || isOutside || event.nativeEvent.isComposing || create.isPending) return
+    if (menu || isOutside || event.nativeEvent.isComposing || isLocked) return
     if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
       event.preventDefault()
       event.currentTarget.requestSubmit()
@@ -81,6 +97,10 @@ export default function CreateProjectModal({ onClose, onCreated }: CreateProject
       setMenu(shortcut)
     }
   }
+
+  const idleLabel = createdProject ? 'Tentar de novo' : 'Criar projeto'
+  const savingLabel = create.isPending ? 'Criando…' : 'Enviando imagem…'
+  const submitLabel = isSaving ? savingLabel : idleLabel
 
   return (
     <Dialog.Root
@@ -121,13 +141,20 @@ export default function CreateProjectModal({ onClose, onCreated }: CreateProject
             </header>
 
             <fieldset
-              disabled={create.isPending}
+              disabled={isLocked}
               className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-5 pt-1 pb-5"
             >
-              <ProjectColorField
-                value={draft.color_hex}
-                onChange={(color_hex) => change({ color_hex })}
-              />
+              <div className="flex">
+                <ProjectIconPicker
+                  color={draft.color_hex}
+                  icon={draft.icon}
+                  imageUrl={imageUrl}
+                  isPending={saveImage.isPending}
+                  onColorChange={(color_hex) => change({ color_hex })}
+                  onIconChange={(icon) => change({ icon, image: null })}
+                  onImageChange={(image) => change({ image })}
+                />
+              </div>
               <input
                 ref={name}
                 aria-label="Nome do projeto"
@@ -153,7 +180,7 @@ export default function CreateProjectModal({ onClose, onCreated }: CreateProject
                 <Suspense>
                   <TaskBodyEditor
                     value={draft.body_json}
-                    editable={!create.isPending}
+                    editable={!isLocked}
                     label="Descrição do projeto"
                     placeholder="Escreva uma descrição, um briefing ou reúna ideias…"
                     onChange={(body_json) => change({ body_json })}
@@ -169,13 +196,28 @@ export default function CreateProjectModal({ onClose, onCreated }: CreateProject
                   {creationError(create.error)}
                 </p>
               )}
+              {createdProject && saveImage.isError && (
+                <>
+                  <p role="alert" className="min-w-0 flex-1 text-sm text-red-300">
+                    O projeto foi criado sem a imagem.{' '}
+                    {imageErrorMessage(saveImage.error)}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onCreated(createdProject)}
+                    className="h-[31px] rounded-full px-3 text-sm font-medium text-[#9c9da0] hover:bg-white/5 hover:text-white"
+                  >
+                    Abrir sem imagem
+                  </button>
+                </>
+              )}
               <button
                 type="submit"
-                disabled={!canCreate}
+                disabled={!canSubmit}
                 aria-keyshortcuts="Control+Enter Meta+Enter"
                 className="h-[31px] rounded-full bg-[#5e6ad2] px-3 text-sm font-semibold tracking-[-0.02em] text-white shadow-sm enabled:hover:bg-[#707ce0] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {create.isPending ? 'Criando…' : 'Criar projeto'}
+                {submitLabel}
               </button>
             </footer>
           </form>

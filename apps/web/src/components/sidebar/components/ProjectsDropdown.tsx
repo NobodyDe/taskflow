@@ -11,6 +11,7 @@ import {
   SidebarMenuSkeleton,
 } from '@/components/ui/sidebar'
 import { useProjects } from '@/features/projects/api'
+import ProjectColorBadge from '@/features/projects/components/shared/ProjectColorBadge'
 
 interface ProjectsDropdownProps {
   notificationsCount?: number
@@ -106,9 +107,11 @@ export default function ProjectsDropdown({
                         className="h-8 rounded-lg px-2.5 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground"
                       >
                         <NavLink to={projectPath}>
-                          <span
-                            className="size-2 shrink-0 rounded-full"
-                            style={{ backgroundColor: project.color_hex }}
+                          <ProjectColorBadge
+                            color={project.color_hex}
+                            icon={project.icon}
+                            imageUrl={project.image_url}
+                            size="xs"
                           />
                           <span className="truncate">{project.name}</span>
                         </NavLink>

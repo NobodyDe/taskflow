@@ -8,7 +8,7 @@
 - **State:** Zustand v5 (client state), TanStack React Query v5 (server state)
 - **Routing:** React Router v7 (`createBrowserRouter`)
 - **HTTP:** native `fetch` via `request<T>()` in `src/lib/api-client.ts`
-- **Icons:** Lucide React
+- **Icons:** Lucide React for the interface; project icons come from Phosphor (`pnpm --filter web icons` regenerates them)
 - **Formatting:** Prettier, **no semicolons**, single quotes
 - **Linting:** ESLint flat config with `typescript-eslint`
 

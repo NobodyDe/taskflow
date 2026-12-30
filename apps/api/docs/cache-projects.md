@@ -5,7 +5,7 @@
 - `getOrSet(key, ttl, loader)`: lê do Redis; se não houver, executa o `loader`, grava e devolve.
 - `invalidate(...keys)`: apaga as chaves; a próxima leitura recarrega do banco.
 
-Chave: `projects:v3:user:{userId}` — TTL de 10 min. Ao mudar o formato dos itens da lista, aumente a
+Chave: `projects:v4:user:{userId}` — TTL de 10 min. Ao mudar o formato dos itens da lista, aumente a
 versão: sem isso, a tela leria o formato antigo por até 10 min após o deploy.
 Se o Redis cair, tudo continua funcionando direto no banco (só fica mais lento).
 

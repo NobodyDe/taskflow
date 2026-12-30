@@ -8,10 +8,12 @@
     "build": "tsc && vite build",
     "test": "node --experimental-strip-types --test \"test/**/*.test.mjs\"",
     "preview": "vite preview",
+    "icons": "node --experimental-strip-types scripts/build-project-icons.mjs",
     "lint": "eslint .",
     "format": "prettier --write ."
   },
   "devDependencies": {
+    "@iconify-json/ph": "^1.2.2",
     "@tailwindcss/vite": "^4.2.4",
     "@tanstack/react-query-devtools": "^5.100.11",
     "@types/js-cookie": "^3.0.6",

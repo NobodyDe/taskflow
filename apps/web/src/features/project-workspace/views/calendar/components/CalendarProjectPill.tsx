@@ -43,6 +43,8 @@ export default function CalendarProjectPill({
           </span>
           <ProjectColorBadge
             color={project.color_hex}
+
+            icon={project.icon}
             imageUrl={project.image_url}
             size="xs"
             title={project.name}
@@ -70,6 +72,8 @@ export default function CalendarProjectPill({
       </span>
       <ProjectColorBadge
         color={project.color_hex}
+
+        icon={project.icon}
         imageUrl={project.image_url}
         size="xs"
         title={project.name}

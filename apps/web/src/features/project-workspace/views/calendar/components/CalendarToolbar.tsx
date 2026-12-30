@@ -146,6 +146,8 @@ export default function CalendarToolbar({
                         </span>
                         <ProjectColorBadge
                           color={project.color_hex}
+
+                          icon={project.icon}
                           imageUrl={project.image_url}
                           size="xs"
                         />
@@ -211,6 +213,8 @@ export default function CalendarToolbar({
                         {project ? (
                           <ProjectColorBadge
                             color={project.color_hex}
+
+                            icon={project.icon}
                             imageUrl={project.image_url}
                             size="xs"
                             title={project.name}

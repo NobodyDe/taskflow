@@ -17,7 +17,7 @@ import { publicFileUrl } from '@/storage/public-file-url';
 // Projetos mudam pouco; o TTL é só rede de segurança — a invalidação é quem garante dado fresco.
 const USER_PROJECTS_TTL_SECONDS = 10 * 60;
 // A versão muda junto com o formato da lista, para nunca ler um formato antigo do cache.
-const userProjectsKey = (userId: string) => `projects:v3:user:${userId}`;
+const userProjectsKey = (userId: string) => `projects:v4:user:${userId}`;
 
 @Injectable()
 export class ProjectsService {

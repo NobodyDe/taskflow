@@ -66,7 +66,7 @@ describe('Fotos de perfil e de projeto (HTTP, PostgreSQL e Redis)', () => {
     randomUUID(),
   );
   const people: string[] = [owner, member, outsider];
-  const cacheKeys = people.map((id) => `projects:v3:user:${id}`);
+  const cacheKeys = people.map((id) => `projects:v4:user:${id}`);
   const password = 'senha123';
   const body_json = {
     type: 'doc',

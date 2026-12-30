@@ -10,7 +10,6 @@ import {
   IsUUID,
   Matches,
   MaxLength,
-  ValidateIf,
 } from 'class-validator';
 import {
   PROJECT_STATUSES,
@@ -19,14 +18,12 @@ import {
   type RichTextDoc,
 } from '@taskflow/contracts';
 import { IsRichTextDoc } from '@/modules/tasks/rich-text';
+import { IsHexColor, IsIconName, OptionalNotNull } from './project-fields';
 
 const Trim = () =>
   Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
   );
-
-// Diferente de IsOptional, recusa null: essas colunas não aceitam nulo.
-const OptionalNotNull = () => ValidateIf((_, value) => value !== undefined);
 
 export class CreateProjectDto implements CreateProjectInput {
   @Trim()
@@ -35,8 +32,11 @@ export class CreateProjectDto implements CreateProjectInput {
   @MaxLength(120)
   name: string;
 
-  @Matches(/^#[0-9a-f]{6}$/i, { message: 'Use uma cor no formato #RRGGBB' })
+  @IsHexColor()
   color_hex: string;
+
+  @IsIconName()
+  icon?: string | null;
 
   @Trim()
   @OptionalNotNull()

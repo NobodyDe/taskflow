@@ -26,6 +26,8 @@ export const projects = pgTable(
     name: varchar({ length: 120 }).notNull(),
     description: varchar({ length: 2000 }).notNull(),
     color_hex: char({ length: 7 }).notNull(),
+    // Só o nome: o front tem os desenhos e mostra o ícone padrão quando é nulo.
+    icon: varchar({ length: 40 }),
     status: projectStatusEnum().notNull().default('backlog'),
     // Prazo padrão: 30 dias após a criação, calculado pelo próprio Postgres.
     due_at: timestamp('due_at', { mode: 'string', withTimezone: true })
