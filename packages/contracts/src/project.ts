@@ -23,6 +23,8 @@ export interface Project {
   name: string
   description: string
   color_hex: string
+  /** Nome do ícone. Nulo usa o ícone padrão. */
+  icon: string | null
   status: ProjectStatus
   due_at: string
   owner_id: string
@@ -41,6 +43,7 @@ export interface ProjectWithTaskCounts extends Project {
 export interface CreateProjectInput {
   name: string
   color_hex: string
+  icon?: string | null
   description?: string
   status?: ProjectStatus
   due_at?: string
@@ -57,6 +60,7 @@ export interface UpdateProjectInput {
   name?: string
   description?: string
   color_hex?: string
+  icon?: string | null
   status?: ProjectStatus
   due_at?: string
 }

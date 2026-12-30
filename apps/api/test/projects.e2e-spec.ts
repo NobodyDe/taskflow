@@ -84,7 +84,7 @@ describe('Criação de projeto (HTTP, PostgreSQL e Redis)', () => {
     await db.delete(userTags).where(inArray(userTags.user_id, people));
     await app
       .get(RedisService)
-      .client.del(...people.map((id) => `projects:v3:user:${id}`));
+      .client.del(...people.map((id) => `projects:v4:user:${id}`));
   });
 
   afterAll(async () => {
@@ -92,7 +92,7 @@ describe('Criação de projeto (HTTP, PostgreSQL e Redis)', () => {
       await db.delete(user).where(inArray(user.id, people));
       await app
         .get(RedisService)
-        .client.del(...people.map((id) => `projects:v3:user:${id}`));
+        .client.del(...people.map((id) => `projects:v4:user:${id}`));
     } finally {
       await app.close();
     }
@@ -210,6 +210,7 @@ describe('Criação de projeto (HTTP, PostgreSQL e Redis)', () => {
     const project = res.body as ProjectWithTaskCounts;
     expect(project).toMatchObject({
       description: '',
+      icon: null,
       status: 'backlog',
       lead_id: null,
       tags: [],
@@ -221,6 +222,35 @@ describe('Criação de projeto (HTTP, PostgreSQL e Redis)', () => {
       .get(`/projects/${project.id}/comments`)
       .set(as(owner))
       .expect(200, []);
+  });
+
+  it('grava o ícone na criação, troca pelo PATCH e atualiza a lista dos membros', async () => {
+    const patch = (projectId: string, changes: object) =>
+      request(server)
+        .patch('/projects')
+        .set(as(guest))
+        .send({ projectId, ...changes });
+    const res = await create({
+      ...input,
+      icon: 'rocket',
+      member_ids: [guest],
+    }).expect(201);
+    const { id, icon } = res.body as ProjectWithTaskCounts;
+    expect(icon).toBe('rocket');
+    // Deixa as listas em cache para provar que a edição as apaga.
+    await Promise.all([owner, guest].map(listOf));
+
+    await patch(id, { icon: 'house', color_hex: '#5b63cc' }).expect(200);
+    for (const person of [owner, guest]) {
+      expect(await listOf(person)).toMatchObject([
+        { id, icon: 'house', color_hex: '#5b63cc' },
+      ]);
+    }
+    await patch(id, { color_hex: 'red' }).expect(400);
+    await patch(id, { icon: null }).expect(200);
+    expect(await listOf(owner)).toMatchObject([
+      { id, icon: null, color_hex: '#5b63cc' },
+    ]);
   });
 
   it('lista os projetos na ordem em que foram criados', async () => {

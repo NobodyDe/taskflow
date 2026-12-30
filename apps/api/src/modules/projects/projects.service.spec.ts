@@ -100,8 +100,8 @@ describe('ProjectsService.create', () => {
   it('apaga o cache da lista de cada membro', async () => {
     await service.create('dono', { ...input, member_ids: ['ana'] });
     expect(cache.invalidate).toHaveBeenCalledWith(
-      'projects:v3:user:dono',
-      'projects:v3:user:ana',
+      'projects:v4:user:dono',
+      'projects:v4:user:ana',
     );
   });
 });

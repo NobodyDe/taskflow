@@ -34,7 +34,7 @@ describe('Tarefas do projeto (HTTP, PostgreSQL e Redis)', () => {
   const projectId = randomUUID();
   const otherId = randomUUID();
   const url = `/projects/${projectId}/tasks`;
-  const cacheKeys = [owner, member].map((id) => `projects:v3:user:${id}`);
+  const cacheKeys = [owner, member].map((id) => `projects:v4:user:${id}`);
   let auth: { Authorization: string };
 
   beforeAll(async () => {

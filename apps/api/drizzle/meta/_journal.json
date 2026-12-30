@@ -64,6 +64,13 @@
       "when": 1798644859188,
       "tag": "0008_file_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798653093741,
+      "tag": "0009_project_icon",
+      "breakpoints": true
     }
   ]
 }

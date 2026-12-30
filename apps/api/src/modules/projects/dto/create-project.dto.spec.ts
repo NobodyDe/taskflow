@@ -38,6 +38,10 @@ describe('CreateProjectDto', () => {
     expect(await invalidFields(input)).toEqual([]);
   });
 
+  it.each(['rocket', 'dice-five', null])('aceita o ícone %j', async (icon) => {
+    expect(await invalidFields({ ...minimal, icon })).toEqual([]);
+  });
+
   it('remove os espaços das pontas do nome e do resumo', () => {
     const dto = plainToInstance(CreateProjectDto, {
       ...minimal,
@@ -53,6 +57,12 @@ describe('CreateProjectDto', () => {
     ['name', 'a'.repeat(121)],
     ['color_hex', undefined],
     ['color_hex', 'red'],
+    ['icon', ''],
+    ['icon', 'Rocket'],
+    ['icon', '-rocket'],
+    ['icon', '../rocket'],
+    ['icon', 'a'.repeat(41)],
+    ['icon', 7],
     ['description', 'a'.repeat(2001)],
     ['description', null],
     ['status', 'planning'],

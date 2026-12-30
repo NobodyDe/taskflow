@@ -38,7 +38,7 @@ export type ProjectRecord = Omit<typeof projects.$inferSelect, 'image_file_id'>;
 export type ProjectChanges = Partial<
   Pick<
     ProjectRecord,
-    'name' | 'description' | 'color_hex' | 'status' | 'due_at'
+    'name' | 'description' | 'color_hex' | 'icon' | 'status' | 'due_at'
   >
 >;
 export type NewProject = typeof projects.$inferInsert & {
